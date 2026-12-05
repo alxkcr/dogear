@@ -1,10 +1,9 @@
 package com.alexkuchar.dogear.catalog;
 
+import com.alexkuchar.dogear.catalog.BookAuthors.AuthorSummary;
 import java.util.List;
-import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,11 +17,11 @@ import org.springframework.web.server.ResponseStatusException;
 class BookController {
 
     private final BookRepository books;
-    private final AuthorRepository authors;
+    private final BookAuthors bookAuthors;
 
-    BookController(BookRepository books, AuthorRepository authors) {
+    BookController(BookRepository books, BookAuthors bookAuthors) {
         this.books = books;
-        this.authors = authors;
+        this.bookAuthors = bookAuthors;
     }
 
     @GetMapping("/{id}")
@@ -30,15 +29,9 @@ class BookController {
     BookResponse book(@PathVariable UUID id) {
         var book = books.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No book with this ID."));
-        var authorsByKey = authors.findByOpenLibraryKeyIn(book.authorKeys()).stream()
-                .collect(Collectors.toMap(Author::openLibraryKey, Function.identity()));
-        var bookAuthors = book.authorKeys().stream()
-                .map(authorsByKey::get)
-                .filter(Objects::nonNull)
-                .map(author -> new AuthorSummary(author.id(), author.name()))
-                .toList();
-        return new BookResponse(book.id(), book.openLibraryKey(), book.title(), bookAuthors, book.description(),
-                book.firstPublishYear(), List.copyOf(book.subjects()));
+        return new BookResponse(book.id(), book.openLibraryKey(), book.title(), bookAuthors.of(Set.of(book)).get(id),
+                book.description(), book.firstPublishYear(), book.genres().stream().sorted().toList(),
+                List.copyOf(book.subjects()));
     }
 
     record BookResponse(
@@ -48,9 +41,7 @@ class BookController {
             List<AuthorSummary> authors,
             String description,
             Integer firstPublishYear,
+            List<Genre> genres,
             List<String> subjects) {
-    }
-
-    record AuthorSummary(UUID id, String name) {
     }
 }
