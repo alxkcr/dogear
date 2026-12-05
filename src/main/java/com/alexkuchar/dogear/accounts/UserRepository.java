@@ -1,0 +1,28 @@
+package com.alexkuchar.dogear.accounts;
+
+import java.time.Instant;
+import java.util.Optional;
+import java.util.UUID;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.transaction.annotation.Transactional;
+
+interface UserRepository extends JpaRepository<User, UUID> {
+
+    Optional<User> findByEmail(String email);
+
+    boolean existsByEmail(String email);
+
+    boolean existsByRole(Role role);
+
+    @Transactional
+    @Modifying
+    @Query(nativeQuery = true, value = """
+            INSERT INTO users (id, email, display_name, password_hash, role, created_at)
+            VALUES (:id, :email, :displayName, :passwordHash, :role, :createdAt)
+            ON CONFLICT (email) DO NOTHING
+            """)
+    int insertUnlessEmailTaken(UUID id, String email, String displayName, String passwordHash, String role,
+            Instant createdAt);
+}

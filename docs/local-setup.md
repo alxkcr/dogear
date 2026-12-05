@@ -41,10 +41,11 @@ These values are for local development only.
 | Postgres database, user, password | `dogear` / `dogear` / `dogear` |
 | Silo access key, secret key | `dogear` / `dogear-local-secret` |
 | Vault root token | `dogear-dev-root` |
+| Admin email, password | `admin@dogear.local` / `shelf-lantern-quietly-47` |
 
 ## Vault
 
-Dev-mode Vault keeps everything in memory, so it is empty after every restart. `vault-seed` writes the local database and silo credentials and a random JWT signing secret to the KV v2 path `secret/dogear/app` on every `docker compose up`. The path sits under `secret/dogear/`, which is what the app's read-only policy covers in production (ADR 0010). To reseed a running Vault:
+Dev-mode Vault keeps everything in memory, so it is empty after every restart. `vault-seed` writes the local database and silo credentials and the access-token key pair to the KV v2 path `secret/dogear/app` on every `docker compose up`. The path sits under `secret/dogear/`, which is what the app's read-only policy covers in production (ADR 0010). To reseed a running Vault:
 
 ```sh
 docker compose run --rm vault-seed
@@ -56,7 +57,11 @@ Read the secrets back with:
 docker compose exec -e VAULT_TOKEN=dogear-dev-root vault vault kv get secret/dogear/app
 ```
 
-The app does not read from Vault yet; it gets its database connection from environment variables in `compose.yaml`. Wiring Spring Cloud Vault into the app is a separate ticket.
+The app does not read from Vault yet; it gets its database connection and admin account from environment variables in `compose.yaml`. Wiring Spring Cloud Vault into the app is a separate ticket.
+
+## Access-token keys
+
+Access tokens are signed with an RSA key pair (ADR 0007). On its first run `vault-seed` generates a 3072-bit pair into the `app-keys` volume as `dogear.jwt.private-key` and `dogear.jwt.public-key`, readable only by the app user (uid 10001). Later runs reuse the pair, so issued tokens stay valid across restarts. The app mounts the volume read-only at `/run/dogear` and loads it with `SPRING_CONFIG_IMPORT=configtree:/run/dogear/`, which maps each file name to the property of the same name. `docker compose down -v` deletes the pair; the next `up` generates a new one.
 
 ## Docker image
 

@@ -8,6 +8,11 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/dogear
       SPRING_DATASOURCE_USERNAME: dogear
       SPRING_DATASOURCE_PASSWORD: dogear
+      SPRING_CONFIG_IMPORT: configtree:/run/dogear/
+      DOGEAR_ADMIN_EMAIL: admin@dogear.local
+      DOGEAR_ADMIN_PASSWORD: shelf-lantern-quietly-47
+    volumes:
+      - app-keys:/run/dogear:ro
     ports:
       - "127.0.0.1:8080:8080"
     depends_on:
@@ -102,13 +107,19 @@ services:
       retries: 10
 
   vault-seed:
-    image: hashicorp/vault:2.2.2
+    build:
+      dockerfile_inline: |
+        FROM hashicorp/vault:2.2.2
+        USER root
+        RUN apk add --no-cache openssl
+    image: dogear-vault-seed:local
     entrypoint: ["/bin/sh", "/scripts/vault-seed.sh"]
     environment:
       VAULT_ADDR: http://vault:8200
       VAULT_TOKEN: dogear-dev-root
     volumes:
       - ./scripts/vault-seed.sh:/scripts/vault-seed.sh:ro
+      - app-keys:/run/dogear
     depends_on:
       vault:
         condition: service_healthy
@@ -117,3 +128,4 @@ volumes:
   postgres-data:
   elasticsearch-data:
   silo-data:
+  app-keys:

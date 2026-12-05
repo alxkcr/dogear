@@ -1,0 +1,5 @@
+dogear:
+  admin:
+    email: admin@dogear.test
+    password: quiet harbour lanterns
+    display-name: Admin
