@@ -1,0 +1,28 @@
+package com.alexkuchar.dogear;
+
+import org.junit.jupiter.api.Test;
+
+import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.startsWith;
+
+class ApiDocumentationApiTest extends ApiTest {
+
+    @Test
+    void servesOpenApiDocument() {
+        given()
+                .when().get("/v3/api-docs")
+                .then().statusCode(200)
+                .body("openapi", startsWith("3."))
+                .body("info.title", equalTo("Dogear API"));
+    }
+
+    @Test
+    void servesSwaggerUi() {
+        given()
+                .when().get("/swagger-ui/index.html")
+                .then().statusCode(200)
+                .contentType(containsString("text/html"));
+    }
+}
