@@ -9,7 +9,7 @@ import org.springframework.web.util.UriComponentsBuilder;
 
 @Component
 @EnableConfigurationProperties(AccountMailProperties.class)
-class PasswordResetMailer {
+class PasswordMailer {
 
     static final String RESET_PASSWORD_PATH = "/reset-password";
 
@@ -18,7 +18,7 @@ class PasswordResetMailer {
     private final MailSender mailSender;
     private final AccountMailProperties properties;
 
-    PasswordResetMailer(UserRepository users, PasswordReset passwordReset, MailSender mailSender,
+    PasswordMailer(UserRepository users, PasswordReset passwordReset, MailSender mailSender,
             AccountMailProperties properties) {
         this.users = users;
         this.passwordReset = passwordReset;
@@ -30,6 +30,26 @@ class PasswordResetMailer {
     void on(PasswordResetRequested event) {
         users.findById(event.userId())
                 .ifPresent(user -> mailSender.send(resetMessage(user.email(), passwordReset.issueToken(user.id()))));
+    }
+
+    @ApplicationModuleListener
+    void on(PasswordChanged event) {
+        users.findById(event.userId()).ifPresent(user -> mailSender.send(changeNotice(user.email())));
+    }
+
+    private SimpleMailMessage changeNotice(String to) {
+        var message = new SimpleMailMessage();
+        message.setFrom(properties.from());
+        message.setTo(to);
+        message.setSubject("Your Dogear password was changed");
+        message.setText("""
+                Hi,
+
+                the password of your Dogear account was just changed, and all devices were signed out.
+
+                If this was not you, reset your password right away with the "Forgot password" option in the app.
+                """);
+        return message;
     }
 
     private SimpleMailMessage resetMessage(String to, String token) {

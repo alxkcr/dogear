@@ -1,12 +1,15 @@
 package com.alexkuchar.dogear.accounts;
 
 import com.alexkuchar.dogear.ApiTest;
+import com.alexkuchar.dogear.Mailpit;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import static io.restassured.RestAssured.given;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.notNullValue;
@@ -14,6 +17,9 @@ import static org.hamcrest.Matchers.notNullValue;
 class PasswordChangeApiTest extends ApiTest {
 
     private static final String NEW_PASSWORD = "purple elephant marmalade";
+
+    @Autowired
+    private Mailpit mailpit;
 
     @Test
     void userCanChangeTheirPasswordBySupplyingTheCurrentOne() {
@@ -25,6 +31,19 @@ class PasswordChangeApiTest extends ApiTest {
 
         login(email, PASSWORD).then().statusCode(401);
         login(email, NEW_PASSWORD).then().statusCode(200);
+    }
+
+    @Test
+    void changeIsAnnouncedByEmail() {
+        var email = uniqueEmail();
+        registerUser(email);
+        mailpit.awaitMessageTo(email);
+
+        change(accessToken(email, PASSWORD), PASSWORD, NEW_PASSWORD).then().statusCode(204);
+
+        var notice = mailpit.awaitMessagesTo(email, 2).getLast();
+        assertThat(notice.subject()).isEqualTo("Your Dogear password was changed");
+        assertThat(notice.text()).doesNotContain(NEW_PASSWORD);
     }
 
     @Test

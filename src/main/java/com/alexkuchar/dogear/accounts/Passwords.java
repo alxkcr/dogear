@@ -1,5 +1,6 @@
 package com.alexkuchar.dogear.accounts;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -14,12 +15,15 @@ class Passwords {
     private final UserRepository users;
     private final PasswordEncoder passwordEncoder;
     private final RefreshTokens refreshTokens;
+    private final ApplicationEventPublisher events;
 
-    Passwords(JdbcClient jdbc, UserRepository users, PasswordEncoder passwordEncoder, RefreshTokens refreshTokens) {
+    Passwords(JdbcClient jdbc, UserRepository users, PasswordEncoder passwordEncoder, RefreshTokens refreshTokens,
+            ApplicationEventPublisher events) {
         this.jdbc = jdbc;
         this.users = users;
         this.passwordEncoder = passwordEncoder;
         this.refreshTokens = refreshTokens;
+        this.events = events;
     }
 
     @Transactional
@@ -28,5 +32,6 @@ class Passwords {
         users.updatePasswordHash(user.id(), passwordEncoder.encode(newPassword));
         jdbc.sql("DELETE FROM password_reset_tokens WHERE user_id = ?").param(user.id()).update();
         refreshTokens.revokeAllOf(user.id());
+        events.publishEvent(new PasswordChanged(user.id()));
     }
 }

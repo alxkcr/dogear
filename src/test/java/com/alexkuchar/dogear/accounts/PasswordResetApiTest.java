@@ -47,6 +47,8 @@ class PasswordResetApiTest extends ApiTest {
 
         login(email, PASSWORD).then().statusCode(401);
         login(email, NEW_PASSWORD).then().statusCode(200);
+        assertThat(mailpit.awaitMessagesTo(email, 3).getLast().subject())
+                .isEqualTo("Your Dogear password was changed");
     }
 
     @Test
