@@ -151,6 +151,7 @@ class GenreMapperTest {
             Personal development                     | SELF_HELP
             Conduct of life                          | SELF_HELP
             Success                                  | SELF_HELP
+            Time management                          | SELF_HELP
             Business                                 | BUSINESS
             Management                               | BUSINESS
             Entrepreneurship                         | BUSINESS
@@ -188,6 +189,9 @@ class GenreMapperTest {
             Science fiction, history and criticism
             Magic tricks
             award:hugo_award=novel
+            Romance languages
+            Romance literature
+            Classic cars
             """)
     void leavesGenreNeutralSubjectsUnmapped(String subject) {
         assertThat(GenreMapper.genresOf(List.of(subject))).isEmpty();

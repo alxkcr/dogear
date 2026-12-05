@@ -18,7 +18,7 @@ class BookAuthors {
         this.authors = authors;
     }
 
-    Map<UUID, List<AuthorSummary>> of(Collection<Book> books) {
+    Map<UUID, List<AuthorSummary>> byBookId(Collection<Book> books) {
         var keys = books.stream().flatMap(book -> book.authorKeys().stream()).collect(Collectors.toSet());
         var authorsByKey = keys.isEmpty() ? Map.<String, Author>of() : authors.findByOpenLibraryKeyIn(keys).stream()
                 .collect(Collectors.toMap(Author::openLibraryKey, Function.identity()));

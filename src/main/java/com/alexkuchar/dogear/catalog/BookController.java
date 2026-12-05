@@ -29,8 +29,8 @@ class BookController {
     BookResponse book(@PathVariable UUID id) {
         var book = books.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No book with this ID."));
-        return new BookResponse(book.id(), book.openLibraryKey(), book.title(), bookAuthors.of(Set.of(book)).get(id),
-                book.description(), book.firstPublishYear(), book.genres().stream().sorted().toList(),
+        return new BookResponse(book.id(), book.openLibraryKey(), book.title(), bookAuthors.byBookId(Set.of(book)).get(id),
+                book.description(), book.firstPublishYear(), book.sortedGenres(),
                 List.copyOf(book.subjects()));
     }
 

@@ -15,6 +15,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
@@ -37,12 +38,14 @@ class Book {
     private List<String> subjects = new ArrayList<>();
 
     @ElementCollection
+    @BatchSize(size = 100)
     @CollectionTable(name = "book_authors", joinColumns = @JoinColumn(name = "book_id"))
     @OrderColumn(name = "position")
     @Column(name = "author_key")
     private List<String> authorKeys = new ArrayList<>();
 
     @ElementCollection
+    @BatchSize(size = 100)
     @CollectionTable(name = "book_genres", joinColumns = @JoinColumn(name = "book_id"))
     @Enumerated(EnumType.STRING)
     @Column(name = "genre")
@@ -79,7 +82,7 @@ class Book {
         return authorKeys;
     }
 
-    Set<Genre> genres() {
-        return genres;
+    List<Genre> sortedGenres() {
+        return genres.stream().sorted().toList();
     }
 }

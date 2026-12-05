@@ -47,9 +47,9 @@ class GenreController {
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
         var books = this.books.findByGenresContaining(parse(genre), PageRequest.of(page, size, BY_TITLE));
-        var authors = bookAuthors.of(books.getContent());
+        var authors = bookAuthors.byBookId(books.getContent());
         return new PagedModel<>(books.map(book -> new BookSummary(book.id(), book.title(), authors.get(book.id()),
-                book.firstPublishYear(), book.genres().stream().sorted().toList())));
+                book.firstPublishYear(), book.sortedGenres())));
     }
 
     private static Genre parse(String genre) {
