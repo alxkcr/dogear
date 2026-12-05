@@ -1,0 +1,8 @@
+spring:
+  config:
+    import: vault://secret/dogear/app
+  cloud:
+    vault:
+      enabled: true
+      authentication: TOKEN
+      token: dogear-dev-root
