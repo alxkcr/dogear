@@ -6,6 +6,8 @@ import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.simple.JdbcClient;
 
 import static io.restassured.RestAssured.given;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -18,14 +20,22 @@ class EditionsAndAuthorsApiTest extends CatalogApiTest {
     private static final String DUNE = "/works/OL893414W";
     private static final String THE_SHINING = "/works/OL81633W";
 
-    private static boolean imported;
+    @Autowired
+    private JdbcClient jdbc;
 
     @BeforeEach
     void importCatalogOnce() {
-        if (!imported) {
+        if (!catalogImported()) {
             importCatalog(adminAccessToken());
-            imported = true;
         }
+    }
+
+    private boolean catalogImported() {
+        return jdbc.sql("""
+                SELECT count(*) FROM batch_job_execution e
+                JOIN batch_job_instance i ON i.job_instance_id = e.job_instance_id
+                WHERE i.job_name = 'catalogImport' AND e.status = 'COMPLETED'
+                """).query(Long.class).single() > 0;
     }
 
     @Test

@@ -19,9 +19,18 @@ class CatalogImportApiTest extends CatalogApiTest {
     private static final String JUST_BELOW_THE_CUT = "/works/OL38077499W";
     private static final String WORK_WITH_REDIRECTED_AUTHOR = "/works/OL1968368W";
 
+    private static String adminToken;
+
+    private String admin() {
+        if (adminToken == null) {
+            adminToken = adminAccessToken();
+        }
+        return adminToken;
+    }
+
     @Test
     void adminImportsThePopularWorksAndReadersCanOpenThem() {
-        var admin = adminAccessToken();
+        var admin = admin();
 
         var status = importCatalog(admin);
 
@@ -38,7 +47,7 @@ class CatalogImportApiTest extends CatalogApiTest {
 
     @Test
     void jobStatusReportsStateAndCountsOfEveryStep() {
-        var status = importCatalog(adminAccessToken());
+        var status = importCatalog(admin());
 
         assertThat(status.getString("job")).isEqualTo("catalogImport");
         assertThat(status.getList("steps.name")).containsExactly(
@@ -51,7 +60,7 @@ class CatalogImportApiTest extends CatalogApiTest {
 
     @Test
     void importsOnlyTheTopWorks() {
-        importCatalog(adminAccessToken());
+        importCatalog(admin());
 
         assertThat(count("books")).isEqualTo(TOP_WORKS);
         assertThat(bookExists(JUST_BELOW_THE_CUT)).isFalse();
@@ -59,7 +68,7 @@ class CatalogImportApiTest extends CatalogApiTest {
 
     @Test
     void rerunUpdatesBooksInsteadOfDuplicatingThem() {
-        var admin = adminAccessToken();
+        var admin = admin();
         importCatalog(admin);
         var id = bookId(ATOMIC_HABITS);
         var editions = count("editions");
@@ -76,7 +85,7 @@ class CatalogImportApiTest extends CatalogApiTest {
 
     @Test
     void interruptedImportResumesWithoutRepeatingFinishedSteps() {
-        var admin = adminAccessToken();
+        var admin = admin();
         OpenLibraryDumpServer.breakDownload(SERVER, EDITIONS);
 
         var failed = importCatalog(admin);
@@ -95,7 +104,7 @@ class CatalogImportApiTest extends CatalogApiTest {
 
     @Test
     void honorsOpenLibraryRedirects() {
-        importCatalog(adminAccessToken());
+        importCatalog(admin());
 
         assertThat(bookExists(PROMOTED_BY_REDIRECTS)).isTrue();
         given()
@@ -108,14 +117,14 @@ class CatalogImportApiTest extends CatalogApiTest {
 
     @Test
     void identifiesItselfToOpenLibrary() {
-        importCatalog(adminAccessToken());
+        importCatalog(admin());
 
         assertThat(OpenLibraryDumpServer.userAgents(SERVER)).containsOnly("dogear/1.0 (dogear@alexkuchar.com)");
     }
 
     @Test
     void secondStartWhileRunningIsRejected() {
-        var admin = adminAccessToken();
+        var admin = admin();
         OpenLibraryDumpServer.delayDownload(SERVER, EDITIONS, 3000);
         var running = startImport(admin);
 
@@ -149,7 +158,7 @@ class CatalogImportApiTest extends CatalogApiTest {
     @Test
     void unknownJobIsNotFound() {
         given()
-                .auth().oauth2(adminAccessToken())
+                .auth().oauth2(admin())
                 .when().get("/api/v1/admin/jobs/{id}", Long.MAX_VALUE)
                 .then().statusCode(404)
                 .contentType("application/problem+json");
