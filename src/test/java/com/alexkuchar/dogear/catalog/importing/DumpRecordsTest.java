@@ -82,6 +82,13 @@ class DumpRecordsTest {
     }
 
     @Test
+    void findsReferencedWorksWhateverTheJsonSpacing() {
+        var compact = "/type/edition\t/books/OL1M\t1\t2020\t{\"works\":[{\"key\":\"/works/OL7W\"},{\"key\":\"/works/OL9W\"}]}";
+
+        assertThat(DumpRecords.referencedWorks(compact)).containsExactly("/works/OL7W", "/works/OL9W");
+    }
+
+    @Test
     void parsesAnAuthor() {
         var author = DumpRecords.author(AUTHOR_LINE);
 

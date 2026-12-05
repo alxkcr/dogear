@@ -10,7 +10,7 @@ final class DumpRecords {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
     private static final Pattern YEAR = Pattern.compile("(?<!\\d)(\\d{4})(?!\\d)");
-    private static final String WORKS_FIELD = "\"works\": [";
+    private static final Pattern WORKS_FIELD = Pattern.compile("\"works\"\\s*:\\s*\\[");
 
     private DumpRecords() {
     }
@@ -22,10 +22,11 @@ final class DumpRecords {
     }
 
     static List<String> referencedWorks(String line) {
-        var start = line.indexOf(WORKS_FIELD);
-        if (start < 0) {
+        var field = WORKS_FIELD.matcher(line);
+        if (!field.find()) {
             return List.of();
         }
+        var start = field.end();
         var end = line.indexOf(']', start);
         if (end < 0) {
             return List.of();
