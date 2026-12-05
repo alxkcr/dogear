@@ -11,6 +11,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
+import javax.sql.DataSource;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.jdbc.core.namedparam.SqlParameterSource;
@@ -21,14 +23,18 @@ import org.springframework.stereotype.Component;
 class CatalogImportStore {
 
     private static final int MAX_REDIRECT_HOPS = 10;
+    private static final int STREAM_FETCH_SIZE = 10_000;
 
     private final JdbcClient jdbc;
     private final NamedParameterJdbcTemplate batch;
+    private final JdbcTemplate streaming;
     private final Clock clock;
 
-    CatalogImportStore(JdbcClient jdbc, NamedParameterJdbcTemplate batch, Clock clock) {
+    CatalogImportStore(JdbcClient jdbc, NamedParameterJdbcTemplate batch, DataSource dataSource, Clock clock) {
         this.jdbc = jdbc;
         this.batch = batch;
+        this.streaming = new JdbcTemplate(dataSource);
+        this.streaming.setFetchSize(STREAM_FETCH_SIZE);
         this.clock = clock;
     }
 
@@ -61,9 +67,9 @@ class CatalogImportStore {
     }
 
     void withWorkRedirects(Consumer<Stream<Redirect>> action) {
-        try (var redirects = jdbc.sql("""
-                SELECT source_key, target_key FROM open_library_redirects WHERE source_key LIKE '/works/%'
-                """).query((row, number) -> new Redirect(row.getString(1), row.getString(2))).stream()) {
+        try (var redirects = streaming.queryForStream(
+                "SELECT source_key, target_key FROM open_library_redirects WHERE source_key LIKE '/works/%'",
+                (row, number) -> new Redirect(row.getString(1), row.getString(2)))) {
             action.accept(redirects);
         }
     }
