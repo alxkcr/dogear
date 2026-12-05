@@ -235,22 +235,22 @@ class CatalogImportStore {
                     page_count = EXCLUDED.page_count,
                     updated_at = EXCLUDED.updated_at
                 """, rows);
-        replaceIsbns(editions);
+        replaceIsbns(editions.stream().map(EditionOfWork::edition).toList());
         batch.batchUpdate("""
                 UPDATE books SET first_publish_year = LEAST(first_publish_year, CAST(:year AS integer))
                 WHERE open_library_key = :work AND CAST(:year AS integer) IS NOT NULL
                 """, rows);
     }
 
-    private void replaceIsbns(List<EditionOfWork> editions) {
+    private void replaceIsbns(List<EditionRecord> editions) {
         jdbc.sql("""
                 DELETE FROM edition_isbns
                 WHERE edition_id IN (SELECT id FROM editions WHERE open_library_key IN (:keys))
-                """).param("keys", editions.stream().map(match -> match.edition().key()).toList()).update();
+                """).param("keys", editions.stream().map(EditionRecord::key).toList()).update();
         var rows = new ArrayList<SqlParameterSource>();
-        for (var match : editions) {
-            for (var isbn : match.edition().isbns()) {
-                rows.add(new MapSqlParameterSource().addValue("isbn", isbn).addValue("key", match.edition().key()));
+        for (var edition : editions) {
+            for (var isbn : edition.isbns()) {
+                rows.add(new MapSqlParameterSource().addValue("isbn", isbn).addValue("key", edition.key()));
             }
         }
         batch.batchUpdate("""

@@ -36,17 +36,19 @@ class BookController {
 
     @GetMapping("/isbn/{isbn}")
     @Transactional(readOnly = true)
-    IsbnLookupResponse isbn(@PathVariable String isbn) {
+    IsbnLookupResponse byIsbn(@PathVariable String isbn) {
         var isbn13 = Isbn.toIsbn13(isbn);
         if (isbn13 == null) {
             throw new InvalidIsbnException();
         }
         var edition = editions.findByIsbn13(isbn13)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No edition with this ISBN."));
-        return new IsbnLookupResponse(
-                new EditionResponse(edition.id(), edition.openLibraryKey(), edition.isbn13(), edition.publisher(),
-                        edition.language(), edition.publishDate(), edition.pageCount()),
-                bookResponse(edition.book()));
+        return new IsbnLookupResponse(editionResponse(edition), bookResponse(edition.book()));
+    }
+
+    private static EditionResponse editionResponse(Edition edition) {
+        return new EditionResponse(edition.id(), edition.openLibraryKey(), edition.isbn13(), edition.publisher(),
+                edition.language(), edition.publishDate(), edition.pageCount());
     }
 
     private BookResponse bookResponse(Book book) {

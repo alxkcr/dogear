@@ -9,6 +9,6 @@ INSERT INTO edition_isbns (isbn_13, edition_id)
 SELECT DISTINCT ON (isbn_13) isbn_13, id
 FROM editions
 WHERE isbn_13 IS NOT NULL
-ORDER BY isbn_13, length(open_library_key), open_library_key;
+ORDER BY isbn_13, length(open_library_key), open_library_key COLLATE "C";
 
 DROP INDEX editions_isbn_13_idx;
