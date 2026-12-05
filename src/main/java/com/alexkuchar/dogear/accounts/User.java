@@ -26,6 +26,8 @@ class User {
 
     private Instant createdAt;
 
+    private boolean emailVerified;
+
     protected User() {
     }
 
@@ -47,5 +49,9 @@ class User {
 
     Role role() {
         return role;
+    }
+
+    boolean emailVerified() {
+        return emailVerified;
     }
 }

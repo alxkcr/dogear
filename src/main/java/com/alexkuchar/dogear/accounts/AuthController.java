@@ -8,27 +8,35 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.WebDataBinder;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/v1/auth")
+@RequestMapping(AuthController.BASE_PATH)
 class AuthController {
+
+    static final String BASE_PATH = "/api/v1/auth";
+    static final String VERIFY_EMAIL_PATH = "/verify-email";
 
     private final Registration registration;
     private final Login login;
     private final Sessions sessions;
     private final RateLimiter rateLimiter;
+    private final EmailVerification emailVerification;
 
-    AuthController(Registration registration, Login login, Sessions sessions, RateLimiter rateLimiter) {
+    AuthController(Registration registration, Login login, Sessions sessions, RateLimiter rateLimiter,
+            EmailVerification emailVerification) {
         this.registration = registration;
         this.login = login;
         this.sessions = sessions;
         this.rateLimiter = rateLimiter;
+        this.emailVerification = emailVerification;
     }
 
     @InitBinder("registerRequest")
@@ -64,9 +72,19 @@ class AuthController {
         sessions.end(request.refreshToken());
     }
 
+    @SecurityRequirements
+    @GetMapping(VERIFY_EMAIL_PATH)
+    Message verifyEmail(@RequestParam String token) {
+        emailVerification.verify(token);
+        return new Message("Your email address is verified.");
+    }
+
     private void throttle(HttpServletRequest http, String email, RateLimit perAddress, RateLimit perEmail) {
         rateLimiter.acquire(perAddress, http.getRemoteAddr());
         rateLimiter.acquire(perEmail, Registration.normalize(email));
+    }
+
+    record Message(String message) {
     }
 
     record RegisterRequest(
