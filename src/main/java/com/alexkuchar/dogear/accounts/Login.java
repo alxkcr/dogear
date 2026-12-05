@@ -2,7 +2,6 @@ package com.alexkuchar.dogear.accounts;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
 class Login {
@@ -19,7 +18,6 @@ class Login {
         this.unknownUserHash = passwordEncoder.encode("unknown-user-timing-equalizer");
     }
 
-    @Transactional
     TokenPair login(String email, String password) {
         var user = users.findByEmail(Registration.normalize(email))
                 .filter(candidate -> candidate.passwordHash() != null);
