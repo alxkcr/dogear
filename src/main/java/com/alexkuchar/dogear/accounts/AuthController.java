@@ -23,6 +23,10 @@ class AuthController {
 
     static final String BASE_PATH = "/api/v1/auth";
     static final String VERIFY_EMAIL_PATH = "/verify-email";
+    static final String RESEND_VERIFICATION_PATH = VERIFY_EMAIL_PATH + "/resend";
+
+    private static final Message VERIFICATION_EMAIL_REQUESTED = new Message(
+            "If an unverified account uses this email address, a new verification email is on its way.");
 
     private final Registration registration;
     private final Login login;
@@ -79,12 +83,23 @@ class AuthController {
         return new Message("Your email address is verified.");
     }
 
+    @SecurityRequirements
+    @PostMapping(RESEND_VERIFICATION_PATH)
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    Message resendVerificationEmail(@Valid @RequestBody ResendVerificationRequest request) {
+        emailVerification.requestNewEmail(request.email());
+        return VERIFICATION_EMAIL_REQUESTED;
+    }
+
     private void throttle(HttpServletRequest http, String email, RateLimit perAddress, RateLimit perEmail) {
         rateLimiter.acquire(perAddress, http.getRemoteAddr());
         rateLimiter.acquire(perEmail, Registration.normalize(email));
     }
 
     record Message(String message) {
+    }
+
+    record ResendVerificationRequest(@NotBlank @Email @Size(max = 254) String email) {
     }
 
     record RegisterRequest(
