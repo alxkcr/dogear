@@ -4,7 +4,6 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import java.util.UUID;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PagedModel;
 import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,8 +17,6 @@ import org.springframework.web.server.ResponseStatusException;
 @RestController
 @RequestMapping("/api/v1/authors")
 class AuthorController {
-
-    private static final Sort BY_TITLE = Sort.by("title", "id");
 
     private final AuthorRepository authors;
     private final BookRepository books;
@@ -45,10 +42,8 @@ class AuthorController {
             @PathVariable UUID id,
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
-        var author = find(id);
-        return BookSummary.pageOf(
-                books.findByAuthorKeysContaining(author.openLibraryKey(), PageRequest.of(page, size, BY_TITLE)),
-                bookAuthors);
+        var pageable = PageRequest.of(page, size, BookSummary.BY_TITLE);
+        return BookSummary.pageOf(books.findByAuthorKeysContaining(find(id).openLibraryKey(), pageable), bookAuthors);
     }
 
     private Author find(UUID id) {
@@ -56,7 +51,12 @@ class AuthorController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No author with this ID."));
     }
 
-    record AuthorResponse(UUID id, String openLibraryKey, String name, String bio, String birthDate,
+    record AuthorResponse(
+            UUID id,
+            String openLibraryKey,
+            String name,
+            String bio,
+            String birthDate,
             String deathDate) {
     }
 }

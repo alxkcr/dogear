@@ -5,7 +5,6 @@ import jakarta.validation.constraints.Min;
 import java.util.Arrays;
 import java.util.List;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PagedModel;
 import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,7 +22,6 @@ class GenreController {
     private static final List<GenreResponse> GENRES = Arrays.stream(Genre.values())
             .map(genre -> new GenreResponse(genre, genre.displayName()))
             .toList();
-    private static final Sort BY_TITLE = Sort.by("title", "id");
 
     private final BookRepository books;
     private final BookAuthors bookAuthors;
@@ -44,8 +42,8 @@ class GenreController {
             @PathVariable String genre,
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
-        return BookSummary.pageOf(books.findByGenresContaining(parse(genre), PageRequest.of(page, size, BY_TITLE)),
-                bookAuthors);
+        var pageable = PageRequest.of(page, size, BookSummary.BY_TITLE);
+        return BookSummary.pageOf(books.findByGenresContaining(parse(genre), pageable), bookAuthors);
     }
 
     private static Genre parse(String genre) {
