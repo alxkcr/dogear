@@ -11,9 +11,10 @@ All secrets sit in one KV v2 secret, `secret/dogear/app`. Each key is a Spring p
 | `spring.datasource.username`, `spring.datasource.password` | Postgres login |
 | `dogear.jwt.private-key`, `dogear.jwt.public-key` | Access-token signing key pair (PEM, ADR 0007) |
 | `dogear.admin.password` | Bootstrap admin account |
+| `spring.mail.username`, `spring.mail.password` | SMTP login for verification emails (prod only; Mailpit locally needs none) |
 | `s3.access-key`, `s3.secret-key` | Object storage (from M3) |
 
-Values that are not secret, such as the datasource URL and the admin email, stay in environment variables.
+Values that are not secret, such as the datasource URL, the admin email and the SMTP host (`SPRING_MAIL_HOST`), stay in environment variables. The `prod` profile sends mail on port 587 with STARTTLS required and SMTP authentication.
 
 ## Profiles
 
@@ -57,7 +58,8 @@ These steps run once, on the server, with an admin token. The two files they use
    vault kv put secret/dogear/app \
      spring.datasource.username=... spring.datasource.password=... \
      dogear.jwt.private-key=@private.pem dogear.jwt.public-key=@public.pem \
-     dogear.admin.password=...
+     dogear.admin.password=... \
+     spring.mail.username=... spring.mail.password=...
    ```
 
 4. **Hand the app its credentials.** The production Compose file sets `SPRING_PROFILES_ACTIVE=prod` and `SPRING_CLOUD_VAULT_URI`, which are not secret. The role ID and a fresh secret ID are the only values in the server's `.env` (`chmod 600`):

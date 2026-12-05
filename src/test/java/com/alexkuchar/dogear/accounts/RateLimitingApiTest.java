@@ -4,6 +4,7 @@ import com.alexkuchar.dogear.ApiTest;
 import com.alexkuchar.dogear.MutableClock;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
+import java.util.Locale;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -104,6 +105,47 @@ class RateLimitingApiTest extends ApiTest {
         clock.advance(AuthRateLimits.REGISTRATION_PER_IP.window());
 
         register(ip, uniqueEmail()).then().statusCode(200);
+    }
+
+    @Test
+    void verificationResendIsLimitedPerEmailAcrossClientAddresses() {
+        var email = uniqueEmail();
+        for (var i = 0; i < AuthRateLimits.VERIFICATION_RESEND_PER_EMAIL.attempts(); i++) {
+            resendVerification(uniqueIp(), email).then().statusCode(202);
+        }
+
+        var retryAfter = resendVerification(uniqueIp(), email.toUpperCase(Locale.ROOT)).then().statusCode(429)
+                .contentType("application/problem+json")
+                .body("type", equalTo("https://dogear.alexkuchar.com/problems/too-many-requests"))
+                .extract().header("Retry-After");
+
+        assertThat(Long.parseLong(retryAfter))
+                .isPositive()
+                .isLessThanOrEqualTo(AuthRateLimits.VERIFICATION_RESEND_PER_EMAIL.window().toSeconds());
+    }
+
+    @Test
+    void verificationResendIsLimitedPerClientAddressAcrossEmails() {
+        var ip = uniqueIp();
+        for (var i = 0; i < AuthRateLimits.VERIFICATION_RESEND_PER_IP.attempts(); i++) {
+            resendVerification(ip, uniqueEmail()).then().statusCode(202);
+        }
+
+        resendVerification(ip, uniqueEmail()).then().statusCode(429)
+                .header("Retry-After", notNullValue());
+        resendVerification(uniqueIp(), uniqueEmail()).then().statusCode(202);
+
+        clock.advance(AuthRateLimits.VERIFICATION_RESEND_PER_IP.window());
+
+        resendVerification(ip, uniqueEmail()).then().statusCode(202);
+    }
+
+    private static Response resendVerification(String ip, String email) {
+        return given()
+                .header("X-Forwarded-For", ip)
+                .contentType(ContentType.JSON)
+                .body(Map.of("email", email))
+                .when().post("/api/v1/auth/verify-email/resend");
     }
 
     private static Response login(String ip, String email, String password) {

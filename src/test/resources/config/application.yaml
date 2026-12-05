@@ -3,6 +3,8 @@ dogear:
     email: admin@dogear.test
     password: quiet harbour lanterns
     display-name: Admin
+  mail:
+    link-base-url: https://dogear.test
   catalog:
     import:
       top-works: 1000

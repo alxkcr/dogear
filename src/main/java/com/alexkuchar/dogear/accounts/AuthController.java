@@ -8,27 +8,39 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.WebDataBinder;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/v1/auth")
+@RequestMapping(AuthController.BASE_PATH)
 class AuthController {
+
+    static final String BASE_PATH = "/api/v1/auth";
+    static final String VERIFY_EMAIL_PATH = "/verify-email";
+    static final String RESEND_VERIFICATION_PATH = VERIFY_EMAIL_PATH + "/resend";
+
+    private static final Message VERIFICATION_EMAIL_REQUESTED = new Message(
+            "If an unverified account uses this email address, a new verification email is on its way.");
 
     private final Registration registration;
     private final Login login;
     private final Sessions sessions;
     private final RateLimiter rateLimiter;
+    private final EmailVerification emailVerification;
 
-    AuthController(Registration registration, Login login, Sessions sessions, RateLimiter rateLimiter) {
+    AuthController(Registration registration, Login login, Sessions sessions, RateLimiter rateLimiter,
+            EmailVerification emailVerification) {
         this.registration = registration;
         this.login = login;
         this.sessions = sessions;
         this.rateLimiter = rateLimiter;
+        this.emailVerification = emailVerification;
     }
 
     @InitBinder("registerRequest")
@@ -64,9 +76,32 @@ class AuthController {
         sessions.end(request.refreshToken());
     }
 
+    @SecurityRequirements
+    @GetMapping(VERIFY_EMAIL_PATH)
+    Message verifyEmail(@RequestParam String token) {
+        emailVerification.verify(token);
+        return new Message("Your email address is verified.");
+    }
+
+    @SecurityRequirements
+    @PostMapping(RESEND_VERIFICATION_PATH)
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    Message resendVerificationEmail(@Valid @RequestBody ResendVerificationRequest request, HttpServletRequest http) {
+        throttle(http, request.email(), AuthRateLimits.VERIFICATION_RESEND_PER_IP,
+                AuthRateLimits.VERIFICATION_RESEND_PER_EMAIL);
+        emailVerification.requestNewEmail(request.email());
+        return VERIFICATION_EMAIL_REQUESTED;
+    }
+
     private void throttle(HttpServletRequest http, String email, RateLimit perAddress, RateLimit perEmail) {
         rateLimiter.acquire(perAddress, http.getRemoteAddr());
         rateLimiter.acquire(perEmail, Registration.normalize(email));
+    }
+
+    record Message(String message) {
+    }
+
+    record ResendVerificationRequest(@NotBlank @Email @Size(max = 254) String email) {
     }
 
     record RegisterRequest(

@@ -16,11 +16,35 @@ spring:
       enabled: false
     jdbc:
       initialize-schema: never
+  mail:
+    host: localhost
+    port: 1025
+    properties:
+      mail.smtp.connectiontimeout: 10000
+      mail.smtp.timeout: 10000
+      mail.smtp.writetimeout: 10000
+  modulith:
+    events:
+      completion-mode: delete
+      staleness:
+        published: 5m
+        processing: 5m
+        resubmitted: 5m
+
+dogear:
+  events:
+    retry-interval: 1m
+  mail:
+    from: noreply@alexkuchar.com
+    link-base-url: http://localhost:8080
 
 server:
   forward-headers-strategy: native
 
 management:
+  health:
+    mail:
+      enabled: false
   endpoint:
     health:
       probes:

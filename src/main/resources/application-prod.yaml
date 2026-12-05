@@ -8,6 +8,16 @@ spring:
       app-role:
         role-id: ${VAULT_ROLE_ID}
         secret-id: ${VAULT_SECRET_ID}
+  mail:
+    port: 587
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+      mail.smtp.starttls.required: true
+
+dogear:
+  mail:
+    link-base-url: https://dogear.alexkuchar.com
 
 management:
   endpoint:

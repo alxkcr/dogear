@@ -26,7 +26,7 @@ The app starts only after every dependency reports healthy and the Vault seed ha
 | `postgres` | `postgres:18.7-alpine` | 5432 | Source of truth (ADR 0002) | `pg_isready` |
 | `elasticsearch` | `docker.elastic.co/elasticsearch/elasticsearch:9.5.6` | 9200 | Search index (ADR 0013), single node, security off | cluster health yellow or better |
 | `silo` | `pgsty/silo:RELEASE.2026-11-12T00-00-00Z` | 9000 (S3), 9001 (console) | S3 stand-in for Cloudflare R2 (ADR 0006) | `GET /minio/health/live` |
-| `mailpit` | `axllent/mailpit:v1.34.1` | 1025 (SMTP), 8025 (web UI) | Catches outgoing mail | `mailpit readyz` |
+| `mailpit` | `axllent/mailpit:v1.34.1` | 1025 (SMTP), 8025 (web UI) | Catches outgoing mail, such as verification emails | `mailpit readyz` |
 | `vault` | `hashicorp/vault:2.2.2` | 8200 | Vault in dev mode (ADR 0010) | `vault status` |
 | `vault-seed` | `hashicorp/vault:2.2.2` | – | One-shot job that runs `scripts/vault-seed.sh` | exits 0 |
 
@@ -42,6 +42,10 @@ These values are for local development only.
 | Silo access key, secret key | `dogear` / `dogear-local-secret` |
 | Vault root token | `dogear-dev-root` |
 | Admin email, password | `admin@dogear.local` / `shelf-lantern-quietly-47` |
+
+## Mail
+
+The app sends mail, such as verification emails, to Mailpit. Open http://localhost:8025 to read it. Links in those emails point at `http://localhost:8080`, set by `DOGEAR_MAIL_LINK_BASE_URL` in `compose.yaml`.
 
 ## Vault
 

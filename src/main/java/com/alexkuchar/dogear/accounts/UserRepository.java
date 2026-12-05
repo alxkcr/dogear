@@ -25,4 +25,8 @@ interface UserRepository extends JpaRepository<User, UUID> {
             """)
     int insertUnlessEmailTaken(UUID id, String email, String displayName, String passwordHash, String role,
             Instant createdAt);
+
+    @Modifying
+    @Query("UPDATE User user SET user.emailVerified = true WHERE user.id = :id")
+    void markEmailVerified(UUID id);
 }
