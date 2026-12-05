@@ -29,10 +29,10 @@ Set the Vault address with `SPRING_CLOUD_VAULT_URI`. The default is `http://loca
 
 ## Startup and readiness
 
-- **Startup:** while Vault is unreachable or sealed, the app retries every Vault request with exponential backoff (0.5 s, doubling, at most 10 s between tries). It gives up after `dogear.vault.startup-timeout` (default `10m`) and exits. Until then it serves nothing, so the container is not healthy. The retry warnings are written to the log once startup completes.
-- **Running:** `GET /actuator/health/readiness` includes Vault's health and returns `503` while Vault is sealed or unreachable. It goes back to `200` on its own once Vault is unsealed. Liveness (`/actuator/health/liveness`) ignores Vault, so a sealed Vault never gets the app restarted.
+- **Startup:** while Vault is unreachable or sealed, the app retries every Vault request with exponential backoff (0.5 s, doubling, at most 10 s between tries). It gives up once `dogear.vault.startup-timeout` (default `10m`) has passed since it first contacted Vault, and exits. Until then it serves nothing, so the container is not healthy. The retry warnings are written to the log once startup completes.
+- **Running:** the app has its secrets already and does not retry while it runs. `GET /actuator/health/readiness` includes Vault's health and returns `503` while Vault is sealed or unreachable. It goes back to `200` on its own once Vault is unsealed. The `local` and `prod` profiles add Vault to the readiness group. Liveness (`/actuator/health/liveness`) ignores Vault, so a sealed Vault never gets the app restarted.
 
-The startup client uses the JVM's default trust store. Custom `spring.cloud.vault.ssl.*` settings are not applied to it.
+The app's Vault client, at startup and afterwards, uses the JVM's default trust store: custom `spring.cloud.vault.ssl.*` settings are not applied, so Vault needs a certificate from a public CA or plain HTTP on the internal network.
 
 ## Production setup
 
@@ -60,7 +60,7 @@ These steps run once, on the server, with an admin token. The two files they use
      dogear.admin.password=...
    ```
 
-4. **Hand the app its credentials.** Put the role ID and a fresh secret ID into the server's `.env` (`chmod 600`), next to `SPRING_PROFILES_ACTIVE=prod`:
+4. **Hand the app its credentials.** The production Compose file sets `SPRING_PROFILES_ACTIVE=prod` and `SPRING_CLOUD_VAULT_URI`, which are not secret. The role ID and a fresh secret ID are the only values in the server's `.env` (`chmod 600`):
 
    ```sh
    echo "VAULT_ROLE_ID=$(vault read -field=role_id auth/approle/role/dogear/role-id)"
