@@ -1,0 +1,64 @@
+# Catalog import
+
+The catalog is seeded from Open Library's monthly dumps (ADR 0003). An admin starts the import; it ranks works by popularity and upserts the top N as Books, with their Editions and Authors.
+
+## Running it
+
+```sh
+curl -X POST -H "Authorization: Bearer $ADMIN_TOKEN" http://localhost:8080/api/v1/admin/catalog-import
+curl -H "Authorization: Bearer $ADMIN_TOKEN" http://localhost:8080/api/v1/admin/jobs/{id}
+```
+
+`POST` answers `202 Accepted` with the job status and a `Location` header pointing at the status endpoint. It answers `409` while an import is running. If the last import failed or was interrupted, `POST` resumes it instead of starting a new one.
+
+The status shows the job state and, for every step, the state and the read, write, filter, skip and commit counts.
+
+## Steps
+
+| Step | Reads | Writes |
+|---|---|---|
+| `loadRedirects` | `ol_dump_redirects_latest.txt.gz` | Work and author redirects into `open_library_redirects`, chains flattened |
+| `rankWorks` | `ol_dump_reading-log_latest.txt.gz`, `ol_dump_ratings_latest.txt.gz` | The top N work keys into `catalog_import_selection` |
+| `importWorks` | `ol_dump_works_latest.txt.gz` | Upserts `books` and their author keys |
+| `importAuthors` | `ol_dump_authors_latest.txt.gz` | Upserts every author a book references |
+| `importEditions` | `ol_dump_editions_latest.txt.gz` | Upserts the editions of the selected works and lowers each book's first publication year to its earliest edition |
+
+Popularity is the number of reading-log entries plus the number of ratings per work, after crediting redirected work keys to their target. Ties go to the lower Open Library number. Redirects are also applied to author references of works and to work references of editions.
+
+Every upsert is keyed on the Open Library key, so re-running the job updates rows and keeps their IDs. The dumps are streamed and never stored. A failed step restarts from its last committed chunk of 500 records; finished steps are skipped. Executions that were still running when the app stopped are marked failed at startup, so the next `POST` resumes them.
+
+On completion the job publishes a `CatalogImported` event.
+
+## Configuration
+
+| Property | Default | Purpose |
+|---|---|---|
+| `dogear.catalog.import.dump-base-url` | `https://openlibrary.org/data/` | Where the dump files live. Open Library redirects to archive.org; redirects are followed. |
+| `dogear.catalog.import.top-works` | `20000` | How many works to import |
+| `dogear.catalog.import.user-agent` | `dogear/1.0 (dogear@alexkuchar.com)` | Sent with every download |
+| `dogear.catalog.import.connect-timeout` | `30s` | Connect timeout for downloads |
+
+## Dump formats
+
+Verified against the first lines of the 2026-11-30 dumps. All files are gzipped, UTF-8, tab-separated, one record per line.
+
+| Dump | Columns |
+|---|---|
+| works, editions, authors, redirects | type, key, revision, last modified, JSON |
+| ratings | work key, edition key or `\N`, rating 1–5, date (`YYYY-MM-DD`) |
+| reading-log | work key, edition key or `\N`, shelf (`Want to Read`, `Currently Reading`, `Already Read`, `Stopped Reading`), date (`YYYY-MM-DD`) |
+
+The record dumps are sorted by key, the ratings and reading-log dumps by date. Lines that don't have four columns or whose first column isn't a work key are skipped.
+
+## Fixture
+
+Tests, `./mvnw spring-boot:test-run` and the Compose stack use a small fixture in `src/test/resources/openlibrary/data/` with the same file names and formats. Tests and `test-run` serve it through WireMock, which redirects `/data/<file>` to an archive.org-style path like the real site does. Compose serves it with nginx (`openlibrary-dumps`) and sets `top-works` to 1000.
+
+The fixture holds 1,099 works, the 1,100 that Open Library's search ranks highest by reading-log count minus one search hit that is an edition, with up to three editions each and their authors, as returned by the Open Library API. The ratings and reading-log lines are generated: the top 1,000 works get lines in proportion to their real counts, the other 99 get one line each, so with `top-works: 1000` exactly 1,000 works are imported.
+
+To rebuild it, run `python3 scripts/openlibrary-fixture/fetch.py <cache-dir>`, then `python3 scripts/openlibrary-fixture/generate.py <cache-dir> src/test/resources/openlibrary/data`. The fetch is rate-limited to two requests a second and resumes from the cache.
+
+Three redirects are made up to exercise redirect handling, using keys far above Open Library's current range:
+
+- `/works/OL99999990W` redirects to one of the 99 less popular works, and `/works/OL99999991W` redirects to `/works/OL99999990W`. 600 reading-log lines on these keys push that work into the top 1,000. One of its editions references `/works/OL99999990W`.
+- `/authors/OL99999992A` redirects to Robert Greene. *The 48 Laws of Power* references him through it.
