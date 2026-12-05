@@ -33,6 +33,7 @@
         <springdoc.version>3.2.1</springdoc.version>
         <rest-assured.version>7.0.0</rest-assured.version>
         <jacoco.version>0.8.16</jacoco.version>
+        <aws-sdk.version>2.60.0</aws-sdk.version>
     </properties>
 
     <dependencyManagement>
@@ -120,6 +121,17 @@
         <dependency>
             <groupId>org.testcontainers</groupId>
             <artifactId>testcontainers-postgresql</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers-minio</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>software.amazon.awssdk</groupId>
+            <artifactId>s3</artifactId>
+            <version>${aws-sdk.version}</version>
             <scope>test</scope>
         </dependency>
         <dependency>
