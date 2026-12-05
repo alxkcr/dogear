@@ -1,5 +1,6 @@
 package com.alexkuchar.dogear.accounts;
 
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -24,6 +25,7 @@ class AuthController {
         this.login = login;
     }
 
+    @SecurityRequirements
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
     RegisteredUser register(@Valid @RequestBody RegisterRequest request) {
@@ -31,6 +33,7 @@ class AuthController {
         return new RegisteredUser(user.id(), user.email(), user.displayName());
     }
 
+    @SecurityRequirements
     @PostMapping("/login")
     TokenResponse login(@Valid @RequestBody LoginRequest request) {
         var token = login.login(request.email(), request.password());
