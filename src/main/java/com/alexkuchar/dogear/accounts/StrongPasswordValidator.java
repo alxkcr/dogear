@@ -6,7 +6,7 @@ import org.springframework.validation.Errors;
 import org.springframework.validation.FieldError;
 import org.springframework.validation.Validator;
 
-final class StrongPassword implements Validator {
+final class StrongPasswordValidator implements Validator {
 
     private static final String FIELD = "password";
 

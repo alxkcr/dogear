@@ -26,7 +26,7 @@ class AuthController {
 
     @InitBinder("registerRequest")
     void checkPasswordStrength(WebDataBinder binder) {
-        binder.addValidators(new StrongPassword());
+        binder.addValidators(new StrongPasswordValidator());
     }
 
     @SecurityRequirements
