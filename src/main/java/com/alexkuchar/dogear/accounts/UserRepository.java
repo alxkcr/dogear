@@ -29,4 +29,8 @@ interface UserRepository extends JpaRepository<User, UUID> {
     @Modifying
     @Query("UPDATE User user SET user.emailVerified = true WHERE user.id = :id")
     void markEmailVerified(UUID id);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("UPDATE User user SET user.passwordHash = :passwordHash WHERE user.id = :id")
+    void updatePasswordHash(UUID id, String passwordHash);
 }

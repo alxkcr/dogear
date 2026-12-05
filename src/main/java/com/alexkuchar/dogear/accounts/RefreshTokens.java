@@ -57,6 +57,11 @@ class RefreshTokens {
                 .ifPresent(token -> tokens.revokeFamily(token.familyId(), clock.instant()));
     }
 
+    @Transactional
+    void revokeAllOf(UUID userId) {
+        tokens.revokeAllOf(userId, clock.instant());
+    }
+
     private IssuedRefreshToken issue(UUID userId, UUID familyId, Instant now, Instant expiresAt) {
         var bytes = new byte[TOKEN_BYTES];
         random.nextBytes(bytes);
