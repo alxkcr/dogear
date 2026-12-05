@@ -110,7 +110,8 @@ class AuthController {
 
     @SecurityRequirements
     @PostMapping(CONFIRM_PASSWORD_RESET_PATH)
-    Message confirmPasswordReset(@Valid @RequestBody ConfirmPasswordResetRequest request) {
+    Message confirmPasswordReset(@Valid @RequestBody ConfirmPasswordResetRequest request, HttpServletRequest http) {
+        rateLimiter.acquire(AuthRateLimits.PASSWORD_RESET_CONFIRM_PER_IP, http.getRemoteAddr());
         passwordReset.confirm(request.token(), request.newPassword());
         return new Message("Your password is changed. Log in with your new password.");
     }
