@@ -1,45 +1,26 @@
 package com.alexkuchar.dogear.accounts;
 
-import jakarta.validation.Constraint;
-import jakarta.validation.ConstraintValidator;
-import jakarta.validation.ConstraintValidatorContext;
-import jakarta.validation.Payload;
-import java.lang.annotation.ElementType;
-import java.lang.annotation.Retention;
-import java.lang.annotation.RetentionPolicy;
-import java.lang.annotation.Target;
+import com.alexkuchar.dogear.accounts.AuthController.RegisterRequest;
+import org.springframework.validation.BindingResult;
+import org.springframework.validation.Errors;
+import org.springframework.validation.FieldError;
+import org.springframework.validation.Validator;
 
-@Target(ElementType.TYPE)
-@Retention(RetentionPolicy.RUNTIME)
-@Constraint(validatedBy = StrongPassword.Validator.class)
-@interface StrongPassword {
+final class StrongPassword implements Validator {
 
-    String message() default "is too weak";
+    private static final String FIELD = "password";
 
-    Class<?>[] groups() default {};
-
-    Class<? extends Payload>[] payload() default {};
-
-    interface Candidate {
-
-        String email();
-
-        String password();
+    @Override
+    public boolean supports(Class<?> type) {
+        return RegisterRequest.class.isAssignableFrom(type);
     }
 
-    class Validator implements ConstraintValidator<StrongPassword, Candidate> {
-
-        @Override
-        public boolean isValid(Candidate candidate, ConstraintValidatorContext context) {
-            return PasswordPolicy.violation(candidate.password(), candidate.email())
-                    .map(reason -> {
-                        context.disableDefaultConstraintViolation();
-                        context.buildConstraintViolationWithTemplate(reason)
-                                .addPropertyNode("password")
-                                .addConstraintViolation();
-                        return false;
-                    })
-                    .orElse(true);
-        }
+    @Override
+    public void validate(Object target, Errors errors) {
+        var request = (RegisterRequest) target;
+        var result = (BindingResult) errors;
+        PasswordPolicy.violation(request.password(), request.email()).ifPresent(reason ->
+                result.addError(new FieldError(result.getObjectName(), FIELD, null, false,
+                        result.resolveMessageCodes("StrongPassword", FIELD), null, reason)));
     }
 }

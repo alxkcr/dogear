@@ -5,6 +5,8 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import org.springframework.web.bind.WebDataBinder;
+import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -22,6 +24,11 @@ class AuthController {
         this.login = login;
     }
 
+    @InitBinder("registerRequest")
+    void checkPasswordStrength(WebDataBinder binder) {
+        binder.addValidators(new StrongPassword());
+    }
+
     @SecurityRequirements
     @PostMapping("/register")
     RegistrationReceived register(@Valid @RequestBody RegisterRequest request) {
@@ -36,11 +43,15 @@ class AuthController {
         return new TokenResponse(token.value(), "Bearer", token.timeToLive().toSeconds());
     }
 
-    @StrongPassword
     record RegisterRequest(
             @NotBlank @Email @Size(max = 254) String email,
             String password,
-            @NotBlank @Size(max = 50) String displayName) implements StrongPassword.Candidate {
+            @NotBlank @Size(max = 50) String displayName) {
+
+        @Override
+        public String toString() {
+            return "RegisterRequest[email=" + email + ", password=[REDACTED], displayName=" + displayName + "]";
+        }
     }
 
     record RegistrationReceived(String message) {
@@ -50,8 +61,18 @@ class AuthController {
     }
 
     record LoginRequest(@NotBlank String email, @NotBlank String password) {
+
+        @Override
+        public String toString() {
+            return "LoginRequest[email=" + email + ", password=[REDACTED]]";
+        }
     }
 
     record TokenResponse(String accessToken, String tokenType, long expiresIn) {
+
+        @Override
+        public String toString() {
+            return "TokenResponse[accessToken=[REDACTED], tokenType=" + tokenType + ", expiresIn=" + expiresIn + "]";
+        }
     }
 }

@@ -42,5 +42,10 @@ class AccessTokens {
     }
 
     record AccessToken(String value, Duration timeToLive) {
+
+        @Override
+        public String toString() {
+            return "AccessToken[value=[REDACTED], timeToLive=" + timeToLive + "]";
+        }
     }
 }
