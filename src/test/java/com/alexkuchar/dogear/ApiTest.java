@@ -1,9 +1,13 @@
 package com.alexkuchar.dogear;
 
 import io.restassured.RestAssured;
+import io.restassured.builder.RequestSpecBuilder;
+import io.restassured.config.HeaderConfig;
+import io.restassured.config.RestAssuredConfig;
 import io.restassured.http.ContentType;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -18,6 +22,9 @@ import static io.restassured.RestAssured.given;
 public abstract class ApiTest {
 
     protected static final String PASSWORD = "correct horse battery";
+
+    private static final String FORWARDED_FOR = "X-Forwarded-For";
+    private static final AtomicInteger IP_SEQUENCE = new AtomicInteger();
 
     @LocalServerPort
     private int port;
@@ -35,7 +42,15 @@ public abstract class ApiTest {
     void resetClockAndConfigureRestAssured() {
         clock.reset();
         RestAssured.port = port;
+        RestAssured.config = RestAssuredConfig.config()
+                .headerConfig(HeaderConfig.headerConfig().overwriteHeadersWithName(FORWARDED_FOR));
+        RestAssured.requestSpecification = new RequestSpecBuilder().addHeader(FORWARDED_FOR, uniqueIp()).build();
         RestAssured.enableLoggingOfRequestAndResponseIfValidationFails();
+    }
+
+    protected static String uniqueIp() {
+        var n = IP_SEQUENCE.incrementAndGet();
+        return "198.18." + (n >> 8 & 0xff) + "." + (n & 0xff);
     }
 
     protected static String uniqueEmail() {

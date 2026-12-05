@@ -1,6 +1,7 @@
 package com.alexkuchar.dogear.accounts;
 
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -21,11 +22,13 @@ class AuthController {
     private final Registration registration;
     private final Login login;
     private final Sessions sessions;
+    private final RateLimiter rateLimiter;
 
-    AuthController(Registration registration, Login login, Sessions sessions) {
+    AuthController(Registration registration, Login login, Sessions sessions, RateLimiter rateLimiter) {
         this.registration = registration;
         this.login = login;
         this.sessions = sessions;
+        this.rateLimiter = rateLimiter;
     }
 
     @InitBinder("registerRequest")
@@ -35,14 +38,18 @@ class AuthController {
 
     @SecurityRequirements
     @PostMapping("/register")
-    RegistrationReceived register(@Valid @RequestBody RegisterRequest request) {
+    RegistrationReceived register(@Valid @RequestBody RegisterRequest request, HttpServletRequest http) {
+        rateLimiter.acquire(AuthRateLimits.REGISTRATION_PER_IP, http.getRemoteAddr());
+        rateLimiter.acquire(AuthRateLimits.REGISTRATION_PER_EMAIL, Registration.normalize(request.email()));
         registration.register(request.email(), request.password(), request.displayName(), Role.USER);
         return RegistrationReceived.INSTANCE;
     }
 
     @SecurityRequirements
     @PostMapping("/login")
-    TokenResponse login(@Valid @RequestBody LoginRequest request) {
+    TokenResponse login(@Valid @RequestBody LoginRequest request, HttpServletRequest http) {
+        rateLimiter.acquire(AuthRateLimits.LOGIN_PER_IP, http.getRemoteAddr());
+        rateLimiter.acquire(AuthRateLimits.LOGIN_PER_EMAIL, Registration.normalize(request.email()));
         return TokenResponse.of(login.login(request.email(), request.password()));
     }
 

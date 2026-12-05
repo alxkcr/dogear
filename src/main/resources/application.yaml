@@ -12,6 +12,9 @@ spring:
   jpa:
     open-in-view: false
 
+server:
+  forward-headers-strategy: native
+
 management:
   endpoint:
     health:

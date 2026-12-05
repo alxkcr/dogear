@@ -1,0 +1,14 @@
+package com.alexkuchar.dogear.accounts;
+
+import java.time.Duration;
+
+final class AuthRateLimits {
+
+    static final RateLimit LOGIN_PER_EMAIL = new RateLimit("login-email", 10, Duration.ofMinutes(15));
+    static final RateLimit LOGIN_PER_IP = new RateLimit("login-ip", 50, Duration.ofMinutes(15));
+    static final RateLimit REGISTRATION_PER_EMAIL = new RateLimit("registration-email", 5, Duration.ofHours(1));
+    static final RateLimit REGISTRATION_PER_IP = new RateLimit("registration-ip", 20, Duration.ofHours(1));
+
+    private AuthRateLimits() {
+    }
+}
