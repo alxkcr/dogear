@@ -19,13 +19,17 @@ The status shows the job state and, for every step, the state and the read, writ
 |---|---|---|
 | `loadRedirects` | `ol_dump_redirects_latest.txt.gz` | Work and author redirects into `open_library_redirects`, chains flattened |
 | `rankWorks` | `ol_dump_reading-log_latest.txt.gz`, `ol_dump_ratings_latest.txt.gz` | The top N work keys into `catalog_import_selection` |
-| `importWorks` | `ol_dump_works_latest.txt.gz` | Upserts `books` and their author keys |
+| `importWorks` | `ol_dump_works_latest.txt.gz` | Upserts `books`, their author keys and their genres |
 | `importAuthors` | `ol_dump_authors_latest.txt.gz` | Upserts every author a book references |
 | `importEditions` | `ol_dump_editions_latest.txt.gz` | Upserts the editions of the selected works and lowers each book's first publication year to its earliest edition |
 
 Popularity is the number of reading-log entries plus the number of ratings per work, after crediting redirected work keys to their target. Ties go to the lower Open Library number. Redirects are also applied to author references of works and to work references of editions.
 
 Every upsert is keyed on the Open Library key, so re-running the job updates rows and keeps their IDs. The dumps are streamed and never stored. A failed step restarts from its last committed chunk of 500 records; finished steps are skipped. Executions that were still running when the app stopped are marked failed at startup, so the next `POST` resumes them.
+
+## Genres
+
+`importWorks` maps each work's Open Library subjects to the fixed genre list (ADR 0005) with the rules in `GenreMapper`. The raw subjects stay on the book as tags. Every run replaces a book's genres, so after changing the rules, re-run the import to reclassify the catalog.
 
 On completion the job publishes a `CatalogImported` event.
 

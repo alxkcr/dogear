@@ -1,5 +1,6 @@
 package com.alexkuchar.dogear.catalog.importing;
 
+import com.alexkuchar.dogear.catalog.GenreMapper;
 import java.sql.Timestamp;
 import java.time.Clock;
 import java.util.ArrayList;
@@ -130,6 +131,23 @@ class CatalogImportStore {
                         .addValue("now", now))
                 .toArray(SqlParameterSource[]::new));
         replaceAuthorLinks(works);
+        replaceGenres(works);
+    }
+
+    private void replaceGenres(List<WorkRecord> works) {
+        jdbc.sql("""
+                DELETE FROM book_genres WHERE book_id IN (SELECT id FROM books WHERE open_library_key IN (:keys))
+                """).param("keys", works.stream().map(WorkRecord::key).toList()).update();
+        var rows = new ArrayList<SqlParameterSource>();
+        for (var work : works) {
+            for (var genre : GenreMapper.genresOf(work.subjects())) {
+                rows.add(new MapSqlParameterSource().addValue("work", work.key()).addValue("genre", genre.name()));
+            }
+        }
+        batch.batchUpdate("""
+                INSERT INTO book_genres (book_id, genre)
+                SELECT id, :genre FROM books WHERE open_library_key = :work
+                """, rows.toArray(SqlParameterSource[]::new));
     }
 
     private void replaceAuthorLinks(List<WorkRecord> works) {
