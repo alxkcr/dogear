@@ -19,6 +19,16 @@ class ApiDocumentationApiTest extends ApiTest {
     }
 
     @Test
+    void documentsBearerTokenAuthentication() {
+        given()
+                .when().get("/v3/api-docs")
+                .then().statusCode(200)
+                .body("components.securitySchemes.bearerAuth.type", equalTo("http"))
+                .body("components.securitySchemes.bearerAuth.scheme", equalTo("bearer"))
+                .body("components.securitySchemes.bearerAuth.bearerFormat", equalTo("JWT"));
+    }
+
+    @Test
     void servesSwaggerUi() {
         given()
                 .when().get("/swagger-ui/index.html")
