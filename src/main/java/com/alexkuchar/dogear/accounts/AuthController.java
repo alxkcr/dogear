@@ -1,15 +1,18 @@
 package com.alexkuchar.dogear.accounts;
 
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -18,10 +21,14 @@ class AuthController {
 
     private final Registration registration;
     private final Login login;
+    private final Sessions sessions;
+    private final RateLimiter rateLimiter;
 
-    AuthController(Registration registration, Login login) {
+    AuthController(Registration registration, Login login, Sessions sessions, RateLimiter rateLimiter) {
         this.registration = registration;
         this.login = login;
+        this.sessions = sessions;
+        this.rateLimiter = rateLimiter;
     }
 
     @InitBinder("registerRequest")
@@ -31,16 +38,35 @@ class AuthController {
 
     @SecurityRequirements
     @PostMapping("/register")
-    RegistrationReceived register(@Valid @RequestBody RegisterRequest request) {
+    RegistrationReceived register(@Valid @RequestBody RegisterRequest request, HttpServletRequest http) {
+        throttle(http, request.email(), AuthRateLimits.REGISTRATION_PER_IP, AuthRateLimits.REGISTRATION_PER_EMAIL);
         registration.register(request.email(), request.password(), request.displayName(), Role.USER);
         return RegistrationReceived.INSTANCE;
     }
 
     @SecurityRequirements
     @PostMapping("/login")
-    TokenResponse login(@Valid @RequestBody LoginRequest request) {
-        var token = login.login(request.email(), request.password());
-        return new TokenResponse(token.value(), "Bearer", token.timeToLive().toSeconds());
+    TokenResponse login(@Valid @RequestBody LoginRequest request, HttpServletRequest http) {
+        throttle(http, request.email(), AuthRateLimits.LOGIN_PER_IP, AuthRateLimits.LOGIN_PER_EMAIL);
+        return TokenResponse.of(login.login(request.email(), request.password()));
+    }
+
+    @SecurityRequirements
+    @PostMapping("/refresh")
+    TokenResponse refresh(@Valid @RequestBody RefreshRequest request) {
+        return TokenResponse.of(sessions.refresh(request.refreshToken()));
+    }
+
+    @SecurityRequirements
+    @PostMapping("/logout")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void logout(@Valid @RequestBody RefreshRequest request) {
+        sessions.end(request.refreshToken());
+    }
+
+    private void throttle(HttpServletRequest http, String email, RateLimit perAddress, RateLimit perEmail) {
+        rateLimiter.acquire(perAddress, http.getRemoteAddr());
+        rateLimiter.acquire(perEmail, Registration.normalize(email));
     }
 
     record RegisterRequest(
@@ -69,11 +95,26 @@ class AuthController {
         }
     }
 
-    record TokenResponse(String accessToken, String tokenType, long expiresIn) {
+    record RefreshRequest(@NotBlank @Size(max = 128) String refreshToken) {
 
         @Override
         public String toString() {
-            return "TokenResponse[accessToken=[REDACTED], tokenType=" + tokenType + ", expiresIn=" + expiresIn + "]";
+            return "RefreshRequest[refreshToken=[REDACTED]]";
+        }
+    }
+
+    record TokenResponse(String accessToken, String tokenType, long expiresIn, String refreshToken,
+            long refreshExpiresIn) {
+
+        static TokenResponse of(TokenPair pair) {
+            return new TokenResponse(pair.accessToken().value(), "Bearer", pair.accessToken().timeToLive().toSeconds(),
+                    pair.refreshToken().value(), pair.refreshToken().timeToLive().toSeconds());
+        }
+
+        @Override
+        public String toString() {
+            return "TokenResponse[accessToken=[REDACTED], tokenType=" + tokenType + ", expiresIn=" + expiresIn
+                    + ", refreshToken=[REDACTED], refreshExpiresIn=" + refreshExpiresIn + "]";
         }
     }
 }
