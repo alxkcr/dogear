@@ -3,8 +3,8 @@
 **Status:** Accepted · 2026-12-05
 
 ## Decision
-- **Email and password:** BCrypt hashing. Login and registration are rate-limited.
-- **Tokens:** 15-minute access JWTs signed by Dogear. 30-day refresh tokens stored in the database and rotated on every use, so they can be revoked.
+- **Email and password:** BCrypt hashing. Login and registration are rate-limited. Registration never reveals whether an email is taken: a new and an existing email get the same 200 response in the same time.
+- **Tokens:** 15-minute access JWTs signed by Dogear with RS256 and a 2048-bit or larger RSA key pair; the private key lives in Vault (ADR-0010). Only RS256 tokens with Dogear's issuer, audience and an unexpired `exp` are accepted. 30-day refresh tokens stored in the database and rotated on every use, so they can be revoked.
 - **Email verification and password reset** go through the operator's SMTP server (`noreply@alexkuchar.com`), with mails sent via the event outbox. Unverified users can log in and track books, but cannot review or make their profile public. Links expire after 24 hours.
 - **Google and Apple:** the mobile app obtains a provider ID token natively and posts it to `POST /api/v1/auth/oauth/{google|apple}`. The API verifies signature (provider JWKS), issuer, audience (`com.alexkuchar.dogear` and Google client IDs) and expiry, then issues Dogear tokens. There is no redirect flow.
 - **Account linking:** Google accounts with `email_verified` link automatically to an existing account with that email. Apple relay emails create a new account unless linked explicitly while logged in.
