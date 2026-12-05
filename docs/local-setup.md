@@ -1,0 +1,87 @@
+# Local setup
+
+`docker compose up` runs the API with everything it needs. No Open Library dumps are downloaded.
+
+## Requirements
+
+- Docker with Compose v2 and at least 4 GB of memory for containers
+- Java 25 only if you build or test outside Docker
+
+## Start and stop
+
+```sh
+docker compose up -d --build --wait   # build the image, start everything, wait until healthy
+docker compose ps                     # every service should report "healthy"
+docker compose down                   # stop, keep data
+docker compose down -v                # stop and delete all data volumes
+```
+
+The app starts only after every dependency reports healthy and the Vault seed has finished.
+
+## Services
+
+| Service | Image | Host port | Purpose | Health check |
+|---|---|---|---|---|
+| `app` | built from `Dockerfile` | 8080 | Dogear API, Swagger UI at `/swagger-ui/index.html` | `GET /actuator/health` |
+| `postgres` | `postgres:18.7-alpine` | 5432 | Source of truth (ADR 0002) | `pg_isready` |
+| `elasticsearch` | `docker.elastic.co/elasticsearch/elasticsearch:9.5.6` | 9200 | Search index (ADR 0013), single node, security off | cluster health yellow or better |
+| `silo` | `pgsty/silo:RELEASE.2026-11-12T00-00-00Z` | 9000 (S3), 9001 (console) | S3 stand-in for Cloudflare R2 (ADR 0006) | `GET /minio/health/live` |
+| `mailpit` | `axllent/mailpit:v1.34.1` | 1025 (SMTP), 8025 (web UI) | Catches outgoing mail | `mailpit readyz` |
+| `vault` | `hashicorp/vault:2.2.2` | 8200 | Vault in dev mode (ADR 0010) | `vault status` |
+| `vault-seed` | `hashicorp/vault:2.2.2` | – | One-shot job that runs `scripts/vault-seed.sh` | exits 0 |
+
+Ports are bound to `127.0.0.1` only. Every image is pinned to an exact version; bump them on purpose, not by accident.
+
+## Local credentials
+
+These values are for local development only.
+
+| What | Value |
+|---|---|
+| Postgres database, user, password | `dogear` / `dogear` / `dogear` |
+| Silo access key, secret key | `dogear` / `dogear-local-secret` |
+| Vault root token | `dogear-dev-root` |
+
+## Vault
+
+Dev-mode Vault keeps everything in memory, so it is empty after every restart. `vault-seed` writes the local secrets to the KV v2 path `secret/dogear` on every `docker compose up`. To reseed a running Vault:
+
+```sh
+docker compose run --rm vault-seed
+```
+
+Read the secrets back with:
+
+```sh
+docker compose exec -e VAULT_TOKEN=dogear-dev-root vault vault kv get secret/dogear
+```
+
+The app does not read from Vault yet; it gets its database connection from environment variables in `compose.yaml`. Wiring Spring Cloud Vault is ticket #5.
+
+## Docker image
+
+The `Dockerfile` has two stages. The first builds the jar with the Maven wrapper on the Temurin 25 JDK and extracts Spring Boot's layers. The second copies those layers onto the Temurin 25 JRE on Alpine and runs as a non-root user. Dependencies sit in their own layer, so code-only changes rebuild quickly.
+
+## S3 with `pgsty/silo`
+
+MinIO's community edition has been source-only since late 2025, so local development and tests use [`pgsty/silo`](https://github.com/pgsty/silo), a maintained MinIO fork with the same S3 API.
+
+Testcontainers' MinIO module accepts the pinned silo image when it is declared as a compatible substitute:
+
+```java
+new MinIOContainer(DockerImageName.parse("pgsty/silo:RELEASE.2026-11-12T00-00-00Z")
+        .asCompatibleSubstituteFor("minio/minio"));
+```
+
+`SiloObjectStoreTest` verifies this with Testcontainers 2.0.5 and AWS SDK v2: it starts the container, creates a bucket, uploads an object and reads it back with its content type. Without `asCompatibleSubstituteFor`, Testcontainers refuses to start the image with "Failed to verify that image 'pgsty/silo:…' is a compatible substitute for 'minio/minio'".
+
+The silo image keeps the `minio` command name and `MINIO_*` environment variables for compatibility, so MinIO's documentation applies.
+
+## Troubleshooting
+
+- **`password authentication failed for user "dogear"`:** Postgres found an existing `dogear_postgres-data` volume, created with other credentials, and skipped initialization. Remove it with `docker compose down -v`, or start the stack under another project name with `docker compose -p <name> up`.
+- **Elasticsearch exits right after starting:** give Docker more memory. The node runs with a 512 MB heap.
+
+## Running the app without Docker Compose
+
+`./mvnw spring-boot:test-run` starts the API with a throwaway Postgres container from Testcontainers, without the rest of the stack.

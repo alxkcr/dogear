@@ -18,6 +18,8 @@ This starts the API on `http://localhost:8080` with a throwaway PostgreSQL conta
 
 Run the tests with `./mvnw verify`.
 
+For the full local stack (Postgres, Elasticsearch, S3, Mailpit and Vault), run `docker compose up -d --build --wait`. See [`docs/local-setup.md`](docs/local-setup.md).
+
 ## Docs
 
 Architecture decisions live in [`docs/adr/`](docs/adr/README.md).
