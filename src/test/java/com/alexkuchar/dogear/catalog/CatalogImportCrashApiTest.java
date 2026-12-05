@@ -5,6 +5,7 @@ import io.restassured.RestAssured;
 import java.time.Duration;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CopyOnWriteArrayList;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -21,6 +22,8 @@ import static org.awaitility.Awaitility.await;
 
 class CatalogImportCrashApiTest extends CatalogApiTest {
 
+    private static final Duration EDITIONS_DELAY = Duration.ofSeconds(5);
+
     @Autowired
     private JdbcConnectionDetails database;
 
@@ -36,15 +39,7 @@ class CatalogImportCrashApiTest extends CatalogApiTest {
     @Test
     void importInterruptedByAShutdownResumesAfterTheNextStart() {
         var url = freshDatabase();
-        OpenLibraryDumpServer.delayDownload(SERVER, EDITIONS, 5000);
-        long executionId;
-        try (var crashed = start(url)) {
-            useInstance(crashed);
-            var admin = accessToken(adminEmail, adminPassword);
-            executionId = startImport(admin);
-            await().atMost(Duration.ofSeconds(30)).until(() -> "STARTED".equals(
-                    jobStatus(admin, executionId).getString("steps.find { it.name == 'importEditions' }.status")));
-        }
+        var executionId = shutDownDuringEditionsImport(url);
         OpenLibraryDumpServer.serve(SERVER, EDITIONS);
 
         try (var restarted = start(url)) {
@@ -60,6 +55,33 @@ class CatalogImportCrashApiTest extends CatalogApiTest {
             var status = awaitJob(admin, resumed);
             assertThat(status.getString("status")).isEqualTo("COMPLETED");
             assertThat(status.getList("steps.name")).containsExactly("importEditions");
+        }
+    }
+
+    @Test
+    void noImportWorkContinuesAfterShutdown() throws InterruptedException {
+        shutDownDuringEditionsImport(freshDatabase());
+        var uncaught = new CopyOnWriteArrayList<Throwable>();
+        var previous = Thread.getDefaultUncaughtExceptionHandler();
+        Thread.setDefaultUncaughtExceptionHandler((thread, failure) -> uncaught.add(failure));
+        try {
+            Thread.sleep(EDITIONS_DELAY.plusSeconds(1));
+        } finally {
+            Thread.setDefaultUncaughtExceptionHandler(previous);
+        }
+
+        assertThat(uncaught).isEmpty();
+    }
+
+    private long shutDownDuringEditionsImport(String url) {
+        OpenLibraryDumpServer.delayDownload(SERVER, EDITIONS, (int) EDITIONS_DELAY.toMillis());
+        try (var instance = start(url)) {
+            useInstance(instance);
+            var admin = accessToken(adminEmail, adminPassword);
+            var executionId = startImport(admin);
+            await().atMost(Duration.ofSeconds(30)).until(() -> "STARTED".equals(
+                    jobStatus(admin, executionId).getString("steps.find { it.name == 'importEditions' }.status")));
+            return executionId;
         }
     }
 
