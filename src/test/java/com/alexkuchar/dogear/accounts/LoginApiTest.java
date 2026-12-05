@@ -33,7 +33,10 @@ class LoginApiTest extends ApiTest {
 
         var header = decode(accessToken, 0);
         var claims = decode(accessToken, 1);
-        assertThat(header.getString("alg")).isEqualTo("HS256");
+        assertThat(header.getString("alg")).isEqualTo("RS256");
+        assertThat(header.getString("kid")).isNotBlank();
+        assertThat(claims.getString("iss")).isEqualTo("dogear");
+        assertThat(claims.getString("aud")).contains("dogear-api");
         assertThat(UUID.fromString(claims.getString("sub"))).isNotNull();
         assertThat(claims.getList("roles", String.class)).containsExactly("USER");
         assertThat(claims.getLong("exp") - claims.getLong("iat")).isEqualTo(900);

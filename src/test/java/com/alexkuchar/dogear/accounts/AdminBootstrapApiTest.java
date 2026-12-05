@@ -1,21 +1,16 @@
 package com.alexkuchar.dogear.accounts;
 
 import com.alexkuchar.dogear.ApiTest;
-import com.alexkuchar.dogear.DogearApplication;
-import com.alexkuchar.dogear.TestEndpoints;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
-import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.jdbc.autoconfigure.JdbcConnectionDetails;
-import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.jdbc.core.simple.JdbcClient;
 
+import static com.alexkuchar.dogear.accounts.AppInstances.port;
 import static io.restassured.RestAssured.given;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -27,27 +22,34 @@ class AdminBootstrapApiTest extends ApiTest {
     @Autowired
     private JdbcClient jdbc;
 
+    private AppInstances apps;
+
+    @BeforeEach
+    void setUpInstances() {
+        apps = new AppInstances(database, jdbc);
+    }
+
     @Test
     void doesNotCreateAnotherAdminWhenOneAlreadyExists() {
         var otherAdminEmail = uniqueEmail();
 
-        try (var restarted = start(database.getJdbcUrl(), "--dogear.admin.email=" + otherAdminEmail)) {
+        try (var restarted = apps.start(apps.sharedDatabase(), admin(otherAdminEmail))) {
             login(port(restarted), otherAdminEmail).then().statusCode(401);
         }
     }
 
     @Test
     void refusesToPromoteAnExistingUserWhenNoAdminExists() {
-        var freshDatabase = createDatabase();
+        var freshDatabase = apps.freshDatabase();
         var email = uniqueEmail();
-        try (var withoutAdmin = start(freshDatabase, "--dogear.admin.email=")) {
+        try (var withoutAdmin = apps.start(freshDatabase, admin(""))) {
             register(port(withoutAdmin), email);
         }
 
-        assertThatThrownBy(() -> start(freshDatabase, "--dogear.admin.email=" + email).close())
+        assertThatThrownBy(() -> apps.start(freshDatabase, admin(email), adminPassword()).close())
                 .hasStackTraceContaining("dogear.admin.email belongs to an existing non-admin account");
 
-        try (var withoutAdmin = start(freshDatabase, "--dogear.admin.email=")) {
+        try (var withoutAdmin = apps.start(freshDatabase, admin(""))) {
             String userToken = login(port(withoutAdmin), email).then().statusCode(200).extract().path("accessToken");
             given().port(port(withoutAdmin)).auth().oauth2(userToken)
                     .when().get("/api/v1/admin/test/ping")
@@ -57,34 +59,18 @@ class AdminBootstrapApiTest extends ApiTest {
 
     @Test
     void rejectsInvalidAdminConfigurationAtStartup() {
-        var freshDatabase = createDatabase();
-
-        assertThatThrownBy(() -> start(freshDatabase,
-                "--dogear.admin.email=" + uniqueEmail(),
+        assertThatThrownBy(() -> apps.start(apps.freshDatabase(),
+                admin(uniqueEmail()), adminPassword(),
                 "--dogear.admin.display-name=" + "x".repeat(51)).close())
                 .hasStackTraceContaining("dogear.admin");
     }
 
-    private String createDatabase() {
-        var name = "bootstrap_" + UUID.randomUUID().toString().replace("-", "");
-        jdbc.sql("CREATE DATABASE " + name).update();
-        return database.getJdbcUrl().replaceFirst("/[^/?]+(\\?|$)", "/" + name + "$1");
+    private static String admin(String email) {
+        return "--dogear.admin.email=" + email;
     }
 
-    private ConfigurableApplicationContext start(String jdbcUrl, String... overrides) {
-        var args = new ArrayList<>(List.of(
-                "--server.port=0",
-                "--spring.datasource.url=" + jdbcUrl,
-                "--spring.datasource.username=" + database.getUsername(),
-                "--spring.datasource.password=" + database.getPassword(),
-                "--dogear.admin.password=" + PASSWORD));
-        args.addAll(List.of(overrides));
-        return new SpringApplicationBuilder(DogearApplication.class, TestEndpoints.class)
-                .run(args.toArray(String[]::new));
-    }
-
-    private static int port(ConfigurableApplicationContext context) {
-        return Integer.parseInt(context.getEnvironment().getRequiredProperty("local.server.port"));
+    private static String adminPassword() {
+        return "--dogear.admin.password=" + PASSWORD;
     }
 
     private static void register(int port, String email) {

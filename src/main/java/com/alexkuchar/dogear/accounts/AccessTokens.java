@@ -3,7 +3,7 @@ package com.alexkuchar.dogear.accounts;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.List;
-import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
@@ -14,6 +14,7 @@ import org.springframework.stereotype.Component;
 class AccessTokens {
 
     static final String ISSUER = "dogear";
+    static final String AUDIENCE = "dogear-api";
     static final String ROLES_CLAIM = "roles";
     static final Duration TIME_TO_LIVE = Duration.ofMinutes(15);
 
@@ -29,12 +30,13 @@ class AccessTokens {
         var issuedAt = clock.instant();
         var claims = JwtClaimsSet.builder()
                 .issuer(ISSUER)
+                .audience(List.of(AUDIENCE))
                 .subject(user.id().toString())
                 .issuedAt(issuedAt)
                 .expiresAt(issuedAt.plus(TIME_TO_LIVE))
                 .claim(ROLES_CLAIM, List.of(user.role().name()))
                 .build();
-        var header = JwsHeader.with(MacAlgorithm.HS256).build();
+        var header = JwsHeader.with(SignatureAlgorithm.RS256).build();
         var jwt = encoder.encode(JwtEncoderParameters.from(header, claims));
         return new AccessToken(jwt.getTokenValue(), TIME_TO_LIVE);
     }
