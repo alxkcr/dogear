@@ -5,14 +5,10 @@ services:
     build: .
     image: dogear:local
     environment:
+      SPRING_PROFILES_ACTIVE: local
+      SPRING_CLOUD_VAULT_URI: http://vault:8200
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/dogear
-      SPRING_DATASOURCE_USERNAME: dogear
-      SPRING_DATASOURCE_PASSWORD: dogear
-      SPRING_CONFIG_IMPORT: configtree:/run/dogear/
       DOGEAR_ADMIN_EMAIL: admin@dogear.local
-      DOGEAR_ADMIN_PASSWORD: shelf-lantern-quietly-47
-    volumes:
-      - app-keys:/run/dogear:ro
     ports:
       - "127.0.0.1:8080:8080"
     depends_on:

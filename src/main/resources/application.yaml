@@ -1,11 +1,22 @@
 spring:
   application:
     name: dogear
+  cloud:
+    vault:
+      enabled: false
+      uri: http://localhost:8200
+      fail-fast: true
   threads:
     virtual:
       enabled: true
   jpa:
     open-in-view: false
+
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true
 
 springdoc:
   api-docs:

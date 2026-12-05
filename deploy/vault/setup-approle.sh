@@ -1,0 +1,23 @@
+#!/bin/sh
+set -eu
+
+policy_file="${1:-$(dirname "$0")/dogear-app-policy.hcl}"
+
+if ! vault secrets list -format=json | grep -q '"secret/"'; then
+  vault secrets enable -path=secret -version=2 kv
+fi
+
+if ! vault auth list -format=json | grep -q '"approle/"'; then
+  vault auth enable approle
+fi
+
+vault policy write dogear-app "$policy_file"
+
+vault write auth/approle/role/dogear \
+  token_policies=dogear-app \
+  token_ttl=1h \
+  token_max_ttl=24h \
+  secret_id_ttl=0 \
+  secret_id_num_uses=0
+
+echo "AppRole 'dogear' is bound to policy 'dogear-app'"

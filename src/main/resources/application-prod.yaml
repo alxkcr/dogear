@@ -1,0 +1,17 @@
+spring:
+  config:
+    import: vault://secret/dogear/app
+  cloud:
+    vault:
+      enabled: true
+      authentication: APPROLE
+      app-role:
+        role-id: ${VAULT_ROLE_ID}
+        secret-id: ${VAULT_SECRET_ID}
+
+management:
+  endpoint:
+    health:
+      group:
+        readiness:
+          include: readinessState,vault
