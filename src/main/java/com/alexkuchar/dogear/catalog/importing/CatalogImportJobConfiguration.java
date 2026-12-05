@@ -1,6 +1,7 @@
 package com.alexkuchar.dogear.catalog.importing;
 
 import java.io.BufferedReader;
+import java.io.IOException;
 import java.time.Clock;
 import java.time.Year;
 import java.util.ArrayList;
@@ -86,23 +87,34 @@ class CatalogImportJobConfiguration {
             DumpSource dumps, CatalogImportStore store, CatalogImportProperties properties) {
         return new StepBuilder("rankWorks", jobRepository)
                 .tasklet((contribution, context) -> {
-                    try (var readingLog = dumps.open(DumpSource.READING_LOG);
-                            var ratings = dumps.open(DumpSource.RATINGS)) {
-                        store.withWorkRedirects(redirects -> {
-                            var top = PopularityRanking.topWorks(
-                                    counted(readingLog, contribution), counted(ratings, contribution),
-                                    redirects, properties.topWorks());
-                            store.replaceSelection(top);
-                            contribution.incrementWriteCount(top.size());
-                        });
-                    }
+                    store.withWorkRedirects(redirects -> {
+                        var top = PopularityRanking.topWorks(
+                                lines(dumps, DumpSource.READING_LOG, contribution),
+                                lines(dumps, DumpSource.RATINGS, contribution),
+                                redirects, properties.topWorks());
+                        store.replaceSelection(top);
+                        contribution.incrementWriteCount(top.size());
+                    });
                     return RepeatStatus.FINISHED;
                 }, transactionManager)
                 .build();
     }
 
-    private static Stream<String> counted(BufferedReader reader, StepContribution contribution) {
-        return reader.lines().peek(line -> contribution.incrementReadCount());
+    private static Stream<String> lines(DumpSource dumps, String fileName, StepContribution contribution) {
+        return Stream.of(fileName)
+                .flatMap(name -> {
+                    var reader = dumps.open(name);
+                    return reader.lines().onClose(() -> closeQuietly(reader));
+                })
+                .peek(line -> contribution.incrementReadCount());
+    }
+
+    private static void closeQuietly(BufferedReader reader) {
+        try {
+            reader.close();
+        } catch (IOException exception) {
+            log.debug("Could not close dump stream", exception);
+        }
     }
 
     private static Step worksStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
