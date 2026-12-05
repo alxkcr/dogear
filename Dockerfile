@@ -10,7 +10,7 @@ RUN --mount=type=cache,target=/root/.m2 ./mvnw -B -q package -DskipTests \
     && java -Djarmode=tools -jar target/dogear-*.jar extract --layers --launcher --destination extracted
 
 FROM eclipse-temurin:25.0.5.1_2-jre-alpine
-RUN addgroup -S dogear && adduser -S -G dogear dogear
+RUN addgroup -S -g 10001 dogear && adduser -S -u 10001 -G dogear dogear
 WORKDIR /app
 COPY --from=build /workspace/extracted/dependencies/ ./
 COPY --from=build /workspace/extracted/spring-boot-loader/ ./
