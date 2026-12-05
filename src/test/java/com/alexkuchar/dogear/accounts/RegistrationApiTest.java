@@ -22,7 +22,7 @@ import static org.hamcrest.Matchers.hasItem;
 class RegistrationApiTest extends ApiTest {
 
     private static final String GENERIC_MESSAGE =
-            "If the email can be used, the account is ready. Check your inbox.";
+            "Registration received. If the email address can be used, you can now log in with it.";
 
     @Autowired
     private JdbcClient jdbc;

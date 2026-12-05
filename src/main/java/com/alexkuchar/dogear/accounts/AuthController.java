@@ -57,7 +57,8 @@ class AuthController {
     record RegistrationReceived(String message) {
 
         static final RegistrationReceived INSTANCE =
-                new RegistrationReceived("If the email can be used, the account is ready. Check your inbox.");
+                new RegistrationReceived(
+                        "Registration received. If the email address can be used, you can now log in with it.");
     }
 
     record LoginRequest(@NotBlank String email, @NotBlank String password) {
