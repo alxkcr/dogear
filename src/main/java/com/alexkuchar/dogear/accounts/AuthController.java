@@ -86,7 +86,9 @@ class AuthController {
     @SecurityRequirements
     @PostMapping(RESEND_VERIFICATION_PATH)
     @ResponseStatus(HttpStatus.ACCEPTED)
-    Message resendVerificationEmail(@Valid @RequestBody ResendVerificationRequest request) {
+    Message resendVerificationEmail(@Valid @RequestBody ResendVerificationRequest request, HttpServletRequest http) {
+        throttle(http, request.email(), AuthRateLimits.VERIFICATION_RESEND_PER_IP,
+                AuthRateLimits.VERIFICATION_RESEND_PER_EMAIL);
         emailVerification.requestNewEmail(request.email());
         return VERIFICATION_EMAIL_REQUESTED;
     }
