@@ -25,6 +25,8 @@ The status shows the job state and, for every step, the state and the read, writ
 
 Popularity is the number of reading-log entries plus the number of ratings per work, after crediting redirected work keys to their target. Ties go to the lower Open Library number. Redirects are also applied to author references of works and to work references of editions.
 
+Books reference their authors by Open Library key in `book_authors`, without a foreign key: works are imported before authors, and some referenced authors are missing from the authors dump or have no name. The API skips author keys that don't match an imported author.
+
 Every upsert is keyed on the Open Library key, so re-running the job updates rows and keeps their IDs. The dumps are streamed and never stored. A failed step restarts from its last committed chunk of 500 records; finished steps are skipped. Executions that were still running when the app stopped are marked failed at startup, so the next `POST` resumes them.
 
 ## Genres
