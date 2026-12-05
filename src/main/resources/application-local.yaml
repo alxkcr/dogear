@@ -6,3 +6,10 @@ spring:
       enabled: true
       authentication: TOKEN
       token: dogear-dev-root
+
+management:
+  endpoint:
+    health:
+      group:
+        readiness:
+          include: readinessState,vault

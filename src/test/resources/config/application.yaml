@@ -3,8 +3,3 @@ dogear:
     email: admin@dogear.test
     password: quiet harbour lanterns
     display-name: Admin
-
-management:
-  endpoint:
-    health:
-      validate-group-membership: false
