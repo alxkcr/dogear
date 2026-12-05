@@ -92,7 +92,7 @@ class AdminBootstrapApiTest extends ApiTest {
                 .contentType(ContentType.JSON)
                 .body(Map.of("email", email, "password", PASSWORD, "displayName", "Ada"))
                 .when().post("/api/v1/auth/register")
-                .then().statusCode(201);
+                .then().statusCode(200);
     }
 
     private static Response login(int port, String email) {

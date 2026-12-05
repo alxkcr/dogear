@@ -3,7 +3,6 @@ package com.alexkuchar.dogear.accounts;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
-import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
@@ -14,7 +13,6 @@ import java.util.UUID;
 class User {
 
     @Id
-    @GeneratedValue
     private UUID id;
 
     private String email;
@@ -29,14 +27,6 @@ class User {
     private Instant createdAt;
 
     protected User() {
-    }
-
-    User(String email, String displayName, String passwordHash, Role role, Instant createdAt) {
-        this.email = email;
-        this.displayName = displayName;
-        this.passwordHash = passwordHash;
-        this.role = role;
-        this.createdAt = createdAt;
     }
 
     UUID id() {

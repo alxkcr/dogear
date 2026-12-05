@@ -2,10 +2,9 @@ package com.alexkuchar.dogear.accounts;
 
 import java.time.Clock;
 import java.util.Locale;
-import org.springframework.dao.DataIntegrityViolationException;
+import java.util.UUID;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
 class Registration {
@@ -20,18 +19,9 @@ class Registration {
         this.clock = clock;
     }
 
-    @Transactional
-    User register(String email, String password, String displayName, Role role) {
-        var normalizedEmail = normalize(email);
-        if (users.existsByEmail(normalizedEmail)) {
-            throw new RegistrationConflictException();
-        }
-        var user = new User(normalizedEmail, displayName.strip(), passwordEncoder.encode(password), role, clock.instant());
-        try {
-            return users.saveAndFlush(user);
-        } catch (DataIntegrityViolationException exception) {
-            throw new RegistrationConflictException();
-        }
+    void register(String email, String password, String displayName, Role role) {
+        users.insertUnlessEmailTaken(UUID.randomUUID(), normalize(email), displayName.strip(),
+                passwordEncoder.encode(password), role.name(), clock.instant());
     }
 
     static String normalize(String email) {

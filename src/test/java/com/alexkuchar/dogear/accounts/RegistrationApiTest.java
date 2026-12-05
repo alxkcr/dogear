@@ -15,29 +15,52 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import static io.restassured.RestAssured.given;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
-import static org.hamcrest.Matchers.containsStringIgnoringCase;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasItem;
-import static org.hamcrest.Matchers.hasKey;
-import static org.hamcrest.Matchers.not;
-import static org.hamcrest.Matchers.notNullValue;
 
 class RegistrationApiTest extends ApiTest {
+
+    private static final String GENERIC_MESSAGE =
+            "If the email can be used, the account is ready. Check your inbox.";
 
     @Autowired
     private JdbcClient jdbc;
 
     @Test
-    void registersUserWithEmailPasswordAndDisplayName() {
+    void registersUserWhoCanThenLogIn() {
         var email = uniqueEmail();
 
         register(email, PASSWORD)
-                .then().statusCode(201)
-                .body("id", notNullValue())
-                .body("email", equalTo(email))
-                .body("displayName", equalTo("Ada"))
-                .body("$", not(hasKey("password")))
-                .body("$", not(hasKey("passwordHash")));
+                .then().statusCode(200)
+                .body("message", equalTo(GENERIC_MESSAGE));
+
+        accessToken(email, PASSWORD);
+    }
+
+    @Test
+    void duplicateEmailGetsTheSameResponseAsANewEmail() {
+        var email = uniqueEmail();
+        var first = register(email, PASSWORD);
+        var duplicate = register(email.toUpperCase(Locale.ROOT), "another long passphrase");
+
+        assertThat(duplicate.statusCode()).isEqualTo(first.statusCode()).isEqualTo(200);
+        assertThat(duplicate.contentType()).isEqualTo(first.contentType());
+        assertThat(duplicate.body().asString()).isEqualTo(first.body().asString());
+        assertThat(duplicate.headers().hasHeaderWithName("Location")).isFalse();
+        assertThat(duplicate.body().asString()).doesNotContainIgnoringCase(email);
+    }
+
+    @Test
+    void duplicateRegistrationLeavesTheExistingAccountUntouched() {
+        var email = uniqueEmail();
+        register(email, PASSWORD).then().statusCode(200);
+
+        register(email, "another long passphrase").then().statusCode(200);
+
+        assertThat(jdbc.sql("SELECT count(*) FROM users WHERE email = ?").param(email).query(Long.class).single())
+                .isEqualTo(1);
+        accessToken(email, PASSWORD);
+        login(email, "another long passphrase").then().statusCode(401);
     }
 
     @Test
@@ -70,23 +93,9 @@ class RegistrationApiTest extends ApiTest {
     }
 
     @Test
-    void duplicateEmailYieldsGenericConflict() {
-        var email = uniqueEmail();
-        register(email, PASSWORD).then().statusCode(201);
-
-        register(email.toUpperCase(Locale.ROOT), PASSWORD)
-                .then().statusCode(409)
-                .contentType("application/problem+json")
-                .body("status", equalTo(409))
-                .body("type", equalTo("https://dogear.alexkuchar.com/problems/registration-conflict"))
-                .body("detail", equalTo("Registration could not be completed with the submitted details."))
-                .body(not(containsStringIgnoringCase(email)));
-    }
-
-    @Test
     void storesPasswordAsBcryptHash() {
         var email = uniqueEmail();
-        register(email, PASSWORD).then().statusCode(201);
+        register(email, PASSWORD).then().statusCode(200);
 
         var storedHash = jdbc.sql("SELECT password_hash FROM users WHERE email = ?")
                 .param(email)
@@ -102,5 +111,12 @@ class RegistrationApiTest extends ApiTest {
                 .contentType(ContentType.JSON)
                 .body(Map.of("email", email, "password", password, "displayName", "Ada"))
                 .when().post("/api/v1/auth/register");
+    }
+
+    private static Response login(String email, String password) {
+        return given()
+                .contentType(ContentType.JSON)
+                .body(Map.of("email", email, "password", password))
+                .when().post("/api/v1/auth/login");
     }
 }

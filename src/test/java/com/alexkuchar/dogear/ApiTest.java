@@ -42,13 +42,12 @@ public abstract class ApiTest {
         return "reader-" + UUID.randomUUID() + "@example.com";
     }
 
-    protected static String registerUser(String email) {
-        return given()
+    protected static void registerUser(String email) {
+        given()
                 .contentType(ContentType.JSON)
                 .body(Map.of("email", email, "password", PASSWORD, "displayName", "Ada"))
                 .when().post("/api/v1/auth/register")
-                .then().statusCode(201)
-                .extract().path("id");
+                .then().statusCode(200);
     }
 
     protected static String accessToken(String email, String password) {

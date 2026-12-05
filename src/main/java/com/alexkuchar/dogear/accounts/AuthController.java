@@ -5,12 +5,9 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
-import java.util.UUID;
-import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -27,10 +24,9 @@ class AuthController {
 
     @SecurityRequirements
     @PostMapping("/register")
-    @ResponseStatus(HttpStatus.CREATED)
-    RegisteredUser register(@Valid @RequestBody RegisterRequest request) {
-        var user = registration.register(request.email(), request.password(), request.displayName(), Role.USER);
-        return new RegisteredUser(user.id(), user.email(), user.displayName());
+    RegistrationReceived register(@Valid @RequestBody RegisterRequest request) {
+        registration.register(request.email(), request.password(), request.displayName(), Role.USER);
+        return RegistrationReceived.INSTANCE;
     }
 
     @SecurityRequirements
@@ -46,7 +42,10 @@ class AuthController {
             @NotBlank @Size(max = 50) String displayName) {
     }
 
-    record RegisteredUser(UUID id, String email, String displayName) {
+    record RegistrationReceived(String message) {
+
+        static final RegistrationReceived INSTANCE =
+                new RegistrationReceived("If the email can be used, the account is ready. Check your inbox.");
     }
 
     record LoginRequest(@NotBlank String email, @NotBlank String password) {

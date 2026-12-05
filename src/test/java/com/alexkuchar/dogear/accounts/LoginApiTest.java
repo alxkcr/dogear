@@ -8,6 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.Locale;
 import java.util.Map;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 import static io.restassured.RestAssured.given;
@@ -21,7 +22,7 @@ class LoginApiTest extends ApiTest {
     @Test
     void returnsSignedAccessTokenValidForFifteenMinutes() {
         var email = uniqueEmail();
-        var userId = registerUser(email);
+        registerUser(email);
 
         var accessToken = login(email, PASSWORD)
                 .then().statusCode(200)
@@ -33,7 +34,7 @@ class LoginApiTest extends ApiTest {
         var header = decode(accessToken, 0);
         var claims = decode(accessToken, 1);
         assertThat(header.getString("alg")).isEqualTo("HS256");
-        assertThat(claims.getString("sub")).isEqualTo(userId);
+        assertThat(UUID.fromString(claims.getString("sub"))).isNotNull();
         assertThat(claims.getList("roles", String.class)).containsExactly("USER");
         assertThat(claims.getLong("exp") - claims.getLong("iat")).isEqualTo(900);
     }
