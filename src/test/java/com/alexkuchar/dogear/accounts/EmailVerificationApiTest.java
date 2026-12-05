@@ -2,7 +2,10 @@ package com.alexkuchar.dogear.accounts;
 
 import com.alexkuchar.dogear.ApiTest;
 import com.alexkuchar.dogear.Mailpit;
+import com.alexkuchar.dogear.MutableClock;
+import io.restassured.response.Response;
 import java.net.URI;
+import java.time.Duration;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,6 +24,9 @@ class EmailVerificationApiTest extends ApiTest {
 
     @Autowired
     private JdbcClient jdbc;
+
+    @Autowired
+    private MutableClock clock;
 
     @Test
     void registrationSendsAVerificationLinkThatVerifiesTheEmail() {
@@ -41,6 +47,67 @@ class EmailVerificationApiTest extends ApiTest {
     }
 
     @Test
+    void linkWorksOnlyOnce() {
+        var email = uniqueEmail();
+        registerUser(email);
+        var link = linkIn(mailpit.awaitMessageTo(email));
+        follow(link).then().statusCode(200);
+
+        assertInvalidLink(follow(link));
+    }
+
+    @Test
+    void linkIsAcceptedJustBeforeTwentyFourHours() {
+        var email = uniqueEmail();
+        registerUser(email);
+        var link = linkIn(mailpit.awaitMessageTo(email));
+
+        clock.advance(Duration.ofHours(24).minusSeconds(5));
+
+        follow(link).then().statusCode(200);
+        assertThat(isVerified(email)).isTrue();
+    }
+
+    @Test
+    void linkExpiresAfterTwentyFourHours() {
+        var email = uniqueEmail();
+        registerUser(email);
+        var link = linkIn(mailpit.awaitMessageTo(email));
+
+        clock.advance(Duration.ofHours(24).plusSeconds(1));
+
+        assertInvalidLink(follow(link));
+        assertThat(isVerified(email)).isFalse();
+    }
+
+    @Test
+    void rejectsUnknownToken() {
+        assertInvalidLink(given().queryParam("token", "not-a-real-token").when().get("/api/v1/auth/verify-email"));
+    }
+
+    @Test
+    void rejectsMissingToken() {
+        given().when().get("/api/v1/auth/verify-email")
+                .then().statusCode(400)
+                .contentType("application/problem+json");
+    }
+
+    @Test
+    void storesOnlyAHashOfTheToken() {
+        var email = uniqueEmail();
+        registerUser(email);
+        var token = linkIn(mailpit.awaitMessageTo(email)).getRawQuery().replaceFirst("^token=", "");
+
+        var stored = jdbc.sql("""
+                        SELECT t.token_hash FROM email_verification_tokens t JOIN users u ON u.id = t.user_id
+                        WHERE u.email = ?""")
+                .param(email).query(String.class).single();
+
+        assertThat(token).hasSizeGreaterThanOrEqualTo(43);
+        assertThat(stored).isNotEqualTo(token).doesNotContain(token).hasSize(64);
+    }
+
+    @Test
     void unverifiedUserCanLogIn() {
         var email = uniqueEmail();
         registerUser(email);
@@ -56,8 +123,14 @@ class EmailVerificationApiTest extends ApiTest {
         return URI.create(matcher.group());
     }
 
-    static io.restassured.response.Response follow(URI link) {
+    static Response follow(URI link) {
         return given().urlEncodingEnabled(false).when().get(link.getRawPath() + "?" + link.getRawQuery());
+    }
+
+    static void assertInvalidLink(Response response) {
+        response.then().statusCode(400)
+                .contentType("application/problem+json")
+                .body("type", equalTo("https://dogear.alexkuchar.com/problems/invalid-verification-link"));
     }
 
     private boolean isVerified(String email) {
