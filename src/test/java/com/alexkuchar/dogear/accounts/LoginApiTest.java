@@ -1,0 +1,89 @@
+package com.alexkuchar.dogear.accounts;
+
+import com.alexkuchar.dogear.ApiTest;
+import io.restassured.http.ContentType;
+import io.restassured.path.json.JsonPath;
+import io.restassured.response.Response;
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
+import java.util.Locale;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+
+import static io.restassured.RestAssured.given;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.hasItems;
+import static org.hamcrest.Matchers.notNullValue;
+
+class LoginApiTest extends ApiTest {
+
+    @Test
+    void returnsSignedAccessTokenValidForFifteenMinutes() {
+        var email = uniqueEmail();
+        var userId = registerUser(email);
+
+        var accessToken = login(email, PASSWORD)
+                .then().statusCode(200)
+                .body("tokenType", equalTo("Bearer"))
+                .body("expiresIn", equalTo(900))
+                .body("accessToken", notNullValue())
+                .extract().path("accessToken").toString();
+
+        var header = decode(accessToken, 0);
+        var claims = decode(accessToken, 1);
+        assertThat(header.getString("alg")).isEqualTo("HS256");
+        assertThat(claims.getString("sub")).isEqualTo(userId);
+        assertThat(claims.getList("roles", String.class)).containsExactly("USER");
+        assertThat(claims.getLong("exp") - claims.getLong("iat")).isEqualTo(900);
+    }
+
+    @Test
+    void acceptsEmailInAnyCase() {
+        var email = uniqueEmail();
+        registerUser(email);
+
+        login(email.toUpperCase(Locale.ROOT), PASSWORD).then().statusCode(200);
+    }
+
+    @Test
+    void wrongPasswordAndUnknownEmailAreIndistinguishable() {
+        var email = uniqueEmail();
+        registerUser(email);
+
+        var wrongPassword = login(email, "wrong password!!").then().statusCode(401)
+                .contentType("application/problem+json")
+                .body("type", equalTo("https://dogear.alexkuchar.com/problems/invalid-credentials"))
+                .extract().jsonPath();
+        var unknownEmail = login(uniqueEmail(), PASSWORD).then().statusCode(401)
+                .contentType("application/problem+json")
+                .extract().jsonPath();
+
+        assertThat(unknownEmail.getString("type")).isEqualTo(wrongPassword.getString("type"));
+        assertThat(unknownEmail.getString("title")).isEqualTo(wrongPassword.getString("title"));
+        assertThat(unknownEmail.getString("detail")).isEqualTo(wrongPassword.getString("detail"));
+    }
+
+    @Test
+    void rejectsLoginWithoutCredentials() {
+        given()
+                .contentType(ContentType.JSON)
+                .body(Map.of())
+                .when().post("/api/v1/auth/login")
+                .then().statusCode(400)
+                .contentType("application/problem+json")
+                .body("errors.field", hasItems("email", "password"));
+    }
+
+    private static Response login(String email, String password) {
+        return given()
+                .contentType(ContentType.JSON)
+                .body(Map.of("email", email, "password", password))
+                .when().post("/api/v1/auth/login");
+    }
+
+    private static JsonPath decode(String jwt, int part) {
+        var json = new String(Base64.getUrlDecoder().decode(jwt.split("\\.")[part]), StandardCharsets.UTF_8);
+        return JsonPath.from(json);
+    }
+}

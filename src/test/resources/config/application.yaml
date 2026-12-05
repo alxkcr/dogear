@@ -1,0 +1,7 @@
+dogear:
+  admin:
+    email: admin@dogear.test
+    password: test-admin-password
+    display-name: Admin
+  jwt:
+    secret: local-and-test-only-jwt-signing-secret-not-for-production
