@@ -37,7 +37,7 @@ On completion the job publishes a `CatalogImported` event.
 
 An Open Library edition can list several ISBNs in `isbn_13` and `isbn_10`. The import normalizes each one to ISBN-13 (ISBN-10s get the 978 prefix and a new check digit) and drops invalid ones.
 
-- `edition_isbns` maps every normalized ISBN-13 to one edition. The ISBN is the primary key, so it is unique. `GET /api/v1/books/isbn/{isbn}` looks it up there (ADR 0013), so any of an edition's ISBNs finds it.
+- `edition_isbns` maps every normalized ISBN-13 to one edition. The ISBN is the primary key, so it is unique. `GET /api/v1/books/isbn/{isbn}` looks it up there (ADR 0013), so any of an edition's ISBNs finds it. Its response carries the looked-up ISBN as ISBN-13 in `isbn`, next to the `edition` and its `book`.
 - `editions.isbn_13` keeps the edition's first valid ISBN, `isbn_13` entries before `isbn_10`, for display.
 - When several editions list the same ISBN, the edition with the lower Open Library number keeps it, regardless of the order in which they are imported. Each run replaces an edition's ISBNs, so an ISBN an edition no longer lists is released. A released ISBN goes to another edition that lists it only when that edition is upserted after the release.
 - Migration V7 filled `edition_isbns` from `editions.isbn_13` only. Re-run the import to make the other ISBNs of existing editions findable.

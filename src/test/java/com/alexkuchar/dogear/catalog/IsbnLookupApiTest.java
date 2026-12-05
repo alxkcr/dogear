@@ -1,5 +1,6 @@
 package com.alexkuchar.dogear.catalog;
 
+import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -24,6 +25,7 @@ class IsbnLookupApiTest extends CatalogApiTest {
                 .auth().oauth2(userAccessToken())
                 .when().get("/api/v1/books/isbn/{isbn}", "978-606-431-261-7")
                 .then().statusCode(200)
+                .body("isbn", equalTo("9786064312617"))
                 .body("edition.openLibraryKey", equalTo("/books/OL62445412M"))
                 .body("edition.isbn13", equalTo("9786064312617"))
                 .body("edition.publisher", equalTo("Nemira Publishing House"))
@@ -37,15 +39,15 @@ class IsbnLookupApiTest extends CatalogApiTest {
 
     @Test
     void everyIsbnOfAnEditionFindsIt() {
-        for (var isbn : new String[] {"9780670032624", "0-670-87527-9"}) {
-            given()
+        var lookups = Map.of("9780670032624", "9780670032624", "0-670-87527-9", "9780670875276");
+        lookups.forEach((isbn, normalized) -> given()
                     .auth().oauth2(userAccessToken())
                     .when().get("/api/v1/books/isbn/{isbn}", isbn)
                     .then().statusCode(200)
+                    .body("isbn", equalTo(normalized))
                     .body("edition.openLibraryKey", equalTo("/books/OL24874305M"))
                     .body("edition.isbn13", equalTo("9780670032624"))
-                    .body("book.openLibraryKey", equalTo("/works/OL14985961W"));
-        }
+                    .body("book.openLibraryKey", equalTo("/works/OL14985961W")));
     }
 
     @Test

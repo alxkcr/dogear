@@ -43,7 +43,7 @@ class BookController {
         }
         var edition = editions.findByIsbn13(isbn13)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No edition with this ISBN."));
-        return new IsbnLookupResponse(editionResponse(edition), bookResponse(edition.book()));
+        return new IsbnLookupResponse(isbn13, editionResponse(edition), bookResponse(edition.book()));
     }
 
     private static EditionResponse editionResponse(Edition edition) {
@@ -68,7 +68,7 @@ class BookController {
             List<String> subjects) {
     }
 
-    record IsbnLookupResponse(EditionResponse edition, BookResponse book) {
+    record IsbnLookupResponse(String isbn, EditionResponse edition, BookResponse book) {
     }
 
     record EditionResponse(
