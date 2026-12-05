@@ -1,0 +1,12 @@
+# 0012 – Testing strategy
+
+**Status:** Accepted · 2026-12-05
+
+| Layer | Tooling | Covers |
+|---|---|---|
+| Unit | JUnit 5, Mockito, AssertJ | Genre mapping, review rules, recommendation scoring, ISBN normalization |
+| Integration | Testcontainers (Postgres, Elasticsearch, `pgsty/silo` as S3, Mailpit, Vault), WireMock (Open Library, OAuth JWKS) | Repositories, Flyway migrations, indexing, batch jobs, mail, external clients |
+| API | RestAssured against the app on a random port | Status codes, payloads, auth, ProblemDetail errors |
+| Architecture | Spring Modulith `verify()` | Module boundaries |
+
+JaCoCo reports coverage. Everything runs in GitHub Actions on every pull request.
