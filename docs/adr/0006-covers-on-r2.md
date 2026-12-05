@@ -16,5 +16,7 @@ Covers are needed for lists and detail pages. Open Library's Covers API is meant
 - **Hetzner Object Storage:** viable, but R2's free egress and CDN fit public images better.
 - **Self-hosted Garage or SeaweedFS:** operational burden with no portfolio value. Rejected.
 
+- Local development and tests use `pgsty/silo`, a maintained MinIO fork, with a pinned tag.
+
 ## Consequences
 ~2–3 GB of covers fits R2's free tier. Covers load from Cloudflare's edge without touching the API.

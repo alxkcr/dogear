@@ -5,7 +5,7 @@
 | Layer | Tooling | Covers |
 |---|---|---|
 | Unit | JUnit 5, Mockito, AssertJ | Genre mapping, review rules, recommendation scoring, ISBN normalization |
-| Integration | Testcontainers (Postgres, Elasticsearch, S3-compatible store, Mailpit, Vault), WireMock (Open Library, OAuth JWKS) | Repositories, Flyway migrations, indexing, batch jobs, mail, external clients |
+| Integration | Testcontainers (Postgres, Elasticsearch, `pgsty/silo` as S3, Mailpit, Vault), WireMock (Open Library, OAuth JWKS) | Repositories, Flyway migrations, indexing, batch jobs, mail, external clients |
 | API | RestAssured against the app on a random port | Status codes, payloads, auth, ProblemDetail errors |
 | Architecture | Spring Modulith `verify()` | Module boundaries |
 
