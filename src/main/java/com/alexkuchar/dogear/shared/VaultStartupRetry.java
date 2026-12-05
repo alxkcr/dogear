@@ -2,6 +2,7 @@ package com.alexkuchar.dogear.shared;
 
 import java.io.IOException;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 import org.springframework.boot.bootstrap.BootstrapRegistry;
@@ -22,7 +23,7 @@ import org.springframework.vault.config.AbstractVaultConfiguration.ClientFactory
 import org.springframework.vault.support.ClientOptions;
 import org.springframework.vault.support.SslConfiguration;
 
-public class VaultStartupRetry implements BootstrapRegistryInitializer {
+class VaultStartupRetry implements BootstrapRegistryInitializer {
 
     private static final Duration DEFAULT_TIMEOUT = Duration.ofMinutes(10);
 
@@ -43,7 +44,7 @@ public class VaultStartupRetry implements BootstrapRegistryInitializer {
                     Duration.ofMillis(vault.getConnectionTimeout()), Duration.ofMillis(vault.getReadTimeout()));
             var factory = new InterceptingClientHttpRequestFactory(
                     ClientHttpRequestFactoryFactory.create(options, SslConfiguration.unconfigured()),
-                    List.of(new RetryWhileStarting(starting, timeout, log)));
+                    List.of(new RetryWhileStarting(starting, Instant.now().plus(timeout), log)));
             var wrapper = new ClientFactoryWrapper(factory);
             try {
                 wrapper.afterPropertiesSet();
@@ -54,7 +55,7 @@ public class VaultStartupRetry implements BootstrapRegistryInitializer {
         });
     }
 
-    private record RetryWhileStarting(AtomicBoolean starting, Duration timeout, DeferredLog log)
+    private record RetryWhileStarting(AtomicBoolean starting, Instant deadline, DeferredLog log)
             implements ClientHttpRequestInterceptor {
 
         @Override
@@ -63,7 +64,9 @@ public class VaultStartupRetry implements BootstrapRegistryInitializer {
             if (!starting.get()) {
                 return execution.execute(request, body);
             }
-            var backOff = backOff().start();
+            var backOff = new ExponentialBackOff(500, 2);
+            backOff.setMaxInterval(10_000);
+            var waits = backOff.start();
             while (true) {
                 long wait;
                 try {
@@ -71,14 +74,14 @@ public class VaultStartupRetry implements BootstrapRegistryInitializer {
                     if (response.getStatusCode().value() != HttpStatus.SERVICE_UNAVAILABLE.value()) {
                         return response;
                     }
-                    wait = backOff.nextBackOff();
+                    wait = nextWait(waits);
                     if (wait == BackOffExecution.STOP) {
                         return response;
                     }
                     response.close();
                     log.warn("Vault is sealed, retrying in " + wait + " ms");
                 } catch (IOException exception) {
-                    wait = backOff.nextBackOff();
+                    wait = nextWait(waits);
                     if (wait == BackOffExecution.STOP) {
                         throw exception;
                     }
@@ -88,11 +91,9 @@ public class VaultStartupRetry implements BootstrapRegistryInitializer {
             }
         }
 
-        private ExponentialBackOff backOff() {
-            var backOff = new ExponentialBackOff(500, 2);
-            backOff.setMaxInterval(10_000);
-            backOff.setMaxElapsedTime(timeout.toMillis());
-            return backOff;
+        private long nextWait(BackOffExecution waits) {
+            var remaining = Duration.between(Instant.now(), deadline).toMillis();
+            return remaining <= 0 ? BackOffExecution.STOP : Math.min(waits.nextBackOff(), remaining);
         }
 
         private static void sleep(long millis) throws IOException {
