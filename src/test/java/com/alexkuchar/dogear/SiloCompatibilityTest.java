@@ -1,4 +1,4 @@
-package com.alexkuchar.dogear.covers;
+package com.alexkuchar.dogear;
 
 import org.junit.jupiter.api.Test;
 import org.testcontainers.junit.jupiter.Container;
@@ -16,7 +16,7 @@ import java.net.URI;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @Testcontainers
-class SiloObjectStoreTest {
+class SiloCompatibilityTest {
 
     @Container
     private static final MinIOContainer SILO = new MinIOContainer(
