@@ -1,6 +1,7 @@
 package com.alexkuchar.dogear.shared;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.net.URI;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -35,7 +36,11 @@ class ProblemDetailExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     @ExceptionHandler(AuthenticationException.class)
-    ProblemDetail handleUnauthenticated(AuthenticationException exception, HttpServletRequest request) {
+    ProblemDetail handleUnauthenticated(AuthenticationException exception, HttpServletRequest request,
+            HttpServletResponse response) {
+        if (!response.containsHeader(HttpHeaders.WWW_AUTHENTICATE)) {
+            response.setHeader(HttpHeaders.WWW_AUTHENTICATE, "Bearer");
+        }
         return problemFor(HttpStatus.UNAUTHORIZED, request);
     }
 

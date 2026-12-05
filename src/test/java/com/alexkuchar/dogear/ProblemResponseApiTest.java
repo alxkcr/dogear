@@ -57,6 +57,7 @@ class ProblemResponseApiTest extends ApiTest {
                 .auth().oauth2(userAccessToken())
                 .when().get("/api/v1/test/authentication-failure")
                 .then().statusCode(401)
+                .header("WWW-Authenticate", equalTo("Bearer"))
                 .contentType("application/problem+json")
                 .body("status", equalTo(401))
                 .body(not(containsString("secret internal detail")));
