@@ -6,6 +6,5 @@ CREATE TABLE users (
     role          varchar(16)  NOT NULL,
     created_at    timestamptz  NOT NULL,
     CONSTRAINT users_email_key UNIQUE (email),
-    CONSTRAINT users_email_lowercase CHECK (email = lower(email)),
     CONSTRAINT users_role_check CHECK (role IN ('USER', 'ADMIN'))
 );
