@@ -10,12 +10,15 @@ class PasswordChange {
 
     private final UserRepository users;
     private final PasswordEncoder passwordEncoder;
-    private final Passwords passwords;
+    private final PasswordReplacement passwordReplacement;
+    private final PasswordReset passwordReset;
 
-    PasswordChange(UserRepository users, PasswordEncoder passwordEncoder, Passwords passwords) {
+    PasswordChange(UserRepository users, PasswordEncoder passwordEncoder, PasswordReplacement passwordReplacement,
+            PasswordReset passwordReset) {
         this.users = users;
         this.passwordEncoder = passwordEncoder;
-        this.passwords = passwords;
+        this.passwordReplacement = passwordReplacement;
+        this.passwordReset = passwordReset;
     }
 
     @Transactional
@@ -24,6 +27,7 @@ class PasswordChange {
                 .filter(candidate -> candidate.passwordHash() != null)
                 .filter(candidate -> passwordEncoder.matches(currentPassword, candidate.passwordHash()))
                 .orElseThrow(WrongCurrentPasswordException::new);
-        passwords.replace(user, newPassword);
+        passwordReplacement.replace(user, newPassword);
+        passwordReset.retireLinksOf(user.id());
     }
 }

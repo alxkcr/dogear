@@ -88,6 +88,42 @@ class PasswordChangeApiTest extends ApiTest {
     }
 
     @Test
+    void weakPasswordErrorHasTheSameShapeAsRegistration() {
+        var email = uniqueEmail();
+        registerUser(email);
+
+        var forChange = change(accessToken(email, PASSWORD), PASSWORD, "password1234")
+                .then().statusCode(400).extract().jsonPath();
+        var forRegistration = given()
+                .contentType(ContentType.JSON)
+                .body(Map.of("email", uniqueEmail(), "password", "password1234", "displayName", "Ada"))
+                .when().post("/api/v1/auth/register")
+                .then().statusCode(400).extract().jsonPath();
+
+        assertThat(forChange.getMap("$").keySet()).isEqualTo(forRegistration.getMap("$").keySet());
+        for (var key : new String[] {"type", "title", "status", "detail"}) {
+            assertThat(forChange.getString(key)).as(key).isEqualTo(forRegistration.getString(key));
+        }
+        assertThat(forChange.getString("errors[0].message")).isEqualTo(forRegistration.getString("errors[0].message"));
+    }
+
+    @Test
+    void changeRetiresPendingResetLinks() {
+        var email = uniqueEmail();
+        registerUser(email);
+        mailpit.awaitMessageTo(email);
+        PasswordResetApiTest.requestReset(email).then().statusCode(202);
+        var resetToken = PasswordResetApiTest.tokenIn(mailpit.awaitMessagesTo(email, 2).getLast());
+
+        change(accessToken(email, PASSWORD), PASSWORD, NEW_PASSWORD).then().statusCode(204);
+
+        PasswordResetApiTest.confirm(resetToken, "another fine passphrase")
+                .then().statusCode(400)
+                .body("type", equalTo("https://dogear.alexkuchar.com/problems/invalid-reset-link"));
+        login(email, NEW_PASSWORD).then().statusCode(200);
+    }
+
+    @Test
     void requiresAuthentication() {
         given()
                 .contentType(ContentType.JSON)

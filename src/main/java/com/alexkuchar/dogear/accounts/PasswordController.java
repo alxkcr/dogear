@@ -14,6 +14,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 class PasswordController {
 
+    static final String PASSWORD_PATH = "/api/v1/me/password";
+
     private final PasswordChange passwordChange;
     private final RateLimiter rateLimiter;
 
@@ -22,11 +24,12 @@ class PasswordController {
         this.rateLimiter = rateLimiter;
     }
 
-    @PutMapping("/api/v1/me/password")
+    @PutMapping(PASSWORD_PATH)
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void change(@Valid @RequestBody ChangePasswordRequest request, @AuthenticationPrincipal Jwt jwt) {
-        rateLimiter.acquire(AuthRateLimits.PASSWORD_CHANGE_PER_USER, jwt.getSubject());
-        passwordChange.change(UUID.fromString(jwt.getSubject()), request.currentPassword(), request.newPassword());
+        var userId = UUID.fromString(jwt.getSubject());
+        rateLimiter.acquire(AuthRateLimits.PASSWORD_CHANGE_PER_USER, userId.toString());
+        passwordChange.change(userId, request.currentPassword(), request.newPassword());
     }
 
     record ChangePasswordRequest(@NotBlank String currentPassword, String newPassword) {
