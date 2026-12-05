@@ -53,9 +53,9 @@ class PasswordChangeApiTest extends ApiTest {
         var token = accessToken(email, PASSWORD);
 
         change(token, "not my password!", NEW_PASSWORD)
-                .then().statusCode(400)
+                .then().statusCode(403)
                 .contentType("application/problem+json")
-                .body("type", equalTo("https://dogear.alexkuchar.com/problems/wrong-current-password"));
+                .body("title", equalTo("Forbidden"));
 
         login(email, PASSWORD).then().statusCode(200);
     }
@@ -138,7 +138,7 @@ class PasswordChangeApiTest extends ApiTest {
         registerUser(email);
         var token = accessToken(email, PASSWORD);
         for (var i = 0; i < AuthRateLimits.PASSWORD_CHANGE_PER_USER.attempts(); i++) {
-            change(token, "not my password!", NEW_PASSWORD).then().statusCode(400);
+            change(token, "not my password!", NEW_PASSWORD).then().statusCode(403);
         }
 
         change(token, PASSWORD, NEW_PASSWORD).then().statusCode(429)
