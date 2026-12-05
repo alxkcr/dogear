@@ -41,10 +41,10 @@ class VaultSecretsTest {
     void setUpVault() throws Exception {
         TestcontainersConfiguration.POSTGRES.start();
         vault.start();
-        vault("sh", "/deploy/vault/setup-approle.sh");
-        roleId = vault("vault", "read", "-field=role_id", "auth/approle/role/dogear/role-id");
-        secretId = vault("vault", "write", "-f", "-field=secret_id", "auth/approle/role/dogear/secret-id");
-        vault("vault", "kv", "put", "secret/dogear/app",
+        execInVault("sh", "/deploy/vault/setup-approle.sh");
+        roleId = execInVault("vault", "read", "-field=role_id", "auth/approle/role/dogear/role-id");
+        secretId = execInVault("vault", "write", "-f", "-field=secret_id", "auth/approle/role/dogear/secret-id");
+        execInVault("vault", "kv", "put", "secret/dogear/app",
                 "spring.datasource.username=" + TestcontainersConfiguration.POSTGRES.getUsername(),
                 "spring.datasource.password=" + TestcontainersConfiguration.POSTGRES.getPassword(),
                 "dogear.jwt.private-key=" + TestJwtKeys.privateKeyPem(signingKeys),
@@ -72,10 +72,10 @@ class VaultSecretsTest {
         var port = port(start());
         assertReadiness(port, 200);
 
-        vault("vault", "operator", "seal");
+        execInVault("vault", "operator", "seal");
         assertReadiness(port, 503);
 
-        vault("vault", "operator", "unseal", unsealKey());
+        execInVault("vault", "operator", "unseal", unsealKey());
         assertReadiness(port, 200);
     }
 
@@ -90,20 +90,20 @@ class VaultSecretsTest {
 
     @Test
     void waitsForVaultToBeUnsealedBeforeStarting() throws Exception {
-        vault("vault", "operator", "seal");
+        execInVault("vault", "operator", "seal");
 
         var starting = CompletableFuture.supplyAsync(() -> start());
         Thread.sleep(Duration.ofSeconds(3));
         assertThat(starting).isNotDone();
 
-        vault("vault", "operator", "unseal", unsealKey());
+        execInVault("vault", "operator", "unseal", unsealKey());
 
         assertReadiness(port(starting.get(1, TimeUnit.MINUTES)), 200);
     }
 
     @Test
     void refusesToStartWhenVaultStaysSealedPastTheStartupTimeout() throws Exception {
-        vault("vault", "operator", "seal");
+        execInVault("vault", "operator", "seal");
 
         var startedAt = System.nanoTime();
         assertThatThrownBy(() -> start("--dogear.vault.startup-timeout=3s"))
@@ -142,7 +142,7 @@ class VaultSecretsTest {
         return app;
     }
 
-    private String vault(String... command) throws IOException, InterruptedException {
+    private String execInVault(String... command) throws IOException, InterruptedException {
         ExecResult result = vault.execInContainer(command);
         assertThat(result.getExitCode()).as(result.getStderr()).isZero();
         return result.getStdout().strip();
