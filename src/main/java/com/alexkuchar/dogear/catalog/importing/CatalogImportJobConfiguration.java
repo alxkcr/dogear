@@ -89,8 +89,8 @@ class CatalogImportJobConfiguration {
                 .tasklet((contribution, context) -> {
                     store.withWorkRedirects(redirects -> {
                         var top = PopularityRanking.topWorks(
-                                lines(dumps, DumpSource.READING_LOG, contribution),
-                                lines(dumps, DumpSource.RATINGS, contribution),
+                                openLazily(dumps, DumpSource.READING_LOG, contribution),
+                                openLazily(dumps, DumpSource.RATINGS, contribution),
                                 redirects, properties.topWorks());
                         store.replaceSelection(top);
                         contribution.incrementWriteCount(top.size());
@@ -100,7 +100,7 @@ class CatalogImportJobConfiguration {
                 .build();
     }
 
-    private static Stream<String> lines(DumpSource dumps, String fileName, StepContribution contribution) {
+    private static Stream<String> openLazily(DumpSource dumps, String fileName, StepContribution contribution) {
         return Stream.of(fileName)
                 .flatMap(name -> {
                     var reader = dumps.open(name);
@@ -176,8 +176,7 @@ class CatalogImportJobConfiguration {
             }
             var year = edition.publishYear();
             if (year != null && year > Year.now(clock).getValue()) {
-                edition = new EditionRecord(edition.key(), edition.workKeys(), edition.isbn13(), edition.publisher(),
-                        edition.language(), edition.publishDate(), null, edition.pageCount());
+                edition = edition.withoutPublishYear();
             }
             return new EditionOfWork(edition, match.workKey());
         };

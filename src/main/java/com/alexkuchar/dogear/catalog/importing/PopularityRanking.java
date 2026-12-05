@@ -9,9 +9,9 @@ import java.util.stream.Stream;
 final class PopularityRanking {
 
     private static final int MAX_REDIRECT_HOPS = 10;
-    private static final Comparator<long[]> LEAST_POPULAR_FIRST = Comparator
-            .<long[]>comparingLong(entry -> entry[1])
-            .thenComparing(entry -> entry[0], Comparator.reverseOrder());
+    private static final Comparator<Popularity> LEAST_POPULAR_FIRST = Comparator
+            .comparingLong(Popularity::count)
+            .thenComparing(Popularity::work, Comparator.reverseOrder());
 
     private PopularityRanking() {
     }
@@ -71,12 +71,12 @@ final class PopularityRanking {
     }
 
     private static List<String> top(LongLongHashMap counts, int limit) {
-        var heap = new PriorityQueue<long[]>(LEAST_POPULAR_FIRST);
+        var heap = new PriorityQueue<Popularity>(LEAST_POPULAR_FIRST);
         counts.forEach((work, count) -> {
             if (count <= 0 || limit <= 0) {
                 return;
             }
-            var candidate = new long[] {work, count};
+            var candidate = new Popularity(work, count);
             if (heap.size() < limit) {
                 heap.add(candidate);
             } else if (LEAST_POPULAR_FIRST.compare(candidate, heap.peek()) > 0) {
@@ -84,8 +84,11 @@ final class PopularityRanking {
                 heap.add(candidate);
             }
         });
-        var ranked = new ArrayList<long[]>(heap);
+        var ranked = new ArrayList<Popularity>(heap);
         ranked.sort(LEAST_POPULAR_FIRST.reversed());
-        return ranked.stream().map(entry -> KeyKind.WORK.key(entry[0])).toList();
+        return ranked.stream().map(entry -> KeyKind.WORK.key(entry.work())).toList();
+    }
+
+    private record Popularity(long work, long count) {
     }
 }

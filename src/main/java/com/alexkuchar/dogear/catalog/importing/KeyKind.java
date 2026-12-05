@@ -2,7 +2,6 @@ package com.alexkuchar.dogear.catalog.importing;
 
 enum KeyKind {
     WORK("/works/OL", 'W'),
-    EDITION("/books/OL", 'M'),
     AUTHOR("/authors/OL", 'A');
 
     private final String prefix;

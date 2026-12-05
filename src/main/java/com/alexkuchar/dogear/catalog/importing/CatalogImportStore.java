@@ -23,6 +23,7 @@ import org.springframework.stereotype.Component;
 class CatalogImportStore {
 
     private static final int MAX_REDIRECT_HOPS = 10;
+    private static final int TEXT_COLUMN_LENGTH = 100;
     private static final int STREAM_FETCH_SIZE = 10_000;
 
     private final JdbcClient jdbc;
@@ -223,7 +224,7 @@ class CatalogImportStore {
     }
 
     private static String truncate(String value) {
-        return truncate(value, 100);
+        return truncate(value, TEXT_COLUMN_LENGTH);
     }
 
     private static String truncate(String value, int length) {

@@ -11,4 +11,8 @@ record EditionRecord(
         String publishDate,
         Integer publishYear,
         Integer pageCount) {
+
+    EditionRecord withoutPublishYear() {
+        return new EditionRecord(key, workKeys, isbn13, publisher, language, publishDate, null, pageCount);
+    }
 }
