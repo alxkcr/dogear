@@ -8,7 +8,6 @@ import java.time.ZoneOffset;
 import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,17 +18,15 @@ class PasswordReset {
 
     private final JdbcClient jdbc;
     private final UserRepository users;
-    private final PasswordEncoder passwordEncoder;
-    private final RefreshTokens refreshTokens;
+    private final Passwords passwords;
     private final ApplicationEventPublisher events;
     private final Clock clock;
 
-    PasswordReset(JdbcClient jdbc, UserRepository users, PasswordEncoder passwordEncoder,
-            RefreshTokens refreshTokens, ApplicationEventPublisher events, Clock clock) {
+    PasswordReset(JdbcClient jdbc, UserRepository users, Passwords passwords,
+            ApplicationEventPublisher events, Clock clock) {
         this.jdbc = jdbc;
         this.users = users;
-        this.passwordEncoder = passwordEncoder;
-        this.refreshTokens = refreshTokens;
+        this.passwords = passwords;
         this.events = events;
         this.clock = clock;
     }
@@ -61,9 +58,7 @@ class PasswordReset {
                 .filter(candidate -> clock.instant().isBefore(candidate.expiresAt()))
                 .orElseThrow(InvalidResetLinkException::new);
         var user = users.findById(claimed.userId()).orElseThrow(InvalidResetLinkException::new);
-        WeakPasswordException.rejectIfWeak("newPassword", newPassword, user.email());
-        users.updatePasswordHash(user.id(), passwordEncoder.encode(newPassword));
-        refreshTokens.revokeAllOf(user.id());
+        passwords.replace(user, newPassword);
     }
 
     private record ClaimedToken(UUID userId, Instant expiresAt) {

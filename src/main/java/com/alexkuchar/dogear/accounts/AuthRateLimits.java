@@ -16,6 +16,7 @@ final class AuthRateLimits {
     static final RateLimit PASSWORD_RESET_PER_IP = new RateLimit("password-reset-ip", 20, Duration.ofHours(1));
     static final RateLimit PASSWORD_RESET_CONFIRM_PER_IP =
             new RateLimit("password-reset-confirm-ip", 20, Duration.ofHours(1));
+    static final RateLimit PASSWORD_CHANGE_PER_USER = new RateLimit("password-change-user", 5, Duration.ofMinutes(15));
 
     private AuthRateLimits() {
     }
