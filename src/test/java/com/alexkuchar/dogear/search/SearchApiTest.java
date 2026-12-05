@@ -64,9 +64,13 @@ class SearchApiTest extends ApiTest {
 
     @Test
     void filtersByGenre() {
-        var result = searchIndexed(Map.of("q", "harry potter", "genre", "FANTASY", "size", 100));
+        var unfiltered = searchIndexed(Map.of("q", "harry potter", "size", 100));
+        var result = search(Map.of("q", "harry potter", "genre", "FANTASY", "size", 100));
 
-        assertThat(result.<String>getList("content.title")).contains("Harry Potter and the Goblet of Fire");
+        assertThat(titles(unfiltered)).contains("Harry Potter and the Goblet of Fire");
+        assertThat(titles(result))
+                .contains("Harry Potter and the Philosopher's Stone")
+                .doesNotContain("Harry Potter and the Goblet of Fire");
         assertThat(result.<java.util.List<String>>getList("content.genres")).allSatisfy(
                 genres -> assertThat(genres).contains("FANTASY"));
     }
