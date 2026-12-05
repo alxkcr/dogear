@@ -32,7 +32,7 @@ class AdminBootstrap implements ApplicationRunner {
             log.warn("No admin exists and dogear.admin.email is not set; skipping admin bootstrap");
             return;
         }
-        PasswordPolicy.violation(admin.password()).ifPresent(reason -> {
+        PasswordPolicy.violation(admin.password(), admin.email()).ifPresent(reason -> {
             throw new IllegalStateException("dogear.admin.password " + reason);
         });
         if (users.existsByEmail(Registration.normalize(admin.email()))) {

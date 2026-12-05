@@ -36,10 +36,11 @@ class AuthController {
         return new TokenResponse(token.value(), "Bearer", token.timeToLive().toSeconds());
     }
 
+    @StrongPassword
     record RegisterRequest(
             @NotBlank @Email @Size(max = 254) String email,
-            @StrongPassword String password,
-            @NotBlank @Size(max = 50) String displayName) {
+            String password,
+            @NotBlank @Size(max = 50) String displayName) implements StrongPassword.Candidate {
     }
 
     record RegistrationReceived(String message) {

@@ -65,6 +65,13 @@ class AdminBootstrapApiTest extends ApiTest {
                 .hasStackTraceContaining("dogear.admin");
     }
 
+    @Test
+    void rejectsCommonAdminPasswordAtStartup() {
+        assertThatThrownBy(() -> apps.start(apps.freshDatabase(),
+                admin(uniqueEmail()), "--dogear.admin.password=qwerty123456").close())
+                .hasStackTraceContaining("dogear.admin.password is too common");
+    }
+
     private static String admin(String email) {
         return "--dogear.admin.email=" + email;
     }

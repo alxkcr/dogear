@@ -9,7 +9,7 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
-@Target({ElementType.FIELD, ElementType.PARAMETER, ElementType.RECORD_COMPONENT})
+@Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
 @Constraint(validatedBy = StrongPassword.Validator.class)
 @interface StrongPassword {
@@ -20,14 +20,23 @@ import java.lang.annotation.Target;
 
     Class<? extends Payload>[] payload() default {};
 
-    class Validator implements ConstraintValidator<StrongPassword, String> {
+    interface Candidate {
+
+        String email();
+
+        String password();
+    }
+
+    class Validator implements ConstraintValidator<StrongPassword, Candidate> {
 
         @Override
-        public boolean isValid(String password, ConstraintValidatorContext context) {
-            return PasswordPolicy.violation(password)
+        public boolean isValid(Candidate candidate, ConstraintValidatorContext context) {
+            return PasswordPolicy.violation(candidate.password(), candidate.email())
                     .map(reason -> {
                         context.disableDefaultConstraintViolation();
-                        context.buildConstraintViolationWithTemplate(reason).addConstraintViolation();
+                        context.buildConstraintViolationWithTemplate(reason)
+                                .addPropertyNode("password")
+                                .addConstraintViolation();
                         return false;
                     })
                     .orElse(true);

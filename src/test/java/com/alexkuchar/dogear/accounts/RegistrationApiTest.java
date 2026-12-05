@@ -8,6 +8,7 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -76,13 +77,43 @@ class RegistrationApiTest extends ApiTest {
     @CsvSource({
             "'', at least 12 characters",
             "short-pass1, at least 12 characters",
-            "'             ', only whitespace"
+            "'             ', repeat a single character",
+            "aaaaaaaaaaaaaaaa, repeat a single character",
+            "QWERTY123456, too common",
+            "1q2w3e4r5t6y7u8i9o0p, too common",
+            "my dogear passphrase, email address or the service name"
     })
     void rejectsWeakPasswordWithReason(String password, String reason) {
         register(uniqueEmail(), password)
                 .then().statusCode(400)
                 .contentType("application/problem+json")
                 .body("errors.find { it.field == 'password' }.message", containsString(reason));
+    }
+
+    @Test
+    void rejectsPasswordContainingTheEmailAddress() {
+        var email = uniqueEmail();
+        var localPart = email.substring(0, email.indexOf('@'));
+
+        register(email, localPart + "!")
+                .then().statusCode(400)
+                .body("errors.find { it.field == 'password' }.message",
+                        containsString("email address or the service name"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "    leading and trailing spaces    ",
+            "Grüße aus Köln, 東京 und Москва ✓",
+            "0123456789012345678901234567890123456789012345678901234567890123"
+    })
+    void acceptsAnyUnicodePassphraseExactlyAsTyped(String password) {
+        var email = uniqueEmail();
+
+        register(email, password).then().statusCode(200);
+
+        accessToken(email, password);
+        login(email, password.strip() + "x").then().statusCode(401);
     }
 
     @Test
