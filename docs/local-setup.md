@@ -44,7 +44,7 @@ These values are for local development only.
 
 ## Vault
 
-Dev-mode Vault keeps everything in memory, so it is empty after every restart. `vault-seed` writes the local secrets to the KV v2 path `secret/dogear` on every `docker compose up`. To reseed a running Vault:
+Dev-mode Vault keeps everything in memory, so it is empty after every restart. `vault-seed` writes the local database and silo credentials and a random JWT signing secret to the KV v2 path `secret/dogear/app` on every `docker compose up`. The path sits under `secret/dogear/`, which is what the app's read-only policy covers in production (ADR 0010). To reseed a running Vault:
 
 ```sh
 docker compose run --rm vault-seed
@@ -53,10 +53,10 @@ docker compose run --rm vault-seed
 Read the secrets back with:
 
 ```sh
-docker compose exec -e VAULT_TOKEN=dogear-dev-root vault vault kv get secret/dogear
+docker compose exec -e VAULT_TOKEN=dogear-dev-root vault vault kv get secret/dogear/app
 ```
 
-The app does not read from Vault yet; it gets its database connection from environment variables in `compose.yaml`. Wiring Spring Cloud Vault is ticket #5.
+The app does not read from Vault yet; it gets its database connection from environment variables in `compose.yaml`. Wiring Spring Cloud Vault into the app is a separate ticket.
 
 ## Docker image
 
@@ -64,7 +64,7 @@ The `Dockerfile` has two stages. The first builds the jar with the Maven wrapper
 
 ## S3 with `pgsty/silo`
 
-MinIO's community edition has been source-only since late 2025, so local development and tests use [`pgsty/silo`](https://github.com/pgsty/silo), a maintained MinIO fork with the same S3 API.
+Local development and tests use [`pgsty/silo`](https://github.com/pgsty/silo), a maintained MinIO fork with the same S3 API, in place of Cloudflare R2 (see ADR 0006 for why).
 
 Testcontainers' MinIO module accepts the pinned silo image when it is declared as a compatible substitute:
 
@@ -73,9 +73,9 @@ new MinIOContainer(DockerImageName.parse("pgsty/silo:RELEASE.2026-11-12T00-00-00
         .asCompatibleSubstituteFor("minio/minio"));
 ```
 
-`SiloObjectStoreTest` verifies this with Testcontainers 2.0.5 and AWS SDK v2: it starts the container, creates a bucket, uploads an object and reads it back with its content type. Without `asCompatibleSubstituteFor`, Testcontainers refuses to start the image with "Failed to verify that image 'pgsty/silo:…' is a compatible substitute for 'minio/minio'".
+`SiloCompatibilityTest` verifies this with the AWS SDK v2: it starts the container, creates a bucket, uploads an object and reads it back with its content type. A manual check when the tag was pinned showed that without `asCompatibleSubstituteFor`, Testcontainers refuses to start the image with "Failed to verify that image 'pgsty/silo:…' is a compatible substitute for 'minio/minio'".
 
-The silo image keeps the `minio` command name and `MINIO_*` environment variables for compatibility, so MinIO's documentation applies.
+The silo image reads MinIO's `MINIO_*` environment variables and its entrypoint accepts the `minio` and `server` commands, which is why Testcontainers' MinIO module works with it.
 
 ## Troubleshooting
 
