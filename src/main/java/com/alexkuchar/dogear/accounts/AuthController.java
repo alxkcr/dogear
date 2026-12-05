@@ -39,8 +39,7 @@ class AuthController {
     @SecurityRequirements
     @PostMapping("/register")
     RegistrationReceived register(@Valid @RequestBody RegisterRequest request, HttpServletRequest http) {
-        rateLimiter.acquire(AuthRateLimits.REGISTRATION_PER_IP, http.getRemoteAddr());
-        rateLimiter.acquire(AuthRateLimits.REGISTRATION_PER_EMAIL, Registration.normalize(request.email()));
+        throttle(http, request.email(), AuthRateLimits.REGISTRATION_PER_IP, AuthRateLimits.REGISTRATION_PER_EMAIL);
         registration.register(request.email(), request.password(), request.displayName(), Role.USER);
         return RegistrationReceived.INSTANCE;
     }
@@ -48,8 +47,7 @@ class AuthController {
     @SecurityRequirements
     @PostMapping("/login")
     TokenResponse login(@Valid @RequestBody LoginRequest request, HttpServletRequest http) {
-        rateLimiter.acquire(AuthRateLimits.LOGIN_PER_IP, http.getRemoteAddr());
-        rateLimiter.acquire(AuthRateLimits.LOGIN_PER_EMAIL, Registration.normalize(request.email()));
+        throttle(http, request.email(), AuthRateLimits.LOGIN_PER_IP, AuthRateLimits.LOGIN_PER_EMAIL);
         return TokenResponse.of(login.login(request.email(), request.password()));
     }
 
@@ -64,6 +62,11 @@ class AuthController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void logout(@Valid @RequestBody RefreshRequest request) {
         sessions.end(request.refreshToken());
+    }
+
+    private void throttle(HttpServletRequest http, String email, RateLimit perAddress, RateLimit perEmail) {
+        rateLimiter.acquire(perAddress, http.getRemoteAddr());
+        rateLimiter.acquire(perEmail, Registration.normalize(email));
     }
 
     record RegisterRequest(
