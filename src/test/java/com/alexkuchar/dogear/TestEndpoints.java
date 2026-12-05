@@ -6,6 +6,8 @@ import org.springframework.core.annotation.Order;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -31,6 +33,11 @@ public class TestEndpoints {
     @GetMapping("/api/v1/admin/test/ping")
     String adminPing() {
         return "pong";
+    }
+
+    @GetMapping("/api/v1/test/me")
+    String me(@AuthenticationPrincipal Jwt jwt) {
+        return jwt.getSubject();
     }
 
     @GetMapping("/api/v1/test/access-denied")

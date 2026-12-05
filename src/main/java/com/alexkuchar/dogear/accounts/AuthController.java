@@ -5,11 +5,13 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -18,10 +20,12 @@ class AuthController {
 
     private final Registration registration;
     private final Login login;
+    private final Sessions sessions;
 
-    AuthController(Registration registration, Login login) {
+    AuthController(Registration registration, Login login, Sessions sessions) {
         this.registration = registration;
         this.login = login;
+        this.sessions = sessions;
     }
 
     @InitBinder("registerRequest")
@@ -39,8 +43,20 @@ class AuthController {
     @SecurityRequirements
     @PostMapping("/login")
     TokenResponse login(@Valid @RequestBody LoginRequest request) {
-        var token = login.login(request.email(), request.password());
-        return new TokenResponse(token.value(), "Bearer", token.timeToLive().toSeconds());
+        return TokenResponse.of(login.login(request.email(), request.password()));
+    }
+
+    @SecurityRequirements
+    @PostMapping("/refresh")
+    TokenResponse refresh(@Valid @RequestBody RefreshRequest request) {
+        return TokenResponse.of(sessions.refresh(request.refreshToken()));
+    }
+
+    @SecurityRequirements
+    @PostMapping("/logout")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void logout(@Valid @RequestBody RefreshRequest request) {
+        sessions.end(request.refreshToken());
     }
 
     record RegisterRequest(
@@ -69,11 +85,26 @@ class AuthController {
         }
     }
 
-    record TokenResponse(String accessToken, String tokenType, long expiresIn) {
+    record RefreshRequest(@NotBlank @Size(max = 128) String refreshToken) {
 
         @Override
         public String toString() {
-            return "TokenResponse[accessToken=[REDACTED], tokenType=" + tokenType + ", expiresIn=" + expiresIn + "]";
+            return "RefreshRequest[refreshToken=[REDACTED]]";
+        }
+    }
+
+    record TokenResponse(String accessToken, String tokenType, long expiresIn, String refreshToken,
+            long refreshExpiresIn) {
+
+        static TokenResponse of(TokenPair pair) {
+            return new TokenResponse(pair.accessToken().value(), "Bearer", pair.accessToken().timeToLive().toSeconds(),
+                    pair.refreshToken().value(), pair.refreshToken().timeToLive().toSeconds());
+        }
+
+        @Override
+        public String toString() {
+            return "TokenResponse[accessToken=[REDACTED], tokenType=" + tokenType + ", expiresIn=" + expiresIn
+                    + ", refreshToken=[REDACTED], refreshExpiresIn=" + refreshExpiresIn + "]";
         }
     }
 }
