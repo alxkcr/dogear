@@ -1,16 +1,16 @@
-package com.alexkuchar.dogear.catalog.importing;
+package com.alexkuchar.dogear.catalog;
 
-final class Isbn {
+public final class Isbn {
 
     private Isbn() {
     }
 
-    static String toIsbn13(String raw) {
+    public static String toIsbn13(String raw) {
         if (raw == null) {
             return null;
         }
         var compact = raw.replaceAll("[\\s-]", "").toUpperCase();
-        if (compact.matches("\\d{13}")) {
+        if (compact.matches("97[89]\\d{10}")) {
             return checkDigit13(compact.substring(0, 12)) == compact.charAt(12) ? compact : null;
         }
         if (compact.matches("\\d{9}[\\dX]") && isValidIsbn10(compact)) {

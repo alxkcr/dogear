@@ -1,5 +1,6 @@
 package com.alexkuchar.dogear.catalog.importing;
 
+import com.alexkuchar.dogear.catalog.Isbn;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
