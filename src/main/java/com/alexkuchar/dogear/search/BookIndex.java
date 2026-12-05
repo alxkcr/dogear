@@ -75,7 +75,13 @@ class BookIndex {
         }
     }
 
-    void delete(String index) throws IOException {
+    void discardUnpublished(String index) throws IOException {
+        if (!indicesBehindAlias().contains(index)) {
+            delete(index);
+        }
+    }
+
+    private void delete(String index) throws IOException {
         client.indices().delete(request -> request.index(index).ignoreUnavailable(true));
     }
 

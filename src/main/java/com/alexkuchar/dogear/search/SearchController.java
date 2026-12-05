@@ -7,6 +7,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Pattern;
 import java.io.IOException;
 import java.net.URI;
+import org.springframework.batch.core.job.JobExecutionException;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.web.PagedModel;
@@ -47,7 +48,7 @@ class SearchController {
     }
 
     @PostMapping("/api/v1/admin/search-reindex")
-    ResponseEntity<JobStatus> reindex() throws Exception {
+    ResponseEntity<JobStatus> reindex() throws JobExecutionException {
         var execution = launcher.start();
         return ResponseEntity.accepted()
                 .location(URI.create("/api/v1/admin/jobs/" + execution.getId()))

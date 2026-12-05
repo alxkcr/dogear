@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class CatalogBooks {
 
-    private static final UUID FIRST = new UUID(0, 0);
+    private static final UUID BEFORE_ALL_IDS = new UUID(0, 0);
 
     private final JdbcClient jdbc;
 
@@ -33,7 +33,7 @@ public class CatalogBooks {
                 ORDER BY b.id
                 LIMIT :limit
                 """)
-                .param("after", after == null ? FIRST : after)
+                .param("after", after == null ? BEFORE_ALL_IDS : after)
                 .param("limit", limit)
                 .query((rs, row) -> new BookRow(
                         rs.getObject("id", UUID.class),

@@ -4,6 +4,7 @@ import com.alexkuchar.dogear.ApiTest;
 import com.alexkuchar.dogear.catalog.OpenLibraryDumpServer;
 import io.restassured.path.json.JsonPath;
 import java.time.Duration;
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -12,6 +13,7 @@ import org.springframework.context.annotation.Import;
 import static io.restassured.RestAssured.given;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
+import static org.hamcrest.Matchers.startsWith;
 
 @Import(OpenLibraryDumpServer.class)
 class SearchApiTest extends ApiTest {
@@ -71,7 +73,7 @@ class SearchApiTest extends ApiTest {
         assertThat(titles(result))
                 .contains("Harry Potter and the Philosopher's Stone")
                 .doesNotContain("Harry Potter and the Goblet of Fire");
-        assertThat(result.<java.util.List<String>>getList("content.genres")).allSatisfy(
+        assertThat(result.<List<String>>getList("content.genres")).allSatisfy(
                 genres -> assertThat(genres).contains("FANTASY"));
     }
 
@@ -80,7 +82,7 @@ class SearchApiTest extends ApiTest {
         var result = searchIndexed(Map.of("language", "ger", "size", 100));
 
         assertThat(result.getInt("page.totalElements")).isPositive();
-        assertThat(result.<java.util.List<String>>getList("content.languages")).allSatisfy(
+        assertThat(result.<List<String>>getList("content.languages")).allSatisfy(
                 languages -> assertThat(languages).contains("ger"));
     }
 
@@ -112,7 +114,7 @@ class SearchApiTest extends ApiTest {
                         .auth().oauth2(admin)
                         .when().post("/api/v1/admin/search-reindex")
                         .then().extract().response(), response -> response.statusCode() == 202)
-                .then().header("Location", org.hamcrest.Matchers.startsWith("/api/v1/admin/jobs/"))
+                .then().header("Location", startsWith("/api/v1/admin/jobs/"))
                 .extract().jsonPath().getLong("id");
 
         var status = awaitJob(id);
@@ -147,7 +149,7 @@ class SearchApiTest extends ApiTest {
                 .extract().jsonPath();
     }
 
-    private static java.util.List<String> titles(JsonPath result) {
+    private static List<String> titles(JsonPath result) {
         return result.getList("content.title");
     }
 

@@ -4,6 +4,7 @@ import com.alexkuchar.dogear.catalog.CatalogImported;
 import java.time.Clock;
 import org.springframework.batch.core.job.Job;
 import org.springframework.batch.core.job.JobExecution;
+import org.springframework.batch.core.job.JobExecutionException;
 import org.springframework.batch.core.job.parameters.JobParametersBuilder;
 import org.springframework.batch.core.launch.JobOperator;
 import org.springframework.batch.core.repository.JobRepository;
@@ -26,7 +27,7 @@ class SearchReindexLauncher {
         this.clock = clock;
     }
 
-    synchronized JobExecution start() throws Exception {
+    synchronized JobExecution start() throws JobExecutionException {
         if (!jobRepository.findRunningJobExecutions(job.getName()).isEmpty()) {
             throw new SearchReindexAlreadyRunningException();
         }
@@ -37,7 +38,7 @@ class SearchReindexLauncher {
     }
 
     @ApplicationModuleListener(propagation = Propagation.NOT_SUPPORTED)
-    void on(CatalogImported event) throws Exception {
+    void on(CatalogImported event) throws JobExecutionException {
         start();
     }
 }
