@@ -1,0 +1,86 @@
+package com.alexkuchar.dogear.catalog;
+
+import com.alexkuchar.dogear.DogearApplication;
+import io.restassured.RestAssured;
+import java.time.Duration;
+import java.util.Map;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.builder.SpringApplicationBuilder;
+import org.springframework.boot.jdbc.autoconfigure.JdbcConnectionDetails;
+import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.jdbc.core.simple.JdbcClient;
+
+import static com.alexkuchar.dogear.catalog.OpenLibraryDumpServer.EDITIONS;
+import static com.alexkuchar.dogear.catalog.OpenLibraryDumpServer.SERVER;
+import static io.restassured.RestAssured.given;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
+
+class CatalogImportCrashApiTest extends CatalogApiTest {
+
+    @Autowired
+    private JdbcConnectionDetails database;
+
+    @Autowired
+    private JdbcClient jdbc;
+
+    @Value("${dogear.admin.email}")
+    private String adminEmail;
+
+    @Value("${dogear.admin.password}")
+    private String adminPassword;
+
+    @Test
+    void importInterruptedByAShutdownResumesAfterTheNextStart() {
+        var url = freshDatabase();
+        OpenLibraryDumpServer.delayDownload(SERVER, EDITIONS, 5000);
+        long executionId;
+        try (var crashed = start(url)) {
+            useInstance(crashed);
+            var admin = accessToken(adminEmail, adminPassword);
+            executionId = startImport(admin);
+            await().atMost(Duration.ofSeconds(30)).until(() -> "STARTED".equals(
+                    jobStatus(admin, executionId).getString("steps.find { it.name == 'importEditions' }.status")));
+        }
+        OpenLibraryDumpServer.serve(SERVER, EDITIONS);
+
+        try (var restarted = start(url)) {
+            useInstance(restarted);
+            var admin = accessToken(adminEmail, adminPassword);
+            assertThat(jobStatus(admin, executionId).getString("status")).isEqualTo("FAILED");
+
+            var resumed = given().auth().oauth2(admin)
+                    .when().post("/api/v1/admin/catalog-import")
+                    .then().statusCode(202)
+                    .extract().jsonPath().getLong("id");
+
+            var status = awaitJob(admin, resumed);
+            assertThat(status.getString("status")).isEqualTo("COMPLETED");
+            assertThat(status.getList("steps.name")).containsExactly("importEditions");
+        }
+    }
+
+    private String freshDatabase() {
+        var name = "catalog_" + UUID.randomUUID().toString().replace("-", "");
+        jdbc.sql("CREATE DATABASE " + name).update();
+        return database.getJdbcUrl().replaceFirst("/[^/?]+(\\?|$)", "/" + name + "$1");
+    }
+
+    private ConfigurableApplicationContext start(String jdbcUrl) {
+        var args = Map.of(
+                "server.port", "0",
+                "spring.datasource.url", jdbcUrl,
+                "spring.datasource.username", database.getUsername(),
+                "spring.datasource.password", database.getPassword(),
+                "dogear.catalog.import.dump-base-url", SERVER.baseUrl() + "/data/");
+        return new SpringApplicationBuilder(DogearApplication.class)
+                .run(args.entrySet().stream().map(e -> "--" + e.getKey() + "=" + e.getValue()).toArray(String[]::new));
+    }
+
+    private static void useInstance(ConfigurableApplicationContext context) {
+        RestAssured.port = Integer.parseInt(context.getEnvironment().getRequiredProperty("local.server.port"));
+    }
+}

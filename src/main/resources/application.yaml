@@ -11,6 +11,11 @@ spring:
       enabled: true
   jpa:
     open-in-view: false
+  batch:
+    job:
+      enabled: false
+    jdbc:
+      initialize-schema: never
   mail:
     host: localhost
     port: 1025
