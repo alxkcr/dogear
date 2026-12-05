@@ -10,6 +10,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.simple.JdbcClient;
 
 import static io.restassured.RestAssured.given;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -18,6 +20,9 @@ import static org.hamcrest.Matchers.hasItems;
 import static org.hamcrest.Matchers.notNullValue;
 
 class LoginApiTest extends ApiTest {
+
+    @Autowired
+    private JdbcClient jdbc;
 
     @Test
     void returnsSignedAccessTokenValidForFifteenMinutes() {
@@ -37,7 +42,7 @@ class LoginApiTest extends ApiTest {
         assertThat(header.getString("kid")).isNotBlank();
         assertThat(claims.getString("iss")).isEqualTo("dogear");
         assertThat(claims.getString("aud")).contains("dogear-api");
-        assertThat(UUID.fromString(claims.getString("sub"))).isNotNull();
+        assertThat(UUID.fromString(claims.getString("sub"))).isEqualTo(userIdOf(email));
         assertThat(claims.getList("roles", String.class)).containsExactly("USER");
         assertThat(claims.getLong("exp") - claims.getLong("iat")).isEqualTo(900);
     }
@@ -99,5 +104,9 @@ class LoginApiTest extends ApiTest {
     private static JsonPath decode(String jwt, int part) {
         var json = new String(Base64.getUrlDecoder().decode(jwt.split("\\.")[part]), StandardCharsets.UTF_8);
         return JsonPath.from(json);
+    }
+
+    private UUID userIdOf(String email) {
+        return jdbc.sql("SELECT id FROM users WHERE email = ?").param(email).query(UUID.class).single();
     }
 }
