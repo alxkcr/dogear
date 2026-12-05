@@ -9,6 +9,9 @@ services:
       SPRING_CLOUD_VAULT_URI: http://vault:8200
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/dogear
       DOGEAR_ADMIN_EMAIL: admin@dogear.local
+      SPRING_MAIL_HOST: mailpit
+      SPRING_MAIL_PORT: "1025"
+      DOGEAR_MAIL_LINK_BASE_URL: http://localhost:8080
     ports:
       - "127.0.0.1:8080:8080"
     depends_on:
