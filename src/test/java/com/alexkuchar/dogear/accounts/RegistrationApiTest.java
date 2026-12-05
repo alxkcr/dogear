@@ -31,10 +31,7 @@ class RegistrationApiTest extends ApiTest {
     void registersUserWithEmailPasswordAndDisplayName() {
         var email = uniqueEmail();
 
-        given()
-                .contentType(ContentType.JSON)
-                .body(Map.of("email", email, "password", "correct horse battery", "displayName", "Ada"))
-                .when().post("/api/v1/auth/register")
+        register(email, PASSWORD)
                 .then().statusCode(201)
                 .body("id", notNullValue())
                 .body("email", equalTo(email))
@@ -45,10 +42,7 @@ class RegistrationApiTest extends ApiTest {
 
     @Test
     void rejectsMalformedEmail() {
-        given()
-                .contentType(ContentType.JSON)
-                .body(Map.of("email", "not-an-email", "password", "correct horse battery", "displayName", "Ada"))
-                .when().post("/api/v1/auth/register")
+        register("not-an-email", PASSWORD)
                 .then().statusCode(400)
                 .contentType("application/problem+json")
                 .body("status", equalTo(400))
@@ -62,7 +56,7 @@ class RegistrationApiTest extends ApiTest {
             "'             ', only whitespace"
     })
     void rejectsWeakPasswordWithReason(String password, String reason) {
-        registerWithPassword(password)
+        register(uniqueEmail(), password)
                 .then().statusCode(400)
                 .contentType("application/problem+json")
                 .body("errors.find { it.field == 'password' }.message", containsString(reason));
@@ -70,17 +64,17 @@ class RegistrationApiTest extends ApiTest {
 
     @Test
     void rejectsPasswordLongerThanBcryptCanHash() {
-        registerWithPassword("ü".repeat(37))
+        register(uniqueEmail(), "ü".repeat(37))
                 .then().statusCode(400)
                 .body("errors.find { it.field == 'password' }.message", containsString("at most 72 bytes"));
     }
 
     @Test
-    void duplicateEmailYieldsConflictThatDoesNotRevealTheAccount() {
+    void duplicateEmailYieldsGenericConflict() {
         var email = uniqueEmail();
-        register(email).then().statusCode(201);
+        register(email, PASSWORD).then().statusCode(201);
 
-        register(email.toUpperCase(Locale.ROOT))
+        register(email.toUpperCase(Locale.ROOT), PASSWORD)
                 .then().statusCode(409)
                 .contentType("application/problem+json")
                 .body("status", equalTo(409))
@@ -92,28 +86,21 @@ class RegistrationApiTest extends ApiTest {
     @Test
     void storesPasswordAsBcryptHash() {
         var email = uniqueEmail();
-        register(email).then().statusCode(201);
+        register(email, PASSWORD).then().statusCode(201);
 
         var storedHash = jdbc.sql("SELECT password_hash FROM users WHERE email = ?")
                 .param(email)
                 .query(String.class)
                 .single();
 
-        assertThat(storedHash).startsWith("$2a$10$").doesNotContain("correct horse battery");
-        assertThat(new BCryptPasswordEncoder().matches("correct horse battery", storedHash)).isTrue();
+        assertThat(storedHash).startsWith("$2a$10$").doesNotContain(PASSWORD);
+        assertThat(new BCryptPasswordEncoder().matches(PASSWORD, storedHash)).isTrue();
     }
 
-    private static Response register(String email) {
+    private static Response register(String email, String password) {
         return given()
                 .contentType(ContentType.JSON)
-                .body(Map.of("email", email, "password", "correct horse battery", "displayName", "Ada"))
-                .when().post("/api/v1/auth/register");
-    }
-
-    private static Response registerWithPassword(String password) {
-        return given()
-                .contentType(ContentType.JSON)
-                .body(Map.of("email", uniqueEmail(), "password", password, "displayName", "Ada"))
+                .body(Map.of("email", email, "password", password, "displayName", "Ada"))
                 .when().post("/api/v1/auth/register");
     }
 }

@@ -65,6 +65,16 @@ class LoginApiTest extends ApiTest {
     }
 
     @Test
+    void passwordLongerThanBcryptCanHashIsInvalidCredentials() {
+        var email = uniqueEmail();
+        registerUser(email);
+
+        login(email, "x".repeat(100)).then().statusCode(401)
+                .contentType("application/problem+json")
+                .body("type", equalTo("https://dogear.alexkuchar.com/problems/invalid-credentials"));
+    }
+
+    @Test
     void rejectsLoginWithoutCredentials() {
         given()
                 .contentType(ContentType.JSON)
