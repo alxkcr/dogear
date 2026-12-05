@@ -9,6 +9,8 @@ services:
       SPRING_CLOUD_VAULT_URI: http://vault:8200
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/dogear
       DOGEAR_ADMIN_EMAIL: admin@dogear.local
+      DOGEAR_CATALOG_IMPORT_DUMPBASEURL: http://openlibrary-dumps/data/
+      DOGEAR_CATALOG_IMPORT_TOPWORKS: "1000"
     ports:
       - "127.0.0.1:8080:8080"
     depends_on:
@@ -24,6 +26,8 @@ services:
         condition: service_healthy
       vault-seed:
         condition: service_completed_successfully
+      openlibrary-dumps:
+        condition: service_healthy
 
   postgres:
     image: postgres:18.7-alpine
@@ -119,6 +123,16 @@ services:
     depends_on:
       vault:
         condition: service_healthy
+
+  openlibrary-dumps:
+    image: nginx:1.30.8-alpine
+    volumes:
+      - ./src/test/resources/openlibrary/data:/usr/share/nginx/html/data:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost/data/ol_dump_works_latest.txt.gz"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
 volumes:
   postgres-data:
