@@ -1,0 +1,25 @@
+package com.alexkuchar.dogear.search;
+
+import com.alexkuchar.dogear.catalog.CatalogBooks.CatalogBook;
+import com.alexkuchar.dogear.catalog.Genre;
+import java.util.List;
+import java.util.UUID;
+
+record BookDocument(
+        UUID id,
+        String title,
+        List<Author> authors,
+        Integer firstPublishYear,
+        List<Genre> genres,
+        List<String> languages,
+        Double averageRating) {
+
+    static BookDocument of(CatalogBook book) {
+        return new BookDocument(book.id(), book.title(),
+                book.authors().stream().map(author -> new Author(author.id(), author.name())).toList(),
+                book.firstPublishYear(), book.genres(), book.languages(), null);
+    }
+
+    record Author(UUID id, String name) {
+    }
+}

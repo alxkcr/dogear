@@ -90,6 +90,7 @@ curl -H "Authorization: Bearer $TOKEN" http://localhost:8080/api/v1/admin/jobs/<
 ```sh
 curl -H "Authorization: Bearer $TOKEN" http://localhost:8080/api/v1/genres
 curl -H "Authorization: Bearer $TOKEN" "http://localhost:8080/api/v1/genres/FANTASY/books?size=5"
+curl -H "Authorization: Bearer $TOKEN" "http://localhost:8080/api/v1/books/search?q=tolkein"
 ```
 
 Or register your own account in Swagger UI and open the verification email in Mailpit.
@@ -126,6 +127,7 @@ src/main/java/com/alexkuchar/dogear/
 - [Architecture decisions](docs/adr/README.md)
 - [Local setup](docs/local-setup.md)
 - [Catalog import](docs/catalog-import.md)
+- [Search](docs/search.md)
 - [Vault](docs/vault.md)
 
 ## License

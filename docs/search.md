@@ -1,0 +1,51 @@
+# Search
+
+Readers search Books by free text in Elasticsearch (ADR 0013). Postgres stays the source of truth; the index is rebuilt from it.
+
+## Searching
+
+```sh
+curl -H "Authorization: Bearer $TOKEN" "http://localhost:8080/api/v1/books/search?q=tolkein&genre=FANTASY&language=eng&page=0&size=20"
+```
+
+| Parameter | Meaning |
+|---|---|
+| `q` | Free text over title and author names. Optional; without it every Book matches the filters. |
+| `genre` | One of the 26 genre IDs from `GET /api/v1/genres`. Unknown IDs answer `400`. |
+| `language` | Language code of any of the Book's Editions, as Open Library writes it (`eng`, `ger`, `spa`, ...). |
+| `page`, `size` | Zero-based page and page size (1–100). Only the first 10,000 results can be paged through. |
+
+The response is a page of Books with their authors, genres and Edition languages. Before the first index is built, search answers an empty page.
+
+## Matching
+
+One index, one language-agnostic analysis chain (`src/main/resources/search/books-index.json`):
+
+| Field | Analysis | Catches |
+|---|---|---|
+| `title`, `authors.name` | standard tokenizer, lowercase, ASCII folding; fuzzy matching (`AUTO`) at query time | Typos (`Atomic Habbits`) and umlauts or accents (`Godel` finds `Gödel`) |
+| `title.prefix`, `authors.name.prefix` | the same plus an edge-n-gram filter (2–20) at index time | Search as you type (`hunger gam`) |
+| `authors.name.phonetic` | the same plus Double Metaphone | Author names that sound alike (`Tolkein`, `Kwelo` finds Coelho) |
+
+Exact title matches weigh most, then authors, prefixes and phonetic matches. A small boost of `log(1 + averageRating)` is added to the score. Average ratings come from reviews, which don't exist yet, so the boost is zero for now.
+
+Phonetic matching needs the `analysis-phonetic` plugin. `docker/elasticsearch/Dockerfile` installs it on top of `elasticsearch:9.5.6`; Compose and the Testcontainers tests both build that image.
+
+## Reindexing
+
+```sh
+curl -i -X POST -H "Authorization: Bearer $ADMIN_TOKEN" http://localhost:8080/api/v1/admin/search-reindex
+curl -H "Authorization: Bearer $ADMIN_TOKEN" http://localhost:8080/api/v1/admin/jobs/{id}
+```
+
+`POST` answers `202 Accepted` with the job status and a `Location` header pointing at the status endpoint, or `409` while a reindex is running. A completed catalog import triggers a reindex on its own; if one is already running, the trigger is retried with the other failed event publications.
+
+The `searchReindex` job runs three steps:
+
+| Step | Does |
+|---|---|
+| `createIndex` | Creates a new index `books-<timestamp>` |
+| `indexBooks` | Reads Books from Postgres in chunks of 500 and bulk-indexes them |
+| `swapAlias` | Points the `books` alias at the new index in one atomic update and deletes older `books-*` indices |
+
+Searches read through the alias, so they never see a half-built index. A failed reindex deletes its new index and leaves the alias where it was. Failed reindexes are not resumed; start a new one.

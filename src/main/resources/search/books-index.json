@@ -1,0 +1,64 @@
+{
+  "settings": {
+    "number_of_shards": 1,
+    "number_of_replicas": 0,
+    "analysis": {
+      "filter": {
+        "prefix_grams": {
+          "type": "edge_ngram",
+          "min_gram": 2,
+          "max_gram": 20
+        },
+        "sounds_like": {
+          "type": "phonetic",
+          "encoder": "double_metaphone",
+          "replace": true
+        }
+      },
+      "analyzer": {
+        "folded": {
+          "tokenizer": "standard",
+          "filter": ["lowercase", "asciifolding"]
+        },
+        "folded_prefixes": {
+          "tokenizer": "standard",
+          "filter": ["lowercase", "asciifolding", "prefix_grams"]
+        },
+        "folded_phonetic": {
+          "tokenizer": "standard",
+          "filter": ["lowercase", "asciifolding", "sounds_like"]
+        }
+      }
+    }
+  },
+  "mappings": {
+    "dynamic": "strict",
+    "properties": {
+      "id": {"type": "keyword"},
+      "title": {
+        "type": "text",
+        "analyzer": "folded",
+        "fields": {
+          "prefix": {"type": "text", "analyzer": "folded_prefixes", "search_analyzer": "folded"}
+        }
+      },
+      "authors": {
+        "properties": {
+          "id": {"type": "keyword"},
+          "name": {
+            "type": "text",
+            "analyzer": "folded",
+            "fields": {
+              "prefix": {"type": "text", "analyzer": "folded_prefixes", "search_analyzer": "folded"},
+              "phonetic": {"type": "text", "analyzer": "folded_phonetic"}
+            }
+          }
+        }
+      },
+      "firstPublishYear": {"type": "integer"},
+      "genres": {"type": "keyword"},
+      "languages": {"type": "keyword"},
+      "averageRating": {"type": "float"}
+    }
+  }
+}

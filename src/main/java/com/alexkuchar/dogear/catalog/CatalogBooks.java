@@ -1,0 +1,91 @@
+package com.alexkuchar.dogear.catalog;
+
+import java.sql.Array;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Component;
+
+@Component
+public class CatalogBooks {
+
+    private static final UUID FIRST = new UUID(0, 0);
+
+    private final JdbcClient jdbc;
+
+    CatalogBooks(JdbcClient jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    public List<CatalogBook> page(UUID after, int limit) {
+        var rows = jdbc.sql("""
+                SELECT b.id, b.title, b.first_publish_year,
+                       ARRAY(SELECT g.genre FROM book_genres g WHERE g.book_id = b.id ORDER BY g.genre) AS genres,
+                       ARRAY(SELECT DISTINCT e.language FROM editions e
+                             WHERE e.book_id = b.id AND e.language IS NOT NULL ORDER BY e.language) AS languages
+                FROM books b
+                WHERE b.id > :after
+                ORDER BY b.id
+                LIMIT :limit
+                """)
+                .param("after", after == null ? FIRST : after)
+                .param("limit", limit)
+                .query((rs, row) -> new BookRow(
+                        rs.getObject("id", UUID.class),
+                        rs.getString("title"),
+                        rs.getObject("first_publish_year", Integer.class),
+                        strings(rs.getArray("genres")),
+                        strings(rs.getArray("languages"))))
+                .list();
+        if (rows.isEmpty()) {
+            return List.of();
+        }
+        var authors = authorsOf(rows.stream().map(BookRow::id).toList());
+        return rows.stream()
+                .map(row -> new CatalogBook(row.id(), row.title(), authors.getOrDefault(row.id(), List.of()),
+                        row.firstPublishYear(), row.genres().stream().map(Genre::valueOf).toList(), row.languages()))
+                .toList();
+    }
+
+    private Map<UUID, List<CatalogBook.Author>> authorsOf(List<UUID> bookIds) {
+        var authors = new HashMap<UUID, List<CatalogBook.Author>>();
+        jdbc.sql("""
+                SELECT ba.book_id, a.id, a.name
+                FROM book_authors ba
+                JOIN authors a ON a.open_library_key = ba.author_key
+                WHERE ba.book_id IN (:bookIds)
+                ORDER BY ba.book_id, ba.position
+                """)
+                .param("bookIds", bookIds)
+                .query(rs -> {
+                    authors.computeIfAbsent(rs.getObject("book_id", UUID.class), id -> new ArrayList<>())
+                            .add(new CatalogBook.Author(rs.getObject("id", UUID.class), rs.getString("name")));
+                });
+        return authors;
+    }
+
+    private static List<String> strings(Array array) throws SQLException {
+        return Arrays.asList((String[]) array.getArray());
+    }
+
+    private record BookRow(UUID id, String title, Integer firstPublishYear, List<String> genres,
+            List<String> languages) {
+    }
+
+    public record CatalogBook(
+            UUID id,
+            String title,
+            List<Author> authors,
+            Integer firstPublishYear,
+            List<Genre> genres,
+            List<String> languages) {
+
+        public record Author(UUID id, String name) {
+        }
+    }
+}
