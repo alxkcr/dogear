@@ -21,7 +21,7 @@ The status shows the job state and, for every step, the state and the read, writ
 | `rankWorks` | `ol_dump_reading-log_latest.txt.gz`, `ol_dump_ratings_latest.txt.gz` | The top N work keys into `catalog_import_selection` |
 | `importWorks` | `ol_dump_works_latest.txt.gz` | Upserts `books`, their author keys and their genres |
 | `importAuthors` | `ol_dump_authors_latest.txt.gz` | Upserts every author a book references |
-| `importEditions` | `ol_dump_editions_latest.txt.gz` | Upserts the editions of the selected works and lowers each book's first publication year to its earliest edition |
+| `importEditions` | `ol_dump_editions_latest.txt.gz` | Upserts the editions of the selected works and their ISBNs, and lowers each book's first publication year to its earliest edition |
 
 Popularity is the number of reading-log entries plus the number of ratings per work, after crediting redirected work keys to their target. Ties go to the lower Open Library number. Redirects are also applied to author references of works and to work references of editions.
 
@@ -32,6 +32,14 @@ Every upsert is keyed on the Open Library key, so re-running the job updates row
 `importWorks` maps each work's Open Library subjects to the fixed genre list (ADR 0005) with the rules in `GenreMapper`. The raw subjects stay on the book as tags. Every run replaces a book's genres, so after changing the rules, re-run the import to reclassify the catalog.
 
 On completion the job publishes a `CatalogImported` event.
+
+## ISBNs
+
+An Open Library edition can list several ISBNs in `isbn_13` and `isbn_10`. The import normalizes each one to ISBN-13 (ISBN-10s get the 978 prefix and a new check digit) and drops invalid ones.
+
+- `edition_isbns` maps every normalized ISBN-13 to one edition. The ISBN is the primary key, so it is unique. `GET /api/v1/books/isbn/{isbn}` looks it up there (ADR 0013), so any of an edition's ISBNs finds it.
+- `editions.isbn_13` keeps the edition's first valid ISBN, `isbn_13` entries before `isbn_10`, for display.
+- When several editions list the same ISBN, the edition with the lower Open Library number keeps it, regardless of the order in which they are imported. Each run replaces an edition's ISBNs, so an ISBN an edition no longer lists is released. A released ISBN goes to another edition that lists it only when that edition is upserted after the release.
 
 ## Configuration
 
