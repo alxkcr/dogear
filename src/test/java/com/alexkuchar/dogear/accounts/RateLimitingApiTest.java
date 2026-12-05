@@ -98,7 +98,8 @@ class RateLimitingApiTest extends ApiTest {
             register(ip, uniqueEmail()).then().statusCode(200);
         }
 
-        register(ip, uniqueEmail()).then().statusCode(429);
+        register(ip, uniqueEmail()).then().statusCode(429)
+                .header("Retry-After", notNullValue());
 
         clock.advance(AuthRateLimits.REGISTRATION_PER_IP.window());
 
