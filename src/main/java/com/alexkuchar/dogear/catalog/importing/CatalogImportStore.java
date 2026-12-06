@@ -9,7 +9,9 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 import javax.sql.DataSource;
@@ -132,6 +134,33 @@ class CatalogImportStore {
                 .toArray(SqlParameterSource[]::new));
         replaceAuthorLinks(works);
         replaceGenres(works);
+    }
+
+    Optional<UUID> saveOnDemand(WorkRecord work, List<AuthorRecord> authors, EditionRecord edition) {
+        upsertAuthors(authors);
+        var created = jdbc.sql("""
+                INSERT INTO books (id, open_library_key, title, description, first_publish_year, subjects, cover_ids,
+                                   source, created_at, updated_at)
+                VALUES (gen_random_uuid(), :key, :title, :description, :year, :subjects, :covers, 'ON_DEMAND', :now,
+                        :now)
+                ON CONFLICT (open_library_key) DO NOTHING
+                RETURNING id
+                """)
+                .param("key", work.key())
+                .param("title", work.title())
+                .param("description", work.description())
+                .param("year", work.firstPublishYear())
+                .param("subjects", work.subjects().toArray(String[]::new))
+                .param("covers", work.coverIds().toArray(Long[]::new))
+                .param("now", Timestamp.from(clock.instant()))
+                .query(UUID.class)
+                .optional();
+        if (created.isPresent()) {
+            replaceAuthorLinks(List.of(work));
+            replaceGenres(List.of(work));
+        }
+        upsertEditions(List.of(new EditionOfWork(edition, work.key())));
+        return created;
     }
 
     private void replaceGenres(List<WorkRecord> works) {

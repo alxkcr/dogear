@@ -8,3 +8,5 @@ dogear:
   catalog:
     import:
       top-works: 1000
+  open-library:
+    read-timeout: 1s

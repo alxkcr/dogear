@@ -10,4 +10,12 @@ record WorkRecord(
         List<Long> coverIds,
         List<String> authorKeys,
         Integer firstPublishYear) {
+
+    boolean isComplete() {
+        return key != null && title != null;
+    }
+
+    WorkRecord withAuthorKeys(List<String> keys) {
+        return new WorkRecord(key, title, description, subjects, coverIds, keys, firstPublishYear);
+    }
 }

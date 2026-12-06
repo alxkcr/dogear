@@ -125,7 +125,7 @@ class CatalogImportJobConfiguration {
         });
         ItemProcessor<String, WorkRecord> processor = line -> {
             var work = parseOrSkip(line, DumpRecords::work);
-            return work == null || work.title() == null ? null : work;
+            return work == null || !work.isComplete() ? null : work;
         };
         return new StepBuilder("importWorks", jobRepository)
                 .<String, WorkRecord>chunk(CHUNK_SIZE)
