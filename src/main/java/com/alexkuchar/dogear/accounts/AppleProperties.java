@@ -15,9 +15,10 @@ record AppleProperties(
         String keyId,
         String privateKey,
         @NotNull @DefaultValue("https://appleid.apple.com/auth/keys") URI jwkSetUri,
-        @NotNull @DefaultValue("https://appleid.apple.com/auth/token") URI tokenUri) {
+        @NotNull @DefaultValue("https://appleid.apple.com/auth/token") URI tokenUri,
+        @NotNull @DefaultValue("https://appleid.apple.com/auth/revoke") URI revokeUri) {
 
-    boolean canExchangeCodes() {
+    boolean hasKey() {
         return hasText(teamId) && hasText(keyId) && hasText(privateKey);
     }
 

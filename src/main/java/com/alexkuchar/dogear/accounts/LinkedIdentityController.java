@@ -26,14 +26,14 @@ class LinkedIdentityController {
     private final IdentityLinks identityLinks;
     private final GoogleIdTokens googleIdTokens;
     private final AppleIdTokens appleIdTokens;
-    private final AppleAuthorizationCodes appleAuthorizationCodes;
+    private final AppleGrants appleGrants;
 
     LinkedIdentityController(IdentityLinks identityLinks, GoogleIdTokens googleIdTokens, AppleIdTokens appleIdTokens,
-            AppleAuthorizationCodes appleAuthorizationCodes) {
+            AppleGrants appleGrants) {
         this.identityLinks = identityLinks;
         this.googleIdTokens = googleIdTokens;
         this.appleIdTokens = appleIdTokens;
-        this.appleAuthorizationCodes = appleAuthorizationCodes;
+        this.appleGrants = appleGrants;
     }
 
     @GetMapping
@@ -42,23 +42,23 @@ class LinkedIdentityController {
     }
 
     @PostMapping("/google")
-    ResponseEntity<IdentityResponse> linkGoogle(@Valid @RequestBody SocialLoginController.IdTokenRequest request,
+    ResponseEntity<IdentityResponse> linkGoogle(@Valid @RequestBody IdTokenRequest request,
             @AuthenticationPrincipal Jwt jwt) {
-        return respond(identityLinks.link(userId(jwt), googleIdTokens.verify(request.idToken()), null));
+        return respond(identityLinks.link(userId(jwt), googleIdTokens.verify(request.idToken())));
     }
 
     @PostMapping("/apple")
-    ResponseEntity<IdentityResponse> linkApple(
-            @Valid @RequestBody SocialLoginController.AppleSignInRequest request, @AuthenticationPrincipal Jwt jwt) {
-        var identity = appleIdTokens.verify(request.idToken(), request.nonce(), request.name());
-        var refreshToken = appleAuthorizationCodes.refreshTokenFor(request.authorizationCode(), identity.subject());
-        return respond(identityLinks.link(userId(jwt), identity, refreshToken));
+    ResponseEntity<IdentityResponse> linkApple(@Valid @RequestBody AppleIdTokenRequest request,
+            @AuthenticationPrincipal Jwt jwt) {
+        var identity = appleIdTokens.verify(request);
+        identityLinks.ensureLinkable(userId(jwt), identity);
+        return respond(identityLinks.link(userId(jwt), appleGrants.redeem(request, identity)));
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void unlink(@PathVariable UUID id, @AuthenticationPrincipal Jwt jwt) {
-        identityLinks.unlink(userId(jwt), id);
+        identityLinks.unlink(userId(jwt), id).ifPresent(appleGrants::revoke);
     }
 
     private static ResponseEntity<IdentityResponse> respond(IdentityLinks.Link link) {

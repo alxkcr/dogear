@@ -44,13 +44,13 @@ class AppleIdTokens {
         this.decoder = decoder;
     }
 
-    ProviderIdentity verify(String idToken, String rawNonce, String name) {
-        var jwt = decode(idToken);
-        if (!nonceMatches(jwt.getClaimAsString("nonce"), rawNonce)) {
+    ProviderIdentity verify(AppleIdTokenRequest request) {
+        var jwt = decode(request.idToken());
+        if (!nonceMatches(jwt.getClaimAsString("nonce"), request.nonce())) {
             throw new InvalidIdTokenException();
         }
         return new ProviderIdentity(IdentityProvider.APPLE, jwt.getSubject(), jwt.getClaimAsString("email"),
-                isTrue(jwt.getClaims().get("email_verified")), name);
+                isTrue(jwt.getClaims().get("email_verified")), request.name());
     }
 
     String subjectOf(String idToken) {

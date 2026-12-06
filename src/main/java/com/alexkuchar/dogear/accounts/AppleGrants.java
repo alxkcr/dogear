@@ -16,6 +16,8 @@ import java.time.Clock;
 import java.time.Duration;
 import java.util.Base64;
 import java.util.Date;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
@@ -25,8 +27,9 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
 @Component
-class AppleAuthorizationCodes {
+class AppleGrants {
 
+    private static final Logger LOG = LoggerFactory.getLogger(AppleGrants.class);
     private static final Duration TIMEOUT = Duration.ofSeconds(10);
     private static final Duration CLIENT_SECRET_LIFETIME = Duration.ofMinutes(5);
 
@@ -36,24 +39,19 @@ class AppleAuthorizationCodes {
     private final RestClient http;
     private final ECPrivateKey clientKey;
 
-    AppleAuthorizationCodes(AppleProperties properties, AppleIdTokens idTokens, Clock clock) {
+    AppleGrants(AppleProperties properties, AppleIdTokens idTokens, Clock clock) {
         this.properties = properties;
         this.idTokens = idTokens;
         this.clock = clock;
         var requestFactory = new JdkClientHttpRequestFactory(HttpClient.newBuilder().connectTimeout(TIMEOUT).build());
         requestFactory.setReadTimeout(TIMEOUT);
         this.http = RestClient.builder().requestFactory(requestFactory).build();
-        this.clientKey = properties.canExchangeCodes() ? parse(properties.privateKey()) : null;
+        this.clientKey = properties.hasKey() ? parse(properties.privateKey()) : null;
     }
 
-    String refreshTokenFor(String authorizationCode, String subject) {
-        if (clientKey == null) {
-            throw new ProviderUnavailableException();
-        }
-        var form = new LinkedMultiValueMap<String, String>();
-        form.add("client_id", properties.clientId());
-        form.add("client_secret", clientSecret());
-        form.add("code", authorizationCode);
+    ProviderIdentity redeem(AppleIdTokenRequest request, ProviderIdentity identity) {
+        var form = clientForm();
+        form.add("code", request.authorizationCode());
         form.add("grant_type", "authorization_code");
         TokenResponse response;
         try {
@@ -68,10 +66,35 @@ class AppleAuthorizationCodes {
             throw new ProviderUnavailableException();
         }
         if (response == null || response.refreshToken() == null || response.idToken() == null
-                || !idTokens.subjectOf(response.idToken()).equals(subject)) {
+                || !idTokens.subjectOf(response.idToken()).equals(identity.subject())) {
             throw new InvalidAuthorizationCodeException();
         }
-        return response.refreshToken();
+        return identity.withRefreshToken(response.refreshToken());
+    }
+
+    void revoke(String refreshToken) {
+        try {
+            var form = clientForm();
+            form.add("token", refreshToken);
+            form.add("token_type_hint", "refresh_token");
+            http.post().uri(properties.revokeUri())
+                    .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                    .body(form)
+                    .retrieve()
+                    .toBodilessEntity();
+        } catch (RestClientException | ProviderUnavailableException exception) {
+            LOG.warn("Apple refresh token could not be revoked: {}", exception.getMessage());
+        }
+    }
+
+    private LinkedMultiValueMap<String, String> clientForm() {
+        if (clientKey == null) {
+            throw new ProviderUnavailableException();
+        }
+        var form = new LinkedMultiValueMap<String, String>();
+        form.add("client_id", properties.clientId());
+        form.add("client_secret", clientSecret());
+        return form;
     }
 
     private String clientSecret() {

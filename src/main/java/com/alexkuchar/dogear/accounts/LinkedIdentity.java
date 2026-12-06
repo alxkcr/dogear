@@ -45,6 +45,10 @@ class LinkedIdentity {
         return subject;
     }
 
+    String providerRefreshToken() {
+        return providerRefreshToken;
+    }
+
     Instant createdAt() {
         return createdAt;
     }

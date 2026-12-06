@@ -131,6 +131,33 @@ class LinkedIdentitiesApiTest extends ApiTest {
     }
 
     @Test
+    void unlinkingAppleRevokesTheAppleRefreshToken() {
+        var accessToken = userAccessToken();
+        var apple = AppleIdServer.idToken();
+        var grant = AppleIdServer.grantFor(apple);
+        String id = linkApple(accessToken, apple.sign(), grant.code()).then().statusCode(201).extract().path("id");
+
+        unlink(accessToken, id).then().statusCode(204);
+
+        assertThat(AppleIdServer.revocationRequests()).singleElement().satisfies(revocation -> assertThat(revocation)
+                .containsEntry("token", grant.refreshToken())
+                .containsEntry("token_type_hint", "refresh_token")
+                .containsEntry("client_id", AppleIdServer.CLIENT_ID)
+                .containsKey("client_secret"));
+    }
+
+    @Test
+    void appleIdentityOfAnotherAccountIsRejectedWithoutRedeemingTheCode() {
+        var apple = AppleIdServer.idToken();
+        AppleSignInApiTest.accessTokenFor(apple);
+        AppleIdServer.reset();
+
+        linkApple(userAccessToken(), apple.sign(), AppleIdServer.grantFor(apple).code()).then().statusCode(409);
+
+        assertThat(AppleIdServer.tokenRequestCount()).isZero();
+    }
+
+    @Test
     void lastWayToSignInCannotBeUnlinked() {
         var accessToken = GoogleSignInApiTest.accessTokenFor(GoogleJwksServer.idToken().sign());
         String googleId = identities(accessToken).then().extract().path("[0].id");

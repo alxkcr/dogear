@@ -18,6 +18,7 @@ import java.time.Instant;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.Date;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -43,6 +44,7 @@ public class AppleIdServer {
 
     private static final String JWKS_PATH = "/auth/keys";
     private static final String TOKEN_PATH = "/auth/token";
+    private static final String REVOKE_PATH = "/auth/revoke";
     private static final RSAKey SIGNING_KEY = GoogleJwksServer.generateKey();
     private static final ECKey CLIENT_KEY = generateClientKey();
     private static final WireMockServer SERVER = startServer();
@@ -52,6 +54,7 @@ public class AppleIdServer {
         return registry -> {
             registry.add("dogear.apple.jwk-set-uri", () -> SERVER.baseUrl() + JWKS_PATH);
             registry.add("dogear.apple.token-uri", () -> SERVER.baseUrl() + TOKEN_PATH);
+            registry.add("dogear.apple.revoke-uri", () -> SERVER.baseUrl() + REVOKE_PATH);
             registry.add("dogear.apple.team-id", () -> TEAM_ID);
             registry.add("dogear.apple.key-id", () -> KEY_ID);
             registry.add("dogear.apple.private-key", AppleIdServer::clientPrivateKeyPem);
@@ -88,8 +91,20 @@ public class AppleIdServer {
     }
 
     static Map<String, String> lastTokenRequest() {
-        var requests = SERVER.findAll(postRequestedFor(urlPathEqualTo(TOKEN_PATH)));
-        var body = requests.getLast().getBodyAsString();
+        return formOf(SERVER.findAll(postRequestedFor(urlPathEqualTo(TOKEN_PATH))).getLast().getBodyAsString());
+    }
+
+    static int tokenRequestCount() {
+        return SERVER.findAll(postRequestedFor(urlPathEqualTo(TOKEN_PATH))).size();
+    }
+
+    static List<Map<String, String>> revocationRequests() {
+        return SERVER.findAll(postRequestedFor(urlPathEqualTo(REVOKE_PATH))).stream()
+                .map(request -> formOf(request.getBodyAsString()))
+                .toList();
+    }
+
+    private static Map<String, String> formOf(String body) {
         return Arrays.stream(body.split("&"))
                 .map(pair -> pair.split("=", 2))
                 .collect(Collectors.toMap(pair -> decode(pair[0]), pair -> decode(pair[1])));
@@ -132,6 +147,7 @@ public class AppleIdServer {
         server.stubFor(get(urlPathEqualTo(JWKS_PATH)).willReturn(aResponse().withStatus(200)
                 .withHeader("Content-Type", "application/json")
                 .withBody(new JWKSet(SIGNING_KEY.toPublicJWK()).toString())));
+        server.stubFor(post(urlPathEqualTo(REVOKE_PATH)).willReturn(aResponse().withStatus(200)));
         server.stubFor(post(urlPathEqualTo(TOKEN_PATH)).atPriority(10).willReturn(aResponse().withStatus(400)
                 .withHeader("Content-Type", "application/json")
                 .withBody("{\"error\":\"invalid_grant\"}")));

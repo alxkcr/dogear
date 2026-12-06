@@ -2,6 +2,7 @@ package com.alexkuchar.dogear.accounts;
 
 import java.time.Clock;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,22 +25,29 @@ class IdentityLinks {
         return identities.findByUserIdOrderByCreatedAt(userId);
     }
 
+    @Transactional(readOnly = true)
+    void ensureLinkable(UUID userId, ProviderIdentity identity) {
+        identities.findByProviderAndSubject(identity.provider(), identity.subject())
+                .filter(existing -> !existing.userId().equals(userId))
+                .ifPresent(existing -> {
+                    throw new IdentityAlreadyLinkedException();
+                });
+    }
+
     @Transactional
-    Link link(UUID userId, ProviderIdentity identity, String providerRefreshToken) {
+    Link link(UUID userId, ProviderIdentity identity) {
         var inserted = identities.insertUnlessLinked(UUID.randomUUID(), userId, identity.provider().name(),
                 identity.subject(), clock.instant());
         var existing = identities.findByProviderAndSubject(identity.provider(), identity.subject()).orElseThrow();
         if (!existing.userId().equals(userId)) {
             throw new IdentityAlreadyLinkedException();
         }
-        if (providerRefreshToken != null) {
-            identities.updateProviderRefreshToken(identity.provider(), identity.subject(), providerRefreshToken);
-        }
+        identities.rememberRefreshToken(identity);
         return new Link(existing, inserted == 1);
     }
 
     @Transactional
-    void unlink(UUID userId, UUID identityId) {
+    Optional<String> unlink(UUID userId, UUID identityId) {
         var user = users.lockById(userId).orElseThrow(IdentityNotFoundException::new);
         var identity = identities.findById(identityId)
                 .filter(candidate -> candidate.userId().equals(userId))
@@ -48,6 +56,7 @@ class IdentityLinks {
             throw new LastLoginMethodException();
         }
         identities.delete(identity);
+        return Optional.ofNullable(identity.providerRefreshToken());
     }
 
     record Link(LinkedIdentity identity, boolean created) {

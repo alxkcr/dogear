@@ -30,13 +30,13 @@ The token must be an RS256 JWT signed by a key from the provider's JWKS, with an
 |---|---|---|
 | Issuer | `https://accounts.google.com` or `accounts.google.com` | `https://appleid.apple.com` |
 | Audience | one of the configured client IDs | the configured client ID, `com.alexkuchar.dogear` |
-| Nonce | not checked | if the token carries one, it must be the lowercase hex SHA-256 of the request's `nonce` |
+| Nonce | not checked | the token carries one exactly when the request has a `nonce`, and it is the lowercase hex SHA-256 of it |
 
 Apple sends `email_verified` as a boolean or the string `"true"`; both count.
 
 ### Apple authorization code
 
-Apple sends the refresh token needed to revoke a user's Apple sign-in later (account deletion, #30) only in exchange for the authorization code. Dogear exchanges the code at Apple's token endpoint with a client secret: an ES256 JWT signed with the Sign in with Apple key, with the team ID as issuer, the client ID as subject, `https://appleid.apple.com` as audience and a five-minute lifetime. The ID token in Apple's answer must belong to the same subject. The refresh token is stored on the linked identity, replaced on every sign-in.
+Apple sends the refresh token needed to revoke a user's Apple sign-in later (unlinking, account deletion) only in exchange for the authorization code. Dogear exchanges the code at Apple's token endpoint with a client secret: an ES256 JWT signed with the Sign in with Apple key, with the team ID as issuer, the client ID as subject, `https://appleid.apple.com` as audience and a five-minute lifetime. The ID token in Apple's answer must belong to the same subject. The refresh token is stored on the linked identity, replaced on every sign-in.
 
 ## Accounts and linked identities
 
@@ -57,7 +57,7 @@ An Apple "Hide My Email" address (`…@privaterelay.appleid.com`) is unique to t
 | `POST /api/v1/me/identities/apple` | Links an Apple identity; same body as Apple sign-in, and stores the Apple refresh token |
 | `DELETE /api/v1/me/identities/{id}` | Unlinks an identity, 204 |
 
-Linking ignores the provider email, so a relay address can join any account. It answers 201 for a new link, 200 if the identity is already linked to this account, and 409 `identity-already-linked` if it belongs to another account. Unlinking answers 404 `identity-not-found` for an identity of another account and 409 `last-login-method` when the account has no password and this is its only identity. Unlinking does not revoke the Apple refresh token.
+Linking ignores the provider email, so a relay address can join any account. It answers 201 for a new link, 200 if the identity is already linked to this account, and 409 `identity-already-linked` if it belongs to another account. Unlinking answers 404 `identity-not-found` for an identity of another account and 409 `last-login-method` when the account has no password and this is its only identity. Linking an Apple identity checks for that conflict before redeeming the authorization code. Unlinking an Apple identity revokes its refresh token at Apple's revoke endpoint; if Apple fails, the identity is unlinked anyway and the failure is logged.
 
 ## Configuration
 
@@ -71,6 +71,7 @@ Linking ignores the provider email, so a relay address can join any account. It 
 | `dogear.apple.private-key` | none | The key's `.p8` file (PKCS#8 PEM, EC P-256); secret, from Vault |
 | `dogear.apple.jwk-set-uri` | `https://appleid.apple.com/auth/keys` | Where Apple publishes its signing keys |
 | `dogear.apple.token-uri` | `https://appleid.apple.com/auth/token` | Where authorization codes are exchanged |
+| `dogear.apple.revoke-uri` | `https://appleid.apple.com/auth/revoke` | Where refresh tokens are revoked |
 
 Client IDs, the team ID and the key ID are not secret, so they come from environment variables (`DOGEAR_GOOGLE_CLIENT_IDS`, comma-separated, `DOGEAR_APPLE_TEAM_ID`, `DOGEAR_APPLE_KEY_ID`). Without the team ID, key ID and private key, Apple sign-in and linking answer 503. The local Vault seed leaves them out, because only a real Apple key works against Apple.
 
@@ -98,4 +99,4 @@ Restart the app afterwards; it reads secrets only at startup. To try Apple local
 
 ## Tests
 
-`GoogleJwksServer` and `AppleIdServer` start WireMock servers serving a JWKS made from keys the tests generate, so tests sign their own ID tokens, including ones with the wrong key, audience, issuer, nonce or expiry. `AppleIdServer` also stubs Apple's token endpoint: `grantFor(token)` registers an authorization code that answers with a refresh token and an ID token for that subject, and tests check the client secret against the test's EC key.
+`GoogleJwksServer` and `AppleIdServer` start WireMock servers serving a JWKS made from keys the tests generate, so tests sign their own ID tokens, including ones with the wrong key, audience, issuer, nonce or expiry. `AppleIdServer` also stubs Apple's token endpoint: `grantFor(token)` registers an authorization code that answers with a refresh token and an ID token for that subject, tests check the client secret against the test's EC key, and `revocationRequests()` lists what Dogear revoked.
