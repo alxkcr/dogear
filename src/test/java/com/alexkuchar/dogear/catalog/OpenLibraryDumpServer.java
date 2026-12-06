@@ -87,6 +87,9 @@ public class OpenLibraryDumpServer {
 
     @Bean
     DynamicPropertyRegistrar openLibraryDumpProperties() {
-        return registry -> registry.add("dogear.catalog.import.dump-base-url", () -> SERVER.baseUrl() + "/data/");
+        return registry -> {
+            registry.add("dogear.catalog.import.dump-base-url", () -> SERVER.baseUrl() + "/data/");
+            registry.add("dogear.open-library.base-url", SERVER::baseUrl);
+        };
     }
 }
