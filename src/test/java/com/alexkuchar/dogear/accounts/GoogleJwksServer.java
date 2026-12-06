@@ -24,7 +24,7 @@ import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
 
 @TestConfiguration(proxyBeanMethods = false)
-public class GoogleIdentityProvider {
+public class GoogleJwksServer {
 
     static final String ISSUER = "https://accounts.google.com";
     static final String CLIENT_ID = "dogear-test-android.apps.googleusercontent.com";

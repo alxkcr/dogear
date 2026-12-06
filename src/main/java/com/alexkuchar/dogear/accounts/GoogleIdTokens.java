@@ -33,7 +33,8 @@ class GoogleIdTokens {
                 .build();
         decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(
                 timestamps,
-                new JwtClaimValidator<String>(JwtClaimNames.ISS, issuer -> issuer != null && ISSUERS.contains(issuer)),
+                new JwtClaimValidator<String>(JwtClaimNames.ISS,
+                        issuer -> issuer != null && ISSUERS.contains(issuer)),
                 new JwtClaimValidator<List<String>>(JwtClaimNames.AUD,
                         audience -> audience != null && audience.stream().anyMatch(properties.clientIds()::contains)),
                 new JwtClaimValidator<String>(JwtClaimNames.SUB, subject -> subject != null && !subject.isBlank())));

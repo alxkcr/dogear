@@ -36,4 +36,4 @@ Client IDs are not secret, so they come from environment variables (`DOGEAR_GOOG
 
 ## Tests
 
-`GoogleIdentityProvider` starts WireMock serving a JWKS made from a key the tests generate, so tests sign their own ID tokens, including ones with the wrong key, audience, issuer or expiry.
+`GoogleJwksServer` starts WireMock serving a JWKS made from a key the tests generate, so tests sign their own ID tokens, including ones with the wrong key, audience, issuer or expiry.

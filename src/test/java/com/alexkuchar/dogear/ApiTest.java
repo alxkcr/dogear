@@ -1,6 +1,6 @@
 package com.alexkuchar.dogear;
 
-import com.alexkuchar.dogear.accounts.GoogleIdentityProvider;
+import com.alexkuchar.dogear.accounts.GoogleJwksServer;
 import io.restassured.RestAssured;
 import io.restassured.builder.RequestSpecBuilder;
 import io.restassured.config.HeaderConfig;
@@ -20,7 +20,7 @@ import static io.restassured.RestAssured.given;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Import({TestcontainersConfiguration.class, TestClockConfiguration.class, TestEndpoints.class,
-        GoogleIdentityProvider.class})
+        GoogleJwksServer.class})
 public abstract class ApiTest {
 
     protected static final String PASSWORD = "correct horse battery";

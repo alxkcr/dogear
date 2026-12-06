@@ -1,6 +1,7 @@
 package com.alexkuchar.dogear.accounts;
 
 import java.time.Clock;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,8 +28,7 @@ class SocialLogin {
 
     @Transactional
     TokenPair signIn(ProviderIdentity identity) {
-        var linked = identities.findByProviderAndSubject(identity.provider(), identity.subject())
-                .flatMap(link -> users.findById(link.userId()));
+        var linked = linkedUser(identity);
         if (linked.isPresent()) {
             return sessions.start(linked.get());
         }
@@ -43,9 +43,17 @@ class SocialLogin {
             users.verifyEmailAndDropPassword(user.id());
             refreshTokens.revokeAllOf(user.id());
         }
-        identities.insertUnlessLinked(UUID.randomUUID(), user.id(), identity.provider().name(), identity.subject(),
-                clock.instant());
+        var inserted = identities.insertUnlessLinked(UUID.randomUUID(), user.id(), identity.provider().name(),
+                identity.subject(), clock.instant());
+        if (inserted == 0) {
+            return sessions.start(linkedUser(identity).orElseThrow());
+        }
         return sessions.start(user);
+    }
+
+    private Optional<User> linkedUser(ProviderIdentity identity) {
+        return identities.findByProviderAndSubject(identity.provider(), identity.subject())
+                .flatMap(link -> users.findById(link.userId()));
     }
 
     private static String displayName(ProviderIdentity identity, String email) {

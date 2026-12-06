@@ -11,7 +11,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import static com.alexkuchar.dogear.accounts.GoogleIdentityProvider.idToken;
+import static com.alexkuchar.dogear.accounts.GoogleJwksServer.idToken;
 import static io.restassured.RestAssured.given;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.equalTo;
@@ -27,7 +27,7 @@ class GoogleSignInApiTest extends ApiTest {
 
     @BeforeEach
     void serveGoogleKeys() {
-        GoogleIdentityProvider.serveKeys();
+        GoogleJwksServer.serveKeys();
     }
 
     @Test
@@ -99,7 +99,7 @@ class GoogleSignInApiTest extends ApiTest {
 
     @Test
     void acceptsEveryConfiguredClientIdAndBothGoogleIssuers() {
-        signIn(idToken().audience(GoogleIdentityProvider.OTHER_CLIENT_ID).sign()).then().statusCode(200);
+        signIn(idToken().audience(GoogleJwksServer.OTHER_CLIENT_ID).sign()).then().statusCode(200);
         signIn(idToken().issuer("accounts.google.com").sign()).then().statusCode(200);
     }
 
@@ -115,7 +115,7 @@ class GoogleSignInApiTest extends ApiTest {
 
     @Test
     void rejectsTokenSignedWithAKeyGoogleDoesNotPublish() {
-        assertInvalidIdToken(signIn(idToken().signedBy(GoogleIdentityProvider.generateKey()).sign()));
+        assertInvalidIdToken(signIn(idToken().signedBy(GoogleJwksServer.generateKey()).sign()));
     }
 
     @Test
