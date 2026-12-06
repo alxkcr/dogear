@@ -4,8 +4,10 @@ import com.github.tomakehurst.wiremock.WireMockServer;
 import com.github.tomakehurst.wiremock.stubbing.ServeEvent;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Collectors;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.test.context.DynamicPropertyRegistrar;
@@ -58,11 +60,26 @@ public class CoversApiServer {
     }
 
     static List<String> requestedPaths() {
-        return coverRequests().stream().map(event -> event.getRequest().getUrl().replaceAll("\\?.*", "")).toList();
+        return coverRequests().stream().map(CoversApiServer::requestedPath).toList();
     }
 
-    static List<Instant> requestTimes() {
-        return coverRequests().stream().map(event -> event.getRequest().getLoggedDate().toInstant()).toList();
+    static List<String> requestedPaths(Collection<Long> coverIds) {
+        return requestsFor(coverIds).stream().map(CoversApiServer::requestedPath).toList();
+    }
+
+    static List<Instant> requestTimes(Collection<Long> coverIds) {
+        return requestsFor(coverIds).stream().map(event -> event.getRequest().getLoggedDate().toInstant()).toList();
+    }
+
+    private static List<ServeEvent> requestsFor(Collection<Long> coverIds) {
+        var paths = coverIds.stream()
+                .flatMap(coverId -> List.of(path(coverId, "M"), path(coverId, "L")).stream())
+                .collect(Collectors.toSet());
+        return coverRequests().stream().filter(event -> paths.contains(requestedPath(event))).toList();
+    }
+
+    private static String requestedPath(ServeEvent event) {
+        return event.getRequest().getUrl().replaceAll("\\?.*", "");
     }
 
     static List<String> userAgents() {

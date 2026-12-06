@@ -94,7 +94,7 @@ class CoversApiTest extends CatalogApiTest {
 
         runCoverJob(3);
 
-        var times = CoversApiServer.requestTimes();
+        var times = CoversApiServer.requestTimes(coverIds(candidates));
         assertThat(times).hasSize(6);
         for (var i = 1; i < times.size(); i++) {
             assertThat(Duration.between(times.get(i - 1), times.get(i))).isGreaterThanOrEqualTo(Duration.ofMillis(980));
@@ -116,7 +116,7 @@ class CoversApiTest extends CatalogApiTest {
         assertThat(status.getInt("steps[0].readCount")).isEqualTo(3);
         assertThat(status.getInt("steps[0].writeCount")).isEqualTo(2);
         assertThat(status.getInt("steps[0].filterCount")).isEqualTo(1);
-        assertThat(CoversApiServer.requestedPaths()).containsExactly(
+        assertThat(CoversApiServer.requestedPaths(coverIds(candidates))).containsExactly(
                 CoversApiServer.path(notOnOpenLibrary.coverId(), "M"),
                 CoversApiServer.path(fetched.coverId(), "M"),
                 CoversApiServer.path(fetched.coverId(), "L"));
@@ -242,6 +242,10 @@ class CoversApiTest extends CatalogApiTest {
 
     private void storeObject(String key) {
         s3.putObject(request -> request.bucket(BUCKET).key(key), RequestBody.fromString("existing"));
+    }
+
+    private static List<Long> coverIds(List<Candidate> candidates) {
+        return candidates.stream().map(Candidate::coverId).toList();
     }
 
     private record Candidate(UUID bookId, long coverId) {
