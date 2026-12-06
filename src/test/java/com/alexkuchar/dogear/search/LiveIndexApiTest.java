@@ -2,10 +2,14 @@ package com.alexkuchar.dogear.search;
 
 import com.alexkuchar.dogear.ApiTest;
 import com.alexkuchar.dogear.TestcontainersConfiguration;
+import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import com.alexkuchar.dogear.catalog.OpenLibraryDumpServer;
 import io.restassured.path.json.JsonPath;
+import java.io.IOException;
 import java.time.Duration;
+import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.function.Predicate;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -29,8 +33,16 @@ class LiveIndexApiTest extends ApiTest {
     private static String admin;
     private static String reader;
 
+    private static final String BUILDING_INDEX = BookIndex.INDEX_PREFIX + "building";
+
     @Autowired
     private JdbcClient jdbc;
+
+    @Autowired
+    private BookIndex bookIndex;
+
+    @Autowired
+    private ElasticsearchClient elasticsearch;
 
     @BeforeEach
     void buildIndexOnce() {
@@ -54,7 +66,8 @@ class LiveIndexApiTest extends ApiTest {
     }
 
     @AfterEach
-    void forgetFetchedBook() {
+    void forgetFetchedBook() throws IOException {
+        elasticsearch.indices().delete(request -> request.index(BUILDING_INDEX).ignoreUnavailable(true));
         jdbc.sql("DELETE FROM books WHERE open_library_key LIKE '/works/OL9998%'").update();
         jdbc.sql("DELETE FROM authors WHERE open_library_key LIKE '/authors/OL9998%'").update();
     }
@@ -96,6 +109,41 @@ class LiveIndexApiTest extends ApiTest {
         awaitSearch(Map.of("q", "gletscher"), found -> found.getList("content.id").contains(bookId));
         await().atMost(Duration.ofSeconds(10)).pollInterval(Duration.ofMillis(200))
                 .until(this::pendingDeliveries, count -> count == 0);
+    }
+
+    @Test
+    void aBookImportedDuringAReindexAlsoReachesTheIndexBeingBuilt() throws IOException {
+        bookIndex.create(BUILDING_INDEX);
+
+        var bookId = lookUpIsbn(GERMAN_ISBN);
+
+        awaitSearch(Map.of("q", "gletscher"), found -> found.getList("content.id").contains(bookId));
+        await().atMost(Duration.ofSeconds(10)).pollInterval(Duration.ofMillis(200))
+                .until(() -> indexedTitle(BUILDING_INDEX, bookId) != null);
+    }
+
+    @Test
+    void aReindexKeepsADocumentUpdatedWhileItRuns() throws IOException {
+        bookIndex.create(BUILDING_INDEX);
+        var id = UUID.randomUUID();
+        try {
+            bookIndex.put(document(id, "Updated title"));
+
+            bookIndex.add(BUILDING_INDEX, List.of(document(id, "Stale title")));
+
+            assertThat(indexedTitle(BUILDING_INDEX, id.toString())).isEqualTo("Updated title");
+        } finally {
+            elasticsearch.delete(request -> request.index(BookIndex.ALIAS).id(id.toString()));
+        }
+    }
+
+    private static BookDocument document(UUID id, String title) {
+        return new BookDocument(id, title, List.of(), null, List.of(), List.of(), null);
+    }
+
+    private String indexedTitle(String index, String id) throws IOException {
+        var found = elasticsearch.get(request -> request.index(index).id(id), BookDocument.class);
+        return found.found() ? found.source().title() : null;
     }
 
     private long failedDeliveries() {

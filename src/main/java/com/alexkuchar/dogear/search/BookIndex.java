@@ -38,32 +38,48 @@ class BookIndex {
     }
 
     void add(String index, List<BookDocument> documents) throws IOException {
+        write(index, documents, true);
+    }
+
+    void put(BookDocument document) throws IOException {
+        var live = indicesBehindAlias();
+        var targets = new ArrayList<String>();
+        if (!live.isEmpty()) {
+            targets.add(ALIAS);
+        }
+        for (var index : client.indices().get(request -> request.index(INDEX_PREFIX + "*")).indices().keySet()) {
+            if (!live.contains(index)) {
+                targets.add(index);
+            }
+        }
+        for (var target : targets) {
+            write(target, List.of(document), false);
+        }
+    }
+
+    private void write(String index, List<BookDocument> documents, boolean keepExisting) throws IOException {
         if (documents.isEmpty()) {
             return;
         }
         var bulk = new BulkRequest.Builder();
+        bulk.requireAlias(index.equals(ALIAS));
         for (var document : documents) {
-            bulk.operations(operation -> operation.index(request -> request
-                    .index(index)
-                    .id(document.id().toString())
-                    .document(document)));
+            var id = document.id().toString();
+            bulk.operations(operation -> keepExisting
+                    ? operation.create(request -> request.index(index).id(id).document(document))
+                    : operation.index(request -> request.index(index).id(id).document(document)));
         }
         var response = client.bulk(bulk.build());
         if (response.errors()) {
             var reason = response.items().stream()
+                    .filter(item -> item.status() != HttpStatus.CONFLICT.value() || !keepExisting)
                     .map(item -> item.error())
                     .filter(Objects::nonNull)
                     .map(error -> error.reason())
-                    .findFirst()
-                    .orElse("unknown");
-            throw new IllegalStateException("Indexing into " + index + " failed: " + reason);
-        }
-    }
-
-    void put(BookDocument document) throws IOException {
-        var indices = client.indices().get(request -> request.index(INDEX_PREFIX + "*")).indices().keySet();
-        for (var index : indices) {
-            add(index, List.of(document));
+                    .findFirst();
+            if (reason.isPresent()) {
+                throw new IllegalStateException("Indexing into " + index + " failed: " + reason.get());
+            }
         }
     }
 
