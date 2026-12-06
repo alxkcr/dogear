@@ -31,6 +31,14 @@ Exact title matches weigh most, then authors, prefixes and phonetic matches. A s
 
 Phonetic matching needs the `analysis-phonetic` plugin. `docker/elasticsearch/Dockerfile` installs it on top of `elasticsearch:9.5.6`; Compose and the Testcontainers tests both build that image.
 
+## Live updates
+
+Books persisted or changed outside a bulk import reach the index without a reindex (ADR 0002). The catalog publishes `BookPersisted` when an ISBN lookup fetches a new Book from Open Library and `BookUpdated` when it adds another Edition to a known Book. Spring Modulith stores each event in `event_publication` in the same transaction as the change. After the commit, `BookIndexUpdater` reads the Book from Postgres and writes its document to every `books-*` index: the live one behind the alias and, while a reindex runs, the one being built, so neither misses the change. Before the first reindex there is no index and the update is skipped; the first reindex reads the Book from Postgres anyway.
+
+If Elasticsearch is down or slow, the delivery fails and stays in `event_publication`. `FailedEventRetry` resubmits failed deliveries every `dogear.events.retry-interval` (default `1m`) until one succeeds. Elasticsearch requests time out after `spring.elasticsearch.socket-timeout` (default `30s`), so a hanging cluster fails the delivery instead of blocking it.
+
+A catalog import doesn't publish per-Book events. It upserts thousands of Books at once and triggers a full reindex when it completes.
+
 ## Reindexing
 
 ```sh
