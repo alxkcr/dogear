@@ -21,7 +21,7 @@ A Book's cover is the first cover ID of its Open Library work. Both sizes are fe
 
 All requests to the Covers API, from the job and from on-demand imports, share one throttle: at most one request per `fetch-interval` (default 1 s). They send the User-Agent `dogear/1.0 (dogear@alexkuchar.com)`.
 
-Each Book's cover state is kept in the `covers` table:
+Each Book's cover state is kept in the `covers` table, owned by the `covers` module (no foreign key into the catalog):
 
 | Status | Meaning |
 |---|---|
@@ -29,7 +29,7 @@ Each Book's cover state is kept in the `covers` table:
 | `MISSING` | The Covers API answered `404`; not asked again |
 | `REMOVED` | Removed by an admin; never fetched again |
 
-A Book without a row has not been tried yet. Network errors and other answers leave no row, so the next run tries again.
+A Book without a row has not been tried yet. Network errors and other answers leave no row, so the next run tries again. A Book whose medium image exists but whose large one answers `404` counts as `MISSING`.
 
 ## Fetching
 
@@ -45,8 +45,11 @@ curl -X POST -H "Authorization: Bearer $ADMIN_TOKEN" "http://localhost:8080/api/
 | Count | Meaning |
 |---|---|
 | `readCount` | Books tried |
-| `writeCount` | Books now `STORED` or `MISSING` (a cover already in the bucket is recorded without a download) |
-| `filterCount` | Books whose fetch failed; tried again on the next run |
+| `writeCount` | Books now `STORED` (a cover already in the bucket is recorded without a download) |
+| `filterCount` | Books now `MISSING`, or `REMOVED` because their cover ID was taken down for another Book |
+| `skipCount` | Books whose fetch failed; tried again on the next run |
+
+Each Book commits on its own, so a crash loses at most the Book in progress.
 
 Running the job again is safe: it picks up only Books without a cover row.
 
@@ -56,7 +59,7 @@ Running the job again is safe: it picks up only Books without a cover row.
 curl -X DELETE -H "Authorization: Bearer $ADMIN_TOKEN" http://localhost:8080/api/v1/admin/books/{bookId}/cover
 ```
 
-Answers `204`, deletes both images from the bucket and marks the cover `REMOVED`, so neither the job nor an on-demand import fetches it again. Unknown Books answer `404`. Use it for takedown requests. Cloudflare may keep serving a removed image from its cache until it expires or is purged in the dashboard.
+Answers `204`, deletes both images from the bucket and marks the cover `REMOVED`, so neither the job nor an on-demand import fetches it again. The takedown applies to the cover ID: other Books with the same cover lose it too. Recording a fetched cover and removing one take a Postgres advisory lock on the cover ID, so a fetch that is running while the cover is removed deletes what it just uploaded. Unknown Books answer `404`. Use it for takedown requests. Cloudflare may keep serving a removed image from its cache until it expires or is purged in the dashboard.
 
 ## Configuration
 
@@ -83,4 +86,4 @@ Answers `204`, deletes both images from the bucket and marks the cover `REMOVED`
 
 ## Tests
 
-`CoversApiTest` runs the job against a WireMock Covers API and the Testcontainers silo bucket: it downloads stored covers through their public URLs, checks the request spacing of the throttle, skips covers already in the bucket or known to be missing, and removes a cover. `IsbnFallbackApiTest` checks that an on-demand import gets its cover.
+`CoversApiTest` runs the job against a WireMock Covers API and the Testcontainers silo bucket: it downloads stored covers through their public URLs, checks the request spacing of the throttle, skips covers already in the bucket or known to be missing, retries failed fetches and removes a cover. `IsbnFallbackApiTest` checks that an on-demand import gets its cover.
