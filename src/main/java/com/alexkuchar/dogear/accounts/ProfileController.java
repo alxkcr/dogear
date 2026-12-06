@@ -3,11 +3,11 @@ package com.alexkuchar.dogear.accounts;
 import com.alexkuchar.dogear.catalog.Genre;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.transaction.annotation.Transactional;
@@ -48,16 +48,14 @@ class ProfileController {
     }
 
     record UpdateProfileRequest(
-            @Pattern(regexp = "(?s).*\\S.*", message = "{jakarta.validation.constraints.NotBlank.message}")
-            @Size(max = 50) String displayName,
+            @NullOrNotBlank @Size(max = 50) String displayName,
             List<@NotNull @KnownGenre String> favoriteGenres,
             ProfileVisibility visibility) {
 
         ProfileUpdate.Changes toChanges() {
-            var genres = favoriteGenres == null ? null : EnumSet.noneOf(Genre.class);
-            if (genres != null) {
-                favoriteGenres.forEach(genre -> genres.add(Genre.valueOf(genre)));
-            }
+            var genres = favoriteGenres == null ? null : favoriteGenres.stream()
+                    .map(Genre::valueOf)
+                    .collect(Collectors.toCollection(() -> EnumSet.noneOf(Genre.class)));
             return new ProfileUpdate.Changes(displayName, genres, visibility);
         }
     }

@@ -85,7 +85,7 @@ class ProfileApiTest extends ApiTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"", "   "})
+    @ValueSource(strings = {"", "   ", " "})
     void blankDisplayNameIsRejectedLikeAtRegistration(String displayName) {
         var token = userAccessToken();
 
