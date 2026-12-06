@@ -1,0 +1,60 @@
+package com.alexkuchar.dogear.accounts;
+
+import java.time.Clock;
+import java.time.Duration;
+import java.util.List;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
+import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.JwtClaimNames;
+import org.springframework.security.oauth2.jwt.JwtClaimValidator;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.JwtException;
+import org.springframework.security.oauth2.jwt.JwtTimestampValidator;
+import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
+import org.springframework.stereotype.Component;
+
+@Component
+@EnableConfigurationProperties(AppleProperties.class)
+class AppleIdTokens {
+
+    static final String ISSUER = "https://appleid.apple.com";
+    private static final Duration CLOCK_SKEW = Duration.ofMinutes(1);
+
+    private final JwtDecoder decoder;
+
+    AppleIdTokens(AppleProperties properties, Clock clock) {
+        var timestamps = new JwtTimestampValidator(CLOCK_SKEW);
+        timestamps.setClock(clock);
+        timestamps.setAllowEmptyExpiryClaim(false);
+        var decoder = NimbusJwtDecoder.withJwkSetUri(properties.jwkSetUri().toString())
+                .jwsAlgorithm(SignatureAlgorithm.RS256)
+                .build();
+        decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(
+                timestamps,
+                new JwtClaimValidator<String>(JwtClaimNames.ISS, ISSUER::equals),
+                new JwtClaimValidator<List<String>>(JwtClaimNames.AUD,
+                        audience -> audience != null && audience.contains(properties.clientId())),
+                new JwtClaimValidator<String>(JwtClaimNames.SUB, subject -> subject != null && !subject.isBlank())));
+        this.decoder = decoder;
+    }
+
+    ProviderIdentity verify(String idToken) {
+        var jwt = decode(idToken);
+        return new ProviderIdentity(IdentityProvider.APPLE, jwt.getSubject(), jwt.getClaimAsString("email"),
+                isTrue(jwt.getClaims().get("email_verified")), null);
+    }
+
+    private Jwt decode(String idToken) {
+        try {
+            return decoder.decode(idToken);
+        } catch (JwtException exception) {
+            throw new InvalidIdTokenException();
+        }
+    }
+
+    private static boolean isTrue(Object claim) {
+        return Boolean.TRUE.equals(claim) || "true".equals(claim);
+    }
+}

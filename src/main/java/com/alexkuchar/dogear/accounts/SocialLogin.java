@@ -28,6 +28,19 @@ class SocialLogin {
 
     @Transactional
     TokenPair signIn(ProviderIdentity identity) {
+        return signIn(identity, null);
+    }
+
+    @Transactional
+    TokenPair signIn(ProviderIdentity identity, String providerRefreshToken) {
+        var session = startSession(identity);
+        if (providerRefreshToken != null) {
+            identities.updateProviderRefreshToken(identity.provider(), identity.subject(), providerRefreshToken);
+        }
+        return session;
+    }
+
+    private TokenPair startSession(ProviderIdentity identity) {
         var linked = linkedUser(identity);
         if (linked.isPresent()) {
             return sessions.start(linked.get());

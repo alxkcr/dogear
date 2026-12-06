@@ -15,13 +15,19 @@ import org.springframework.web.bind.annotation.RestController;
 class SocialLoginController {
 
     static final String GOOGLE_PATH = "/oauth/google";
+    static final String APPLE_PATH = "/oauth/apple";
 
     private final GoogleIdTokens googleIdTokens;
+    private final AppleIdTokens appleIdTokens;
+    private final AppleAuthorizationCodes appleAuthorizationCodes;
     private final SocialLogin socialLogin;
     private final RateLimiter rateLimiter;
 
-    SocialLoginController(GoogleIdTokens googleIdTokens, SocialLogin socialLogin, RateLimiter rateLimiter) {
+    SocialLoginController(GoogleIdTokens googleIdTokens, AppleIdTokens appleIdTokens,
+            AppleAuthorizationCodes appleAuthorizationCodes, SocialLogin socialLogin, RateLimiter rateLimiter) {
         this.googleIdTokens = googleIdTokens;
+        this.appleIdTokens = appleIdTokens;
+        this.appleAuthorizationCodes = appleAuthorizationCodes;
         this.socialLogin = socialLogin;
         this.rateLimiter = rateLimiter;
     }
@@ -31,6 +37,24 @@ class SocialLoginController {
     AuthController.TokenResponse google(@Valid @RequestBody IdTokenRequest request, HttpServletRequest http) {
         rateLimiter.acquire(AuthRateLimits.SOCIAL_LOGIN_PER_IP, http.getRemoteAddr());
         return AuthController.TokenResponse.of(socialLogin.signIn(googleIdTokens.verify(request.idToken())));
+    }
+
+    @SecurityRequirements
+    @PostMapping(APPLE_PATH)
+    AuthController.TokenResponse apple(@Valid @RequestBody AppleSignInRequest request, HttpServletRequest http) {
+        rateLimiter.acquire(AuthRateLimits.SOCIAL_LOGIN_PER_IP, http.getRemoteAddr());
+        var identity = appleIdTokens.verify(request.idToken());
+        var refreshToken = appleAuthorizationCodes.refreshTokenFor(request.authorizationCode(), identity.subject());
+        return AuthController.TokenResponse.of(socialLogin.signIn(identity, refreshToken));
+    }
+
+    record AppleSignInRequest(@NotBlank @Size(max = 8192) String idToken,
+            @NotBlank @Size(max = 1024) String authorizationCode) {
+
+        @Override
+        public String toString() {
+            return "AppleSignInRequest[idToken=[REDACTED], authorizationCode=[REDACTED]]";
+        }
     }
 
     record IdTokenRequest(@NotBlank @Size(max = 8192) String idToken) {

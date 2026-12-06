@@ -18,4 +18,11 @@ interface LinkedIdentityRepository extends JpaRepository<LinkedIdentity, UUID> {
             ON CONFLICT (provider, subject) DO NOTHING
             """)
     int insertUnlessLinked(UUID id, UUID userId, String provider, String subject, Instant createdAt);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("""
+            UPDATE LinkedIdentity identity SET identity.providerRefreshToken = :refreshToken
+            WHERE identity.provider = :provider AND identity.subject = :subject
+            """)
+    void updateProviderRefreshToken(IdentityProvider provider, String subject, String refreshToken);
 }

@@ -24,6 +24,8 @@ class LinkedIdentity {
 
     private Instant createdAt;
 
+    private String providerRefreshToken;
+
     protected LinkedIdentity() {
     }
 
