@@ -1,11 +1,19 @@
 package com.alexkuchar.dogear.accounts;
 
+import com.alexkuchar.dogear.catalog.Genre;
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Table;
 import java.time.Instant;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 @Entity
@@ -27,6 +35,15 @@ class User {
     private Instant createdAt;
 
     private boolean emailVerified;
+
+    @Enumerated(EnumType.STRING)
+    private ProfileVisibility profileVisibility = ProfileVisibility.PRIVATE;
+
+    @ElementCollection
+    @CollectionTable(name = "user_favorite_genres", joinColumns = @JoinColumn(name = "user_id"))
+    @Enumerated(EnumType.STRING)
+    @Column(name = "genre")
+    private Set<Genre> favoriteGenres = EnumSet.noneOf(Genre.class);
 
     protected User() {
     }
@@ -53,5 +70,26 @@ class User {
 
     boolean emailVerified() {
         return emailVerified;
+    }
+
+    ProfileVisibility profileVisibility() {
+        return profileVisibility;
+    }
+
+    List<Genre> favoriteGenres() {
+        return favoriteGenres.stream().sorted().toList();
+    }
+
+    void rename(String displayName) {
+        this.displayName = displayName;
+    }
+
+    void replaceFavoriteGenres(Set<Genre> genres) {
+        favoriteGenres.clear();
+        favoriteGenres.addAll(genres);
+    }
+
+    void changeVisibility(ProfileVisibility visibility) {
+        this.profileVisibility = visibility;
     }
 }
