@@ -1,6 +1,7 @@
 package com.alexkuchar.dogear.catalog;
 
 import com.alexkuchar.dogear.catalog.BookAuthors.AuthorSummary;
+import com.alexkuchar.dogear.catalog.BookCovers.Cover;
 import com.alexkuchar.dogear.catalog.importing.OnDemandImport;
 import java.util.List;
 import java.util.Optional;
@@ -23,14 +24,16 @@ class BookController {
     private final BookRepository books;
     private final EditionRepository editions;
     private final BookAuthors bookAuthors;
+    private final BookCovers bookCovers;
     private final OnDemandImport onDemandImport;
     private final TransactionTemplate readOnly;
 
     BookController(BookRepository books, EditionRepository editions, BookAuthors bookAuthors,
-            OnDemandImport onDemandImport, PlatformTransactionManager transactionManager) {
+            BookCovers bookCovers, OnDemandImport onDemandImport, PlatformTransactionManager transactionManager) {
         this.books = books;
         this.editions = editions;
         this.bookAuthors = bookAuthors;
+        this.bookCovers = bookCovers;
         this.onDemandImport = onDemandImport;
         this.readOnly = new TransactionTemplate(transactionManager);
         this.readOnly.setReadOnly(true);
@@ -68,7 +71,8 @@ class BookController {
     private BookResponse bookResponse(Book book) {
         return new BookResponse(book.id(), book.openLibraryKey(), book.title(),
                 bookAuthors.byBookId(Set.of(book)).get(book.id()), book.description(), book.firstPublishYear(),
-                book.sortedGenres(), List.copyOf(book.subjects()));
+                book.sortedGenres(), List.copyOf(book.subjects()),
+                bookCovers.byBookId(Set.of(book.id())).get(book.id()));
     }
 
     record BookResponse(
@@ -79,7 +83,8 @@ class BookController {
             String description,
             Integer firstPublishYear,
             List<Genre> genres,
-            List<String> subjects) {
+            List<String> subjects,
+            Cover cover) {
     }
 
     record IsbnLookupResponse(String isbn, EditionResponse edition, BookResponse book) {

@@ -2,6 +2,7 @@ package com.alexkuchar.dogear.accounts;
 
 import com.alexkuchar.dogear.DogearApplication;
 import com.alexkuchar.dogear.TestEndpoints;
+import com.alexkuchar.dogear.TestcontainersConfiguration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -36,6 +37,7 @@ final class AppInstances {
                 "--spring.datasource.url=" + jdbcUrl,
                 "--spring.datasource.username=" + database.getUsername(),
                 "--spring.datasource.password=" + database.getPassword()));
+        TestcontainersConfiguration.coverStorageProperties().forEach((name, value) -> args.add("--" + name + "=" + value));
         args.addAll(List.of(overrides));
         return new SpringApplicationBuilder(DogearApplication.class, TestEndpoints.class)
                 .run(args.toArray(String[]::new));

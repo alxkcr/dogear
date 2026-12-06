@@ -87,6 +87,8 @@ new MinIOContainer(DockerImageName.parse("pgsty/silo:RELEASE.2026-11-12T00-00-00
 
 `SiloCompatibilityTest` verifies this with the AWS SDK v2: it starts the container, creates a bucket, uploads an object and reads it back with its content type. A manual check when the tag was pinned showed that without `asCompatibleSubstituteFor`, Testcontainers refuses to start the image with "Failed to verify that image 'pgsty/silo:…' is a compatible substitute for 'minio/minio'".
 
+In Compose the app uses the bucket `dogear-covers` on silo. The `local` profile creates it at startup and makes its objects publicly readable, so cover URLs such as `http://localhost:9000/dogear-covers/8231856-M.jpg` open in a browser. The API test suite does the same on its own Testcontainers silo. See [covers.md](covers.md).
+
 The silo image reads MinIO's `MINIO_*` environment variables and its entrypoint accepts the `minio` and `server` commands, which is why Testcontainers' MinIO module works with it.
 
 ## Troubleshooting

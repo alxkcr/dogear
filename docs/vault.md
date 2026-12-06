@@ -12,7 +12,7 @@ All secrets sit in one KV v2 secret, `secret/dogear/app`. Each key is a Spring p
 | `dogear.jwt.private-key`, `dogear.jwt.public-key` | Access-token signing key pair (PEM, ADR 0007) |
 | `dogear.admin.password` | Bootstrap admin account |
 | `spring.mail.username`, `spring.mail.password` | SMTP login for verification emails (prod only; Mailpit locally needs none) |
-| `s3.access-key`, `s3.secret-key` | Object storage (from M3) |
+| `dogear.covers.storage.access-key`, `dogear.covers.storage.secret-key` | Cover bucket (Cloudflare R2, see [covers.md](covers.md)) |
 | `dogear.apple.private-key` | Sign in with Apple key (`.p8`), see [social login](social-login.md#setting-up-apple); not in the local seed |
 
 Values that are not secret, such as the datasource URL, the admin email and the SMTP host (`SPRING_MAIL_HOST`), stay in environment variables. The `prod` profile sends mail on port 587 with STARTTLS required and SMTP authentication.
@@ -61,6 +61,7 @@ These steps run once, on the server, with an admin token. The two files they use
      dogear.jwt.private-key=@private.pem dogear.jwt.public-key=@public.pem \
      dogear.admin.password=... \
      spring.mail.username=... spring.mail.password=... \
+     dogear.covers.storage.access-key=... dogear.covers.storage.secret-key=... \
      dogear.apple.private-key=@AuthKey_<key-id>.p8
    ```
 

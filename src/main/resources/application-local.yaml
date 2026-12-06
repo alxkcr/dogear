@@ -7,6 +7,11 @@ spring:
       authentication: TOKEN
       token: dogear-dev-root
 
+dogear:
+  covers:
+    storage:
+      initialize-bucket: true
+
 management:
   endpoint:
     health:

@@ -1,8 +1,10 @@
 package com.alexkuchar.dogear.catalog;
 
 import com.alexkuchar.dogear.DogearApplication;
+import com.alexkuchar.dogear.TestcontainersConfiguration;
 import io.restassured.RestAssured;
 import java.time.Duration;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -92,12 +94,13 @@ class CatalogImportCrashApiTest extends CatalogApiTest {
     }
 
     private ConfigurableApplicationContext start(String jdbcUrl) {
-        var args = Map.of(
+        var args = new HashMap<>(TestcontainersConfiguration.coverStorageProperties());
+        args.putAll(Map.of(
                 "server.port", "0",
                 "spring.datasource.url", jdbcUrl,
                 "spring.datasource.username", database.getUsername(),
                 "spring.datasource.password", database.getPassword(),
-                "dogear.catalog.import.dump-base-url", SERVER.baseUrl() + "/data/");
+                "dogear.catalog.import.dump-base-url", SERVER.baseUrl() + "/data/"));
         return new SpringApplicationBuilder(DogearApplication.class)
                 .run(args.entrySet().stream().map(e -> "--" + e.getKey() + "=" + e.getValue()).toArray(String[]::new));
     }
