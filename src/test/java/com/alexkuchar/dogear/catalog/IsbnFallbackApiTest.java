@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.simple.JdbcClient;
 
 import static com.alexkuchar.dogear.catalog.OpenLibraryDumpServer.SERVER;
+import static com.alexkuchar.dogear.catalog.OpenLibraryDumpServer.serveRecord;
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
 import static com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor;
@@ -111,8 +112,8 @@ class IsbnFallbackApiTest extends CatalogApiTest {
         serveOpenLibraryRecords();
         SERVER.stubFor(get(urlPathEqualTo("/isbn/9783161484124.json"))
                 .willReturn(aResponse().withStatus(302).withHeader("Location", "/books/OL9999003M.json")));
-        serveJson("/books/OL9999003M.json", "edition-OL9999003M.json");
-        serveJson("/works/OL9999009W.json", "work-OL9999009W.json");
+        serveRecord("/books/OL9999003M.json", "edition-OL9999003M.json");
+        serveRecord("/works/OL9999009W.json", "work-OL9999009W.json");
 
         given()
                 .auth().oauth2(userAccessToken())
@@ -188,14 +189,10 @@ class IsbnFallbackApiTest extends CatalogApiTest {
                 .willReturn(aResponse().withStatus(302).withHeader("Location", "/books/OL9999001M.json")));
         SERVER.stubFor(get(urlPathEqualTo("/isbn/9783161484117.json"))
                 .willReturn(aResponse().withStatus(302).withHeader("Location", "/books/OL9999002M.json")));
-        serveJson("/books/OL9999001M.json", "edition-OL9999001M.json");
-        serveJson("/books/OL9999002M.json", "edition-OL9999002M.json");
-        serveJson("/works/OL9999001W.json", "work-OL9999001W.json");
-        serveJson("/authors/OL9999001A.json", "author-OL9999001A.json");
-    }
-
-    private static void serveJson(String path, String fixture) {
-        OpenLibraryDumpServer.serveRecord(path, fixture);
+        serveRecord("/books/OL9999001M.json", "edition-OL9999001M.json");
+        serveRecord("/books/OL9999002M.json", "edition-OL9999002M.json");
+        serveRecord("/works/OL9999001W.json", "work-OL9999001W.json");
+        serveRecord("/authors/OL9999001A.json", "author-OL9999001A.json");
     }
 
     private static int requests(String path) {
