@@ -1,6 +1,7 @@
 package com.alexkuchar.dogear.accounts;
 
 import com.alexkuchar.dogear.ApiTest;
+import com.alexkuchar.dogear.Mailpit;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 import java.util.List;
@@ -8,6 +9,7 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import static io.restassured.RestAssured.given;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -17,6 +19,9 @@ import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.equalTo;
 
 class ProfileApiTest extends ApiTest {
+
+    @Autowired
+    private Mailpit mailpit;
 
     @Test
     void newProfileIsPrivateWithoutFavoriteGenres() {
@@ -107,6 +112,48 @@ class ProfileApiTest extends ApiTest {
 
         assertThat(forUpdate.getString("errors[0].message")).isEqualTo(registrationErrorFor(tooLong));
         update(token, Map.of("displayName", "a".repeat(50))).then().statusCode(200);
+    }
+
+    @Test
+    void unverifiedUserCannotMakeTheirProfilePublic() {
+        var token = userAccessToken();
+
+        update(token, Map.of("displayName", "Grace", "visibility", "PUBLIC"))
+                .then().statusCode(403)
+                .contentType("application/problem+json")
+                .body("type", equalTo("https://dogear.alexkuchar.com/problems/email-not-verified"));
+
+        profile(token)
+                .then().statusCode(200)
+                .body("displayName", equalTo("Ada"))
+                .body("visibility", equalTo("PRIVATE"));
+    }
+
+    @Test
+    void verifiedUserCanMakeTheirProfilePublicAndPrivateAgain() {
+        var email = uniqueEmail();
+        registerUser(email);
+        EmailVerificationApiTest.follow(EmailVerificationApiTest.linkIn(mailpit.awaitMessageTo(email)))
+                .then().statusCode(200);
+        var token = accessToken(email, PASSWORD);
+
+        update(token, Map.of("visibility", "PUBLIC"))
+                .then().statusCode(200)
+                .body("emailVerified", equalTo(true))
+                .body("visibility", equalTo("PUBLIC"));
+        profile(token).then().body("visibility", equalTo("PUBLIC"));
+
+        update(token, Map.of("visibility", "PRIVATE"))
+                .then().statusCode(200)
+                .body("visibility", equalTo("PRIVATE"));
+        profile(token).then().body("visibility", equalTo("PRIVATE"));
+    }
+
+    @Test
+    void unverifiedUserCanKeepTheirProfilePrivate() {
+        update(userAccessToken(), Map.of("visibility", "PRIVATE"))
+                .then().statusCode(200)
+                .body("visibility", equalTo("PRIVATE"));
     }
 
     @Test

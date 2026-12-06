@@ -18,6 +18,9 @@ class ProfileUpdate {
     @Transactional
     User update(UUID userId, Changes changes) {
         var user = users.findById(userId).orElseThrow();
+        if (changes.visibility() == ProfileVisibility.PUBLIC && !user.emailVerified()) {
+            throw new EmailNotVerifiedException("Verify your email address before making your profile public.");
+        }
         if (changes.displayName() != null) {
             user.rename(changes.displayName().strip());
         }
