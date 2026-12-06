@@ -12,17 +12,16 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.test.context.TestPropertySource;
 
 import static io.restassured.RestAssured.given;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 
 @Import(OpenLibraryDumpServer.class)
-@TestPropertySource(properties = {"dogear.events.retry-interval=500ms", "spring.elasticsearch.socket-timeout=2s"})
 class LiveIndexApiTest extends ApiTest {
 
     private static final String GERMAN_ISBN = "9799999000016";
+    private static final String FRENCH_ISBN = "9799999000023";
 
     private static String admin;
     private static String reader;
@@ -68,6 +67,17 @@ class LiveIndexApiTest extends ApiTest {
                 .isEqualTo("Mirela Quastoff");
     }
 
+    @Test
+    void anotherEditionImportedOnDemandUpdatesTheIndexedBook() {
+        var bookId = lookUpIsbn(GERMAN_ISBN);
+        awaitSearch(Map.of("q", "gletscher"), found -> found.getList("content.id").contains(bookId));
+
+        lookUpIsbn(FRENCH_ISBN);
+
+        awaitSearch(Map.of("q", "gletscher", "language", "fre"),
+                found -> found.getList("content.id").contains(bookId));
+    }
+
     private static String lookUpIsbn(String isbn13) {
         return given()
                 .auth().oauth2(reader)
@@ -92,7 +102,9 @@ class LiveIndexApiTest extends ApiTest {
 
     private static void serveOpenLibraryRecords() {
         OpenLibraryDumpServer.serveIsbn(GERMAN_ISBN, "/books/OL9998001M");
+        OpenLibraryDumpServer.serveIsbn(FRENCH_ISBN, "/books/OL9998002M");
         OpenLibraryDumpServer.serveRecord("/books/OL9998001M.json", "edition-OL9998001M.json");
+        OpenLibraryDumpServer.serveRecord("/books/OL9998002M.json", "edition-OL9998002M.json");
         OpenLibraryDumpServer.serveRecord("/works/OL9998001W.json", "work-OL9998001W.json");
         OpenLibraryDumpServer.serveRecord("/authors/OL9998001A.json", "author-OL9998001A.json");
     }

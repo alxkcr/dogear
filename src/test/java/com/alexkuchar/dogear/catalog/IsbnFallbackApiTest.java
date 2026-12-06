@@ -80,7 +80,7 @@ class IsbnFallbackApiTest extends CatalogApiTest {
     }
 
     @Test
-    void anotherEditionOfAFetchedWorkJoinsTheSameBook() {
+    void anotherEditionOfAFetchedWorkJoinsAndUpdatesTheSameBook() {
         serveOpenLibraryRecords();
         String bookId = given()
                 .auth().oauth2(userAccessToken())
@@ -101,7 +101,9 @@ class IsbnFallbackApiTest extends CatalogApiTest {
                 .when().get("/api/v1/books/{id}/editions", bookId)
                 .then().statusCode(200)
                 .body("content.openLibraryKey", contains("/books/OL9999001M", "/books/OL9999002M"));
-        assertThat(events.forBook("/works/OL9999001W")).hasSize(1);
+        assertThat(events.forBook("/works/OL9999001W")).containsExactly(
+                new BookPersisted(UUID.fromString(bookId), "/works/OL9999001W"),
+                new BookUpdated(UUID.fromString(bookId), "/works/OL9999001W"));
     }
 
     @Test

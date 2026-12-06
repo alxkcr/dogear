@@ -1,6 +1,7 @@
 package com.alexkuchar.dogear.catalog.importing;
 
 import com.alexkuchar.dogear.catalog.BookPersisted;
+import com.alexkuchar.dogear.catalog.BookUpdated;
 import com.alexkuchar.dogear.catalog.openlibrary.OpenLibraryClient;
 import java.util.ArrayList;
 import java.util.Optional;
@@ -44,8 +45,12 @@ public class OnDemandImport {
         }
         var linkedWork = work.withAuthorKeys(authors.stream().map(AuthorRecord::key).distinct().toList());
         var withIsbn = edition.withIsbn(isbn13);
-        transaction.executeWithoutResult(status -> store.saveOnDemand(linkedWork, authors, withIsbn)
-                .ifPresent(bookId -> events.publishEvent(new BookPersisted(bookId, linkedWork.key()))));
+        transaction.executeWithoutResult(status -> {
+            var saved = store.saveOnDemand(linkedWork, authors, withIsbn);
+            events.publishEvent(saved.created()
+                    ? new BookPersisted(saved.id(), linkedWork.key())
+                    : new BookUpdated(saved.id(), linkedWork.key()));
+        });
         return true;
     }
 

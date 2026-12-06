@@ -1,6 +1,7 @@
 package com.alexkuchar.dogear.search;
 
 import com.alexkuchar.dogear.catalog.BookPersisted;
+import com.alexkuchar.dogear.catalog.BookUpdated;
 import com.alexkuchar.dogear.catalog.CatalogBooks;
 import java.io.IOException;
 import java.util.UUID;
@@ -20,6 +21,11 @@ class BookIndexUpdater {
 
     @ApplicationModuleListener
     void on(BookPersisted event) throws IOException {
+        index(event.bookId());
+    }
+
+    @ApplicationModuleListener
+    void on(BookUpdated event) throws IOException {
         index(event.bookId());
     }
 

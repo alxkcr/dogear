@@ -9,7 +9,6 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -136,7 +135,7 @@ class CatalogImportStore {
         replaceGenres(works);
     }
 
-    Optional<UUID> saveOnDemand(WorkRecord work, List<AuthorRecord> authors, EditionRecord edition) {
+    SavedBook saveOnDemand(WorkRecord work, List<AuthorRecord> authors, EditionRecord edition) {
         upsertAuthors(authors);
         var created = jdbc.sql("""
                 INSERT INTO books (id, open_library_key, title, description, first_publish_year, subjects, cover_ids,
@@ -160,7 +159,12 @@ class CatalogImportStore {
             replaceGenres(List.of(work));
         }
         upsertEditions(List.of(new EditionOfWork(edition, work.key())));
-        return created;
+        return created.map(id -> new SavedBook(id, true)).orElseGet(() -> new SavedBook(
+                jdbc.sql("SELECT id FROM books WHERE open_library_key = ?").param(work.key()).query(UUID.class)
+                        .single(), false));
+    }
+
+    record SavedBook(UUID id, boolean created) {
     }
 
     private void replaceGenres(List<WorkRecord> works) {
