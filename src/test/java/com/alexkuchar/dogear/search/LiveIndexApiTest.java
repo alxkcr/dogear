@@ -1,6 +1,7 @@
 package com.alexkuchar.dogear.search;
 
 import com.alexkuchar.dogear.ApiTest;
+import com.alexkuchar.dogear.TestcontainersConfiguration;
 import com.alexkuchar.dogear.catalog.OpenLibraryDumpServer;
 import io.restassured.path.json.JsonPath;
 import java.time.Duration;
@@ -12,12 +13,14 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.test.context.TestPropertySource;
 
 import static io.restassured.RestAssured.given;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 
 @Import(OpenLibraryDumpServer.class)
+@TestPropertySource(properties = {"dogear.events.retry-interval=500ms", "spring.elasticsearch.socket-timeout=2s"})
 class LiveIndexApiTest extends ApiTest {
 
     private static final String GERMAN_ISBN = "9799999000016";
@@ -76,6 +79,35 @@ class LiveIndexApiTest extends ApiTest {
 
         awaitSearch(Map.of("q", "gletscher", "language", "fre"),
                 found -> found.getList("content.id").contains(bookId));
+    }
+
+    @Test
+    void aBookImportedWhileElasticsearchIsDownIsIndexedOnceItIsBack() {
+        String bookId;
+        TestcontainersConfiguration.pauseElasticsearch();
+        try {
+            bookId = lookUpIsbn(GERMAN_ISBN);
+            await().atMost(Duration.ofSeconds(30)).pollInterval(Duration.ofMillis(200))
+                    .until(this::failedDeliveries, count -> count > 0);
+        } finally {
+            TestcontainersConfiguration.unpauseElasticsearch();
+        }
+
+        awaitSearch(Map.of("q", "gletscher"), found -> found.getList("content.id").contains(bookId));
+        await().atMost(Duration.ofSeconds(10)).pollInterval(Duration.ofMillis(200))
+                .until(this::pendingDeliveries, count -> count == 0);
+    }
+
+    private long failedDeliveries() {
+        return jdbc.sql("""
+                SELECT count(*) FROM event_publication
+                WHERE listener_id LIKE '%BookIndexUpdater%' AND status IN ('FAILED', 'RESUBMITTED')
+                """).query(Long.class).single();
+    }
+
+    private long pendingDeliveries() {
+        return jdbc.sql("SELECT count(*) FROM event_publication WHERE listener_id LIKE '%BookIndexUpdater%'")
+                .query(Long.class).single();
     }
 
     private static String lookUpIsbn(String isbn13) {
