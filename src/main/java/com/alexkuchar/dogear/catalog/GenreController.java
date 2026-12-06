@@ -25,10 +25,13 @@ class GenreController {
 
     private final BookRepository books;
     private final BookAuthors bookAuthors;
+    private final BookCovers bookCovers;
 
-    GenreController(BookRepository books, BookAuthors bookAuthors) {
+    GenreController(BookRepository books, BookAuthors bookAuthors,
+            BookCovers bookCovers) {
         this.books = books;
         this.bookAuthors = bookAuthors;
+        this.bookCovers = bookCovers;
     }
 
     @GetMapping
@@ -43,7 +46,7 @@ class GenreController {
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
         var pageable = PageRequest.of(page, size, BookSummary.BY_TITLE);
-        return BookSummary.pageOf(books.findByGenresContaining(parse(genre), pageable), bookAuthors);
+        return BookSummary.pageOf(books.findByGenresContaining(parse(genre), pageable), bookAuthors, bookCovers);
     }
 
     private static Genre parse(String genre) {

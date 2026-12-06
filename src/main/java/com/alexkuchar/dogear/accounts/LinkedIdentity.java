@@ -24,7 +24,13 @@ class LinkedIdentity {
 
     private Instant createdAt;
 
+    private String providerRefreshToken;
+
     protected LinkedIdentity() {
+    }
+
+    UUID id() {
+        return id;
     }
 
     UUID userId() {
@@ -37,5 +43,13 @@ class LinkedIdentity {
 
     String subject() {
         return subject;
+    }
+
+    String providerRefreshToken() {
+        return providerRefreshToken;
+    }
+
+    Instant createdAt() {
+        return createdAt;
     }
 }

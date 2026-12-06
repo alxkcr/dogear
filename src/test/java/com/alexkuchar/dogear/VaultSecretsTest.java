@@ -48,7 +48,9 @@ class VaultSecretsTest {
                 "spring.datasource.username=" + TestcontainersConfiguration.POSTGRES.getUsername(),
                 "spring.datasource.password=" + TestcontainersConfiguration.POSTGRES.getPassword(),
                 "dogear.jwt.private-key=" + TestJwtKeys.privateKeyPem(signingKeys),
-                "dogear.jwt.public-key=" + TestJwtKeys.publicKeyPem(signingKeys));
+                "dogear.jwt.public-key=" + TestJwtKeys.publicKeyPem(signingKeys),
+                "dogear.covers.storage.access-key=covers-access-key",
+                "dogear.covers.storage.secret-key=covers-secret-key");
     }
 
     @AfterEach

@@ -18,6 +18,8 @@ spring:
 dogear:
   mail:
     link-base-url: https://dogear.alexkuchar.com
+  covers:
+    public-base-url: https://dogear-covers.alexkuchar.com
 
 management:
   endpoint:

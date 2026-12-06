@@ -20,7 +20,7 @@ class SiloCompatibilityTest {
 
     @Container
     private static final MinIOContainer SILO = new MinIOContainer(
-            DockerImageName.parse("pgsty/silo:RELEASE.2026-11-12T00-00-00Z").asCompatibleSubstituteFor("minio/minio"));
+            DockerImageName.parse(TestcontainersConfiguration.SILO_IMAGE).asCompatibleSubstituteFor("minio/minio"));
 
     @Test
     void storesAndReturnsObjectsThroughTheS3Api() {

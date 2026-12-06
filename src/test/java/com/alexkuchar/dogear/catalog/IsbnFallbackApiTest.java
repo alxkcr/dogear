@@ -1,6 +1,8 @@
 package com.alexkuchar.dogear.catalog;
 
+import com.alexkuchar.dogear.covers.CoversApiServer;
 import io.github.resilience4j.circuitbreaker.CircuitBreaker;
+import java.time.Duration;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -15,7 +17,9 @@ import static com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import static io.restassured.RestAssured.given;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.endsWith;
 import static org.hamcrest.Matchers.equalTo;
 
 class IsbnFallbackApiTest extends CatalogApiTest {
@@ -78,6 +82,26 @@ class IsbnFallbackApiTest extends CatalogApiTest {
         assertThat(OpenLibraryDumpServer.userAgents(SERVER)).containsExactly(USER_AGENT);
         assertThat(events.forBook("/works/OL9999001W"))
                 .containsExactly(new BookPersisted(UUID.fromString(bookId), "/works/OL9999001W"));
+    }
+
+    @Test
+    void aBookPersistedOnDemandGetsItsCover() {
+        serveOpenLibraryRecords();
+        CoversApiServer.serveCover(12345678);
+
+        String bookId = given()
+                .auth().oauth2(userAccessToken())
+                .when().get("/api/v1/books/isbn/{isbn}", "9783161484100")
+                .then().statusCode(200)
+                .extract().path("book.id");
+
+        var reader = userAccessToken();
+        await().atMost(Duration.ofSeconds(15)).untilAsserted(() -> given()
+                .auth().oauth2(reader)
+                .when().get("/api/v1/books/{id}", bookId)
+                .then().statusCode(200)
+                .body("cover.medium", endsWith("/12345678-M.jpg"))
+                .body("cover.large", endsWith("/12345678-L.jpg")));
     }
 
     @Test
