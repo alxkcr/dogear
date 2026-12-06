@@ -128,6 +128,7 @@ src/main/java/com/alexkuchar/dogear/
 - [Local setup](docs/local-setup.md)
 - [Catalog import](docs/catalog-import.md)
 - [Search](docs/search.md)
+- [Covers](docs/covers.md)
 - [Vault](docs/vault.md)
 
 ## License
