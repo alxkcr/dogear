@@ -13,14 +13,16 @@ class SocialLogin {
 
     private final UserRepository users;
     private final LinkedIdentityRepository identities;
+    private final ProviderRefreshTokens providerRefreshTokens;
     private final RefreshTokens refreshTokens;
     private final Sessions sessions;
     private final Clock clock;
 
-    SocialLogin(UserRepository users, LinkedIdentityRepository identities, RefreshTokens refreshTokens,
-            Sessions sessions, Clock clock) {
+    SocialLogin(UserRepository users, LinkedIdentityRepository identities,
+            ProviderRefreshTokens providerRefreshTokens, RefreshTokens refreshTokens, Sessions sessions, Clock clock) {
         this.users = users;
         this.identities = identities;
+        this.providerRefreshTokens = providerRefreshTokens;
         this.refreshTokens = refreshTokens;
         this.sessions = sessions;
         this.clock = clock;
@@ -28,6 +30,12 @@ class SocialLogin {
 
     @Transactional
     TokenPair signIn(ProviderIdentity identity) {
+        var session = startSession(identity);
+        providerRefreshTokens.remember(identity);
+        return session;
+    }
+
+    private TokenPair startSession(ProviderIdentity identity) {
         var linked = linkedUser(identity);
         if (linked.isPresent()) {
             return sessions.start(linked.get());
