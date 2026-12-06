@@ -5,14 +5,18 @@ import java.util.List;
 record EditionRecord(
         String key,
         List<String> workKeys,
-        String isbn13,
+        List<String> isbns,
         String publisher,
         String language,
         String publishDate,
         Integer publishYear,
         Integer pageCount) {
 
+    String isbn13() {
+        return isbns.isEmpty() ? null : isbns.getFirst();
+    }
+
     EditionRecord withoutPublishYear() {
-        return new EditionRecord(key, workKeys, isbn13, publisher, language, publishDate, null, pageCount);
+        return new EditionRecord(key, workKeys, isbns, publisher, language, publishDate, null, pageCount);
     }
 }

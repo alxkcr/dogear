@@ -235,10 +235,34 @@ class CatalogImportStore {
                     page_count = EXCLUDED.page_count,
                     updated_at = EXCLUDED.updated_at
                 """, rows);
+        replaceIsbns(editions.stream().map(EditionOfWork::edition).toList());
         batch.batchUpdate("""
                 UPDATE books SET first_publish_year = LEAST(first_publish_year, CAST(:year AS integer))
                 WHERE open_library_key = :work AND CAST(:year AS integer) IS NOT NULL
                 """, rows);
+    }
+
+    private void replaceIsbns(List<EditionRecord> editions) {
+        jdbc.sql("""
+                DELETE FROM edition_isbns
+                WHERE edition_id IN (SELECT id FROM editions WHERE open_library_key IN (:keys))
+                """).param("keys", editions.stream().map(EditionRecord::key).toList()).update();
+        var rows = new ArrayList<SqlParameterSource>();
+        for (var edition : editions) {
+            for (var isbn : edition.isbns()) {
+                rows.add(new MapSqlParameterSource().addValue("isbn", isbn).addValue("key", edition.key()));
+            }
+        }
+        batch.batchUpdate("""
+                INSERT INTO edition_isbns (isbn_13, edition_id)
+                SELECT :isbn, id FROM editions WHERE open_library_key = :key
+                ON CONFLICT (isbn_13) DO UPDATE SET edition_id = EXCLUDED.edition_id
+                WHERE EXISTS (
+                    SELECT 1 FROM editions claimant, editions holder
+                    WHERE claimant.id = EXCLUDED.edition_id AND holder.id = edition_isbns.edition_id
+                      AND (length(claimant.open_library_key), claimant.open_library_key COLLATE "C")
+                        < (length(holder.open_library_key), holder.open_library_key COLLATE "C"))
+                """, rows.toArray(SqlParameterSource[]::new));
     }
 
     private static String truncate(String value) {

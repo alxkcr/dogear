@@ -90,6 +90,7 @@ curl -H "Authorization: Bearer $TOKEN" http://localhost:8080/api/v1/admin/jobs/<
 ```sh
 curl -H "Authorization: Bearer $TOKEN" http://localhost:8080/api/v1/genres
 curl -H "Authorization: Bearer $TOKEN" "http://localhost:8080/api/v1/genres/FANTASY/books?size=5"
+curl -H "Authorization: Bearer $TOKEN" http://localhost:8080/api/v1/books/isbn/978-606-431-261-7
 ```
 
 Or register your own account in Swagger UI and open the verification email in Mailpit.
