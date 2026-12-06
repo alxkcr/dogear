@@ -1,7 +1,11 @@
 package com.alexkuchar.dogear.accounts;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.time.Clock;
 import java.time.Duration;
+import java.util.HexFormat;
 import java.util.List;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
@@ -40,10 +44,30 @@ class AppleIdTokens {
         this.decoder = decoder;
     }
 
-    ProviderIdentity verify(String idToken) {
+    ProviderIdentity verify(String idToken, String rawNonce, String name) {
         var jwt = decode(idToken);
+        if (!nonceMatches(jwt.getClaimAsString("nonce"), rawNonce)) {
+            throw new InvalidIdTokenException();
+        }
         return new ProviderIdentity(IdentityProvider.APPLE, jwt.getSubject(), jwt.getClaimAsString("email"),
-                isTrue(jwt.getClaims().get("email_verified")), null);
+                isTrue(jwt.getClaims().get("email_verified")), name);
+    }
+
+    String subjectOf(String idToken) {
+        return decode(idToken).getSubject();
+    }
+
+    private static boolean nonceMatches(String nonceClaim, String rawNonce) {
+        if (nonceClaim == null || rawNonce == null) {
+            return nonceClaim == null && rawNonce == null;
+        }
+        try {
+            var hash = MessageDigest.getInstance("SHA-256").digest(rawNonce.getBytes(StandardCharsets.UTF_8));
+            return MessageDigest.isEqual(HexFormat.of().formatHex(hash).getBytes(StandardCharsets.US_ASCII),
+                    nonceClaim.getBytes(StandardCharsets.US_ASCII));
+        } catch (NoSuchAlgorithmException exception) {
+            throw new IllegalStateException(exception);
+        }
     }
 
     private Jwt decode(String idToken) {

@@ -5,10 +5,15 @@ import com.nimbusds.jose.crypto.ECDSAVerifier;
 import com.nimbusds.jwt.SignedJWT;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
 import java.util.HashMap;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -137,6 +142,47 @@ class AppleSignInApiTest extends ApiTest {
     @Test
     void requiresAnAuthorizationCode() {
         signIn(Map.of("idToken", idToken().sign())).then().statusCode(400);
+    }
+
+    @Test
+    void newAccountTakesTheNameTheAppPassesOnFirstSignInOrTheEmailsLocalPart() {
+        var named = idToken();
+        var withName = new HashMap<String, Object>(Map.of("idToken", named.sign(),
+                "authorizationCode", grantFor(named).code(), "name", "  Ada Lovelace "));
+        var namedAccessToken = signIn(withName).then().statusCode(200).extract().path("accessToken").toString();
+        displayNameOf(namedAccessToken, "Ada Lovelace");
+
+        var unnamed = idToken();
+        displayNameOf(accessTokenFor(unnamed), unnamed.email().substring(0, unnamed.email().indexOf('@')));
+    }
+
+    @Test
+    void tokenWithNonceNeedsTheRawNonceWhoseSha256ItCarries() {
+        var rawNonce = "nonce-" + UUID.randomUUID();
+        var token = idToken().nonce(sha256Hex(rawNonce));
+
+        signIn(withNonce(token, rawNonce)).then().statusCode(200);
+        GoogleSignInApiTest.assertInvalidIdToken(signIn(withNonce(token, "another-nonce")));
+        GoogleSignInApiTest.assertInvalidIdToken(signIn(token.sign(), grantFor(token).code()));
+        GoogleSignInApiTest.assertInvalidIdToken(signIn(withNonce(idToken(), rawNonce)));
+    }
+
+    private static Map<String, Object> withNonce(AppleIdServer.IdToken token, String nonce) {
+        return Map.of("idToken", token.sign(), "authorizationCode", grantFor(token).code(), "nonce", nonce);
+    }
+
+    private static String sha256Hex(String value) {
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
+                    .digest(value.getBytes(StandardCharsets.UTF_8)));
+        } catch (NoSuchAlgorithmException exception) {
+            throw new IllegalStateException(exception);
+        }
+    }
+
+    private static void displayNameOf(String accessToken, String displayName) {
+        given().auth().oauth2(accessToken).when().get("/api/v1/me").then().statusCode(200)
+                .body("displayName", equalTo(displayName));
     }
 
     private static void assertInvalidIdToken(AppleIdServer.IdToken token) {

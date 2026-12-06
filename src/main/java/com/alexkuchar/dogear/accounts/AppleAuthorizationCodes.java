@@ -68,7 +68,7 @@ class AppleAuthorizationCodes {
             throw new ProviderUnavailableException();
         }
         if (response == null || response.refreshToken() == null || response.idToken() == null
-                || !idTokens.verify(response.idToken()).subject().equals(subject)) {
+                || !idTokens.subjectOf(response.idToken()).equals(subject)) {
             throw new InvalidAuthorizationCodeException();
         }
         return response.refreshToken();
