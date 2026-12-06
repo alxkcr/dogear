@@ -129,6 +129,7 @@ src/main/java/com/alexkuchar/dogear/
 - [Catalog import](docs/catalog-import.md)
 - [Search](docs/search.md)
 - [Covers](docs/covers.md)
+- [Social login](docs/social-login.md)
 - [Vault](docs/vault.md)
 
 ## License
