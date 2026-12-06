@@ -16,6 +16,12 @@ class Author {
 
     private String name;
 
+    private String bio;
+
+    private String birthDate;
+
+    private String deathDate;
+
     protected Author() {
     }
 
@@ -29,5 +35,17 @@ class Author {
 
     String name() {
         return name;
+    }
+
+    String bio() {
+        return bio;
+    }
+
+    String birthDate() {
+        return birthDate;
+    }
+
+    String deathDate() {
+        return deathDate;
     }
 }
