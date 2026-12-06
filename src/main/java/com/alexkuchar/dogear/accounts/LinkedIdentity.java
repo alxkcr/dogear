@@ -29,6 +29,10 @@ class LinkedIdentity {
     protected LinkedIdentity() {
     }
 
+    UUID id() {
+        return id;
+    }
+
     UUID userId() {
         return userId;
     }
@@ -39,5 +43,9 @@ class LinkedIdentity {
 
     String subject() {
         return subject;
+    }
+
+    Instant createdAt() {
+        return createdAt;
     }
 }
