@@ -50,7 +50,14 @@ final class DumpRecords {
     }
 
     static WorkRecord work(String line) {
-        var json = json(line);
+        return work(key(line), json(line));
+    }
+
+    static WorkRecord work(JsonNode json) {
+        return work(text(json.path("key")), json);
+    }
+
+    private static WorkRecord work(String workKey, JsonNode json) {
         var authorKeys = new ArrayList<String>();
         for (var role : json.path("authors").values()) {
             var author = role.path("author");
@@ -66,7 +73,7 @@ final class DumpRecords {
             }
         }
         return new WorkRecord(
-                key(line),
+                workKey,
                 text(json.path("title")),
                 textValue(json.path("description")),
                 strings(json.path("subjects")),
@@ -76,7 +83,14 @@ final class DumpRecords {
     }
 
     static EditionRecord edition(String line) {
-        var json = json(line);
+        return edition(key(line), json(line));
+    }
+
+    static EditionRecord edition(JsonNode json) {
+        return edition(text(json.path("key")), json);
+    }
+
+    private static EditionRecord edition(String editionKey, JsonNode json) {
         var workKeys = new ArrayList<String>();
         for (var work : json.path("works").values()) {
             var key = text(work.path("key"));
@@ -88,7 +102,7 @@ final class DumpRecords {
         var publishDate = text(json.path("publish_date"));
         var pages = json.path("number_of_pages");
         return new EditionRecord(
-                key(line),
+                editionKey,
                 workKeys,
                 isbns(json),
                 first(strings(json.path("publishers"))),
@@ -99,9 +113,16 @@ final class DumpRecords {
     }
 
     static AuthorRecord author(String line) {
-        var json = json(line);
+        return author(key(line), json(line));
+    }
+
+    static AuthorRecord author(JsonNode json) {
+        return author(text(json.path("key")), json);
+    }
+
+    private static AuthorRecord author(String key, JsonNode json) {
         return new AuthorRecord(
-                key(line),
+                key,
                 text(json.path("name")),
                 textValue(json.path("bio")),
                 text(json.path("birth_date")),
@@ -112,8 +133,12 @@ final class DumpRecords {
         if (!line.startsWith("/type/redirect\t")) {
             return null;
         }
-        var location = text(json(line).path("location"));
+        var location = redirectTarget(json(line));
         return location == null ? null : new Redirect(key(line), location);
+    }
+
+    static String redirectTarget(JsonNode json) {
+        return "/type/redirect".equals(text(json.path("type").path("key"))) ? text(json.path("location")) : null;
     }
 
     private static JsonNode json(String line) {

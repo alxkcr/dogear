@@ -12,7 +12,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import static io.restassured.RestAssured.given;
 import static org.awaitility.Awaitility.await;
 
-@Import(OpenLibraryDumpServer.class)
+@Import({OpenLibraryDumpServer.class, PublishedBookEvents.class})
 abstract class CatalogApiTest extends ApiTest {
 
     @Autowired

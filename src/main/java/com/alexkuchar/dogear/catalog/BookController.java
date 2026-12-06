@@ -1,11 +1,15 @@
 package com.alexkuchar.dogear.catalog;
 
 import com.alexkuchar.dogear.catalog.BookAuthors.AuthorSummary;
+import com.alexkuchar.dogear.catalog.importing.OnDemandImport;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -19,11 +23,17 @@ class BookController {
     private final BookRepository books;
     private final EditionRepository editions;
     private final BookAuthors bookAuthors;
+    private final OnDemandImport onDemandImport;
+    private final TransactionTemplate readOnly;
 
-    BookController(BookRepository books, EditionRepository editions, BookAuthors bookAuthors) {
+    BookController(BookRepository books, EditionRepository editions, BookAuthors bookAuthors,
+            OnDemandImport onDemandImport, PlatformTransactionManager transactionManager) {
         this.books = books;
         this.editions = editions;
         this.bookAuthors = bookAuthors;
+        this.onDemandImport = onDemandImport;
+        this.readOnly = new TransactionTemplate(transactionManager);
+        this.readOnly.setReadOnly(true);
     }
 
     @GetMapping("/{id}")
@@ -35,15 +45,19 @@ class BookController {
     }
 
     @GetMapping("/isbn/{isbn}")
-    @Transactional(readOnly = true)
     IsbnLookupResponse byIsbn(@PathVariable String isbn) {
         var isbn13 = Isbn.toIsbn13(isbn);
         if (isbn13 == null) {
             throw new InvalidIsbnException();
         }
-        var edition = editions.findByIsbn13(isbn13)
+        return lookUp(isbn13)
+                .or(() -> onDemandImport.importIsbn(isbn13) ? lookUp(isbn13) : Optional.empty())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No edition with this ISBN."));
-        return new IsbnLookupResponse(isbn13, editionResponse(edition), bookResponse(edition.book()));
+    }
+
+    private Optional<IsbnLookupResponse> lookUp(String isbn13) {
+        return readOnly.execute(status -> editions.findByIsbn13(isbn13).map(edition ->
+                new IsbnLookupResponse(isbn13, editionResponse(edition), bookResponse(edition.book()))));
     }
 
     private static EditionResponse editionResponse(Edition edition) {

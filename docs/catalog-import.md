@@ -44,6 +44,27 @@ An Open Library edition can list several ISBNs in `isbn_13` and `isbn_10`. The i
 - When several editions list the same ISBN, the edition with the lower Open Library number keeps it, regardless of the order in which they are imported. Each run replaces an edition's ISBNs, so an ISBN an edition no longer lists is released. A released ISBN goes to another edition that lists it only when that edition is upserted after the release.
 - Migration V7 filled `edition_isbns` from `editions.isbn_13` only. Re-run the import to make the other ISBNs of existing editions findable.
 
+## On-demand import
+
+When `GET /api/v1/books/isbn/{isbn}` finds no local edition, it asks Open Library through `OpenLibraryClient`: `/isbn/{isbn13}.json` for the edition, then its first work and the work's authors. Redirect records (`/type/redirect`) are followed for up to five hops. The work is stored as a book with source `ON_DEMAND`, gets genres like an imported one and publishes a `BookPersisted` event. If the work already exists, only the edition is added and no event is published. The edition always keeps the looked-up ISBN, even if Open Library lists it under another field.
+
+- Open Library answers 404, or the edition has no usable work: the lookup is 404.
+- Timeout, connection error, a 5xx or an unreadable body: 503 with problem type `open-library-unavailable`.
+- A Resilience4j circuit breaker counts these failures. Once it is open, lookups get the 503 without calling Open Library until the wait duration has passed.
+
+The client sends the configured User-Agent and doesn't call Open Library inside a database transaction. A later import run upserts the same keys, so an on-demand book that becomes popular stays one book; it keeps source `ON_DEMAND`.
+
+| Property | Default | Purpose |
+|---|---|---|
+| `dogear.open-library.base-url` | `https://openlibrary.org` | Open Library API |
+| `dogear.open-library.user-agent` | `dogear/1.0 (dogear@alexkuchar.com)` | Sent with every request |
+| `dogear.open-library.connect-timeout` | `2s` | Connect timeout |
+| `dogear.open-library.read-timeout` | `5s` | Read timeout |
+| `dogear.open-library.circuit-breaker.sliding-window-size` | `10` | Calls the failure rate is computed over |
+| `dogear.open-library.circuit-breaker.minimum-number-of-calls` | `5` | Calls before the breaker can open |
+| `dogear.open-library.circuit-breaker.failure-rate-threshold` | `50` | Failure percentage that opens it |
+| `dogear.open-library.circuit-breaker.wait-duration-in-open-state` | `30s` | How long it stays open |
+
 ## Configuration
 
 | Property | Default | Purpose |
