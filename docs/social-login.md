@@ -1,29 +1,63 @@
 # Social login
 
-The mobile app signs the user in with Google natively and posts the Google ID token to Dogear, which verifies it and answers with its own token pair (ADR 0007). There is no redirect flow.
+The mobile app signs the user in with Google or Apple natively and posts the provider's ID token to Dogear, which verifies it and answers with its own token pair (ADR 0007). There is no redirect flow.
 
-## Endpoint
+## Endpoints
 
-`POST /api/v1/auth/oauth/google` with `{"idToken": "<Google ID token>"}`. A success returns the same body as `POST /api/v1/auth/login`.
+Both sign-in endpoints answer like `POST /api/v1/auth/login` on success and share one rate limit.
+
+| Endpoint | Body |
+|---|---|
+| `POST /api/v1/auth/oauth/google` | `{"idToken": "<Google ID token>"}` |
+| `POST /api/v1/auth/oauth/apple` | `{"idToken": "<Apple identity token>", "authorizationCode": "<code>", "nonce": "<raw nonce>", "name": "<full name>"}` |
+
+For Apple, `nonce` is required exactly when the app put one into the request to Apple, and `name` is optional: Apple hands the user's name to the app only on the first sign-in, so the app should pass it then.
 
 | Response | When |
 |---|---|
 | 200 token pair | The token is valid |
-| 401 `invalid-id-token` | Bad signature, wrong issuer or audience, expired, or malformed; also when Google's signing keys cannot be fetched |
-| 403 `unverified-provider-email` | A new identity whose Google email is missing or not verified |
+| 401 `invalid-id-token` | Bad signature, wrong issuer or audience, expired, or malformed; a nonce that does not match; also when the provider's signing keys cannot be fetched |
+| 401 `invalid-authorization-code` | Apple rejects the authorization code, or issued it for another Apple user |
+| 403 `unverified-provider-email` | A new identity whose provider email is missing or not verified |
 | 429 `too-many-requests` | More than 50 attempts per client address in 15 minutes |
+| 503 `provider-unavailable` | Apple's token endpoint fails or cannot be reached, or the Apple key is not configured |
 
 ## Verification
 
-The token must be an RS256 JWT signed by a key from Google's JWKS, with issuer `https://accounts.google.com` or `accounts.google.com`, an audience among the configured client IDs, a subject, and an unexpired `exp` (one minute of clock skew).
+The token must be an RS256 JWT signed by a key from the provider's JWKS, with an unexpired `exp` (one minute of clock skew) and a subject.
+
+| | Google | Apple |
+|---|---|---|
+| Issuer | `https://accounts.google.com` or `accounts.google.com` | `https://appleid.apple.com` |
+| Audience | one of the configured client IDs | the configured client ID, `com.alexkuchar.dogear` |
+| Nonce | not checked | if the token carries one, it must be the lowercase hex SHA-256 of the request's `nonce` |
+
+Apple sends `email_verified` as a boolean or the string `"true"`; both count.
+
+### Apple authorization code
+
+Apple sends the refresh token needed to revoke a user's Apple sign-in later (account deletion, #30) only in exchange for the authorization code. Dogear exchanges the code at Apple's token endpoint with a client secret: an ES256 JWT signed with the Sign in with Apple key, with the team ID as issuer, the client ID as subject, `https://appleid.apple.com` as audience and a five-minute lifetime. The ID token in Apple's answer must belong to the same subject. The refresh token is stored on the linked identity, replaced on every sign-in.
 
 ## Accounts and linked identities
 
-A linked identity is a provider (`GOOGLE`, later `APPLE`) and the provider's subject ID, stored in `linked_identities` and unique per provider. Sign-in resolves in this order:
+A linked identity is a provider (`GOOGLE` or `APPLE`) and the provider's subject ID, stored in `linked_identities` and unique per provider. Sign-in resolves in this order:
 
-1. An identity already linked signs into its account, even if the Google email has changed since.
-2. Otherwise a verified Google email that matches an account links to it. If that account's own email was never verified, whoever registered it could not prove they own the address, so Dogear marks the email verified, removes the password and ends all its sessions.
-3. Otherwise a new account is created with the verified email, no password, and the Google name (or the email's local part) as display name.
+1. An identity already linked signs into its account, even if the provider email has changed since.
+2. Otherwise a verified provider email that matches an account links to it. If that account's own email was never verified, whoever registered it could not prove they own the address, so Dogear marks the email verified, removes the password and ends all its sessions.
+3. Otherwise a new account is created with the verified email, no password, and the provider's name (or the email's local part) as display name.
+
+An Apple "Hide My Email" address (`…@privaterelay.appleid.com`) is unique to the Apple user and Dogear, so no other account has it and the relay email creates a new account. It reaches an existing account only through explicit linking.
+
+### Managing identities
+
+| Endpoint | Does |
+|---|---|
+| `GET /api/v1/me/identities` | Lists `{id, provider, linkedAt}` for each linked identity |
+| `POST /api/v1/me/identities/google` | Links a Google identity; same body as Google sign-in |
+| `POST /api/v1/me/identities/apple` | Links an Apple identity; same body as Apple sign-in, and stores the Apple refresh token |
+| `DELETE /api/v1/me/identities/{id}` | Unlinks an identity, 204 |
+
+Linking ignores the provider email, so a relay address can join any account. It answers 201 for a new link, 200 if the identity is already linked to this account, and 409 `identity-already-linked` if it belongs to another account. Unlinking answers 404 `identity-not-found` for an identity of another account and 409 `last-login-method` when the account has no password and this is its only identity. Unlinking does not revoke the Apple refresh token.
 
 ## Configuration
 
@@ -31,9 +65,37 @@ A linked identity is a provider (`GOOGLE`, later `APPLE`) and the provider's sub
 |---|---|---|
 | `dogear.google.client-ids` | empty | OAuth client IDs of the Android and iOS apps; tokens for any other audience are rejected, so an empty list rejects every token |
 | `dogear.google.jwk-set-uri` | `https://www.googleapis.com/oauth2/v3/certs` | Where Google publishes its signing keys |
+| `dogear.apple.client-id` | `com.alexkuchar.dogear` | The iOS app's bundle ID, the audience of its identity tokens |
+| `dogear.apple.team-id` | none | Apple Developer team ID |
+| `dogear.apple.key-id` | none | ID of the Sign in with Apple key |
+| `dogear.apple.private-key` | none | The key's `.p8` file (PKCS#8 PEM, EC P-256); secret, from Vault |
+| `dogear.apple.jwk-set-uri` | `https://appleid.apple.com/auth/keys` | Where Apple publishes its signing keys |
+| `dogear.apple.token-uri` | `https://appleid.apple.com/auth/token` | Where authorization codes are exchanged |
 
-Client IDs are not secret, so they come from environment variables (`DOGEAR_GOOGLE_CLIENT_IDS`, comma-separated), not Vault.
+Client IDs, the team ID and the key ID are not secret, so they come from environment variables (`DOGEAR_GOOGLE_CLIENT_IDS`, comma-separated, `DOGEAR_APPLE_TEAM_ID`, `DOGEAR_APPLE_KEY_ID`). Without the team ID, key ID and private key, Apple sign-in and linking answer 503. The local Vault seed leaves them out, because only a real Apple key works against Apple.
+
+### Setting up Apple
+
+In the [Apple Developer portal](https://developer.apple.com/account/resources):
+
+1. **App ID:** enable the *Sign in with Apple* capability on `com.alexkuchar.dogear`. Native iOS tokens carry this bundle ID as audience, so no Services ID is needed; one becomes necessary only for a web or Android flow, whose tokens carry the Services ID instead.
+2. **Key:** create a key with *Sign in with Apple* enabled and bound to that App ID. Download the `.p8` file (possible only once) and note the key ID.
+3. **Team ID:** shown under *Membership details*.
+4. **Server-to-server notifications** (#30): set the endpoint URL on the App ID's Sign in with Apple configuration.
+
+Store the key in Vault and set the other values in the server's environment:
+
+```sh
+vault kv patch secret/dogear/app dogear.apple.private-key=@AuthKey_<key-id>.p8
+```
+
+```sh
+DOGEAR_APPLE_TEAM_ID=<team-id>
+DOGEAR_APPLE_KEY_ID=<key-id>
+```
+
+Restart the app afterwards; it reads secrets only at startup. To try Apple locally, patch the same key into the local Vault and set both variables for the `app` service.
 
 ## Tests
 
-`GoogleJwksServer` starts WireMock serving a JWKS made from a key the tests generate, so tests sign their own ID tokens, including ones with the wrong key, audience, issuer or expiry.
+`GoogleJwksServer` and `AppleIdServer` start WireMock servers serving a JWKS made from keys the tests generate, so tests sign their own ID tokens, including ones with the wrong key, audience, issuer, nonce or expiry. `AppleIdServer` also stubs Apple's token endpoint: `grantFor(token)` registers an authorization code that answers with a refresh token and an ID token for that subject, and tests check the client secret against the test's EC key.
