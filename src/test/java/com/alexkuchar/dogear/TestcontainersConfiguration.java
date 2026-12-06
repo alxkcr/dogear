@@ -33,6 +33,14 @@ public class TestcontainersConfiguration {
                     .forPort(ELASTICSEARCH_PORT)
                     .withStartupTimeout(Duration.ofMinutes(3)));
 
+    public static void pauseElasticsearch() {
+        ELASTICSEARCH.getDockerClient().pauseContainerCmd(ELASTICSEARCH.getContainerId()).exec();
+    }
+
+    public static void unpauseElasticsearch() {
+        ELASTICSEARCH.getDockerClient().unpauseContainerCmd(ELASTICSEARCH.getContainerId()).exec();
+    }
+
     @Bean(destroyMethod = "")
     @ServiceConnection
     PostgreSQLContainer postgres() {

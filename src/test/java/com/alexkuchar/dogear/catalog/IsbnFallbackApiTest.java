@@ -1,14 +1,10 @@
 package com.alexkuchar.dogear.catalog;
 
 import io.github.resilience4j.circuitbreaker.CircuitBreaker;
-import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.simple.JdbcClient;
 
 import static com.alexkuchar.dogear.catalog.OpenLibraryDumpServer.SERVER;
@@ -197,17 +193,7 @@ class IsbnFallbackApiTest extends CatalogApiTest {
     }
 
     private static void serveJson(String path, String fixture) {
-        SERVER.stubFor(get(urlPathEqualTo(path)).willReturn(aResponse().withStatus(200)
-                .withHeader("Content-Type", "application/json")
-                .withBody(json(fixture))));
-    }
-
-    private static String json(String fixture) {
-        try (var in = new ClassPathResource("openlibrary/api/" + fixture).getInputStream()) {
-            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
-        } catch (IOException exception) {
-            throw new UncheckedIOException(exception);
-        }
+        OpenLibraryDumpServer.serveRecord(path, fixture);
     }
 
     private static int requests(String path) {

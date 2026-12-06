@@ -60,6 +60,13 @@ class BookIndex {
         }
     }
 
+    void put(BookDocument document) throws IOException {
+        var indices = client.indices().get(request -> request.index(INDEX_PREFIX + "*")).indices().keySet();
+        for (var index : indices) {
+            add(index, List.of(document));
+        }
+    }
+
     void publish(String index) throws IOException {
         client.indices().refresh(request -> request.index(index));
         var actions = new ArrayList<Action>();

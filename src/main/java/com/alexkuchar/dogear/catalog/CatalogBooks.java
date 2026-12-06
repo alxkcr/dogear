@@ -7,6 +7,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
@@ -23,18 +24,24 @@ public class CatalogBooks {
     }
 
     public List<CatalogBook> page(UUID after, int limit) {
+        return books("WHERE b.id > :after ORDER BY b.id LIMIT :limit", Map.of(
+                "after", after == null ? BEFORE_ALL_IDS : after,
+                "limit", limit));
+    }
+
+    public Optional<CatalogBook> byId(UUID id) {
+        return books("WHERE b.id = :id", Map.of("id", id)).stream().findFirst();
+    }
+
+    private List<CatalogBook> books(String condition, Map<String, ?> params) {
         var rows = jdbc.sql("""
                 SELECT b.id, b.title, b.first_publish_year,
                        ARRAY(SELECT g.genre FROM book_genres g WHERE g.book_id = b.id ORDER BY g.genre) AS genres,
                        ARRAY(SELECT DISTINCT e.language FROM editions e
                              WHERE e.book_id = b.id AND e.language IS NOT NULL ORDER BY e.language) AS languages
                 FROM books b
-                WHERE b.id > :after
-                ORDER BY b.id
-                LIMIT :limit
-                """)
-                .param("after", after == null ? BEFORE_ALL_IDS : after)
-                .param("limit", limit)
+                """ + condition)
+                .params(params)
                 .query((rs, row) -> new BookRow(
                         rs.getObject("id", UUID.class),
                         rs.getString("title"),
