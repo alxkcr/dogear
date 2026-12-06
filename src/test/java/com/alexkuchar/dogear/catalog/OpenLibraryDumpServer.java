@@ -52,7 +52,7 @@ public class OpenLibraryDumpServer {
         server.stubFor(get(urlPathEqualTo(ARCHIVE_ITEM + dump))
                 .willReturn(aResponse().withStatus(200)
                         .withHeader("Content-Type", "application/gzip")
-                        .withBody(fixture(dump))));
+                        .withBody(fixture("openlibrary/data/" + dump))));
     }
 
     static void breakDownload(WireMockServer server, String dump) {
@@ -62,7 +62,19 @@ public class OpenLibraryDumpServer {
 
     static void delayDownload(WireMockServer server, String dump, int millis) {
         server.stubFor(get(urlPathEqualTo(ARCHIVE_ITEM + dump))
-                .willReturn(aResponse().withStatus(200).withFixedDelay(millis).withBody(fixture(dump))));
+                .willReturn(aResponse().withStatus(200).withFixedDelay(millis)
+                        .withBody(fixture("openlibrary/data/" + dump))));
+    }
+
+    public static void serveRecord(String path, String fixture) {
+        SERVER.stubFor(get(urlPathEqualTo(path)).willReturn(aResponse().withStatus(200)
+                .withHeader("Content-Type", "application/json")
+                .withBody(fixture("openlibrary/api/" + fixture))));
+    }
+
+    public static void serveIsbn(String isbn13, String editionKey) {
+        SERVER.stubFor(get(urlPathEqualTo("/isbn/" + isbn13 + ".json"))
+                .willReturn(aResponse().withStatus(302).withHeader("Location", editionKey + ".json")));
     }
 
     static int downloads(WireMockServer server, String dump) {
@@ -77,8 +89,8 @@ public class OpenLibraryDumpServer {
                 .toList();
     }
 
-    private static byte[] fixture(String dump) {
-        try (var in = new ClassPathResource("openlibrary/data/" + dump).getInputStream()) {
+    private static byte[] fixture(String path) {
+        try (var in = new ClassPathResource(path).getInputStream()) {
             return in.readAllBytes();
         } catch (IOException exception) {
             throw new UncheckedIOException(exception);

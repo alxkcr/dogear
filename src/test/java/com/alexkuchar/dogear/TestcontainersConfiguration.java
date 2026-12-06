@@ -42,6 +42,14 @@ public class TestcontainersConfiguration {
     static final MinIOContainer SILO = new MinIOContainer(
             DockerImageName.parse(SILO_IMAGE).asCompatibleSubstituteFor("minio/minio"));
 
+    public static void pauseElasticsearch() {
+        ELASTICSEARCH.getDockerClient().pauseContainerCmd(ELASTICSEARCH.getContainerId()).exec();
+    }
+
+    public static void unpauseElasticsearch() {
+        ELASTICSEARCH.getDockerClient().unpauseContainerCmd(ELASTICSEARCH.getContainerId()).exec();
+    }
+
     @Bean(destroyMethod = "")
     @ServiceConnection
     PostgreSQLContainer postgres() {

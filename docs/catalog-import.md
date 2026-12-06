@@ -46,7 +46,7 @@ An Open Library edition can list several ISBNs in `isbn_13` and `isbn_10`. The i
 
 ## On-demand import
 
-When `GET /api/v1/books/isbn/{isbn}` finds no local edition, it asks Open Library through `OpenLibraryClient`: `/isbn/{isbn13}.json` for the edition, then its first work and the work's authors. Redirect records (`/type/redirect`) are followed for up to five hops. The work is stored as a book with source `ON_DEMAND`, gets genres like an imported one and publishes a `BookPersisted` event. If the work already exists, only the edition is added and no event is published. The edition always keeps the looked-up ISBN, even if Open Library lists it under another field.
+When `GET /api/v1/books/isbn/{isbn}` finds no local edition, it asks Open Library through `OpenLibraryClient`: `/isbn/{isbn13}.json` for the edition, then its first work and the work's authors. Redirect records (`/type/redirect`) are followed for up to five hops. The work is stored as a book with source `ON_DEMAND`, gets genres like an imported one and publishes a `BookPersisted` event. If the work already exists, only the edition is added and a `BookUpdated` event is published instead. The edition always keeps the looked-up ISBN, even if Open Library lists it under another field.
 
 - Open Library answers 404, or the edition has no usable work: the lookup is 404.
 - Timeout, connection error, a 5xx or an unreadable body: 503 with problem type `open-library-unavailable`.

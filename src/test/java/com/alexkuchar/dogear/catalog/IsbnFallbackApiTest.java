@@ -2,18 +2,15 @@ package com.alexkuchar.dogear.catalog;
 
 import com.alexkuchar.dogear.covers.CoversApiServer;
 import io.github.resilience4j.circuitbreaker.CircuitBreaker;
-import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.simple.JdbcClient;
 
 import static com.alexkuchar.dogear.catalog.OpenLibraryDumpServer.SERVER;
+import static com.alexkuchar.dogear.catalog.OpenLibraryDumpServer.serveRecord;
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
 import static com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor;
@@ -108,7 +105,7 @@ class IsbnFallbackApiTest extends CatalogApiTest {
     }
 
     @Test
-    void anotherEditionOfAFetchedWorkJoinsTheSameBook() {
+    void anotherEditionOfAFetchedWorkJoinsAndUpdatesTheSameBook() {
         serveOpenLibraryRecords();
         String bookId = given()
                 .auth().oauth2(userAccessToken())
@@ -129,7 +126,9 @@ class IsbnFallbackApiTest extends CatalogApiTest {
                 .when().get("/api/v1/books/{id}/editions", bookId)
                 .then().statusCode(200)
                 .body("content.openLibraryKey", contains("/books/OL9999001M", "/books/OL9999002M"));
-        assertThat(events.forBook("/works/OL9999001W")).hasSize(1);
+        assertThat(events.forBook("/works/OL9999001W")).containsExactly(
+                new BookPersisted(UUID.fromString(bookId), "/works/OL9999001W"),
+                new BookUpdated(UUID.fromString(bookId), "/works/OL9999001W"));
     }
 
     @Test
@@ -137,8 +136,8 @@ class IsbnFallbackApiTest extends CatalogApiTest {
         serveOpenLibraryRecords();
         SERVER.stubFor(get(urlPathEqualTo("/isbn/9783161484124.json"))
                 .willReturn(aResponse().withStatus(302).withHeader("Location", "/books/OL9999003M.json")));
-        serveJson("/books/OL9999003M.json", "edition-OL9999003M.json");
-        serveJson("/works/OL9999009W.json", "work-OL9999009W.json");
+        serveRecord("/books/OL9999003M.json", "edition-OL9999003M.json");
+        serveRecord("/works/OL9999009W.json", "work-OL9999009W.json");
 
         given()
                 .auth().oauth2(userAccessToken())
@@ -214,24 +213,10 @@ class IsbnFallbackApiTest extends CatalogApiTest {
                 .willReturn(aResponse().withStatus(302).withHeader("Location", "/books/OL9999001M.json")));
         SERVER.stubFor(get(urlPathEqualTo("/isbn/9783161484117.json"))
                 .willReturn(aResponse().withStatus(302).withHeader("Location", "/books/OL9999002M.json")));
-        serveJson("/books/OL9999001M.json", "edition-OL9999001M.json");
-        serveJson("/books/OL9999002M.json", "edition-OL9999002M.json");
-        serveJson("/works/OL9999001W.json", "work-OL9999001W.json");
-        serveJson("/authors/OL9999001A.json", "author-OL9999001A.json");
-    }
-
-    private static void serveJson(String path, String fixture) {
-        SERVER.stubFor(get(urlPathEqualTo(path)).willReturn(aResponse().withStatus(200)
-                .withHeader("Content-Type", "application/json")
-                .withBody(json(fixture))));
-    }
-
-    private static String json(String fixture) {
-        try (var in = new ClassPathResource("openlibrary/api/" + fixture).getInputStream()) {
-            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
-        } catch (IOException exception) {
-            throw new UncheckedIOException(exception);
-        }
+        serveRecord("/books/OL9999001M.json", "edition-OL9999001M.json");
+        serveRecord("/books/OL9999002M.json", "edition-OL9999002M.json");
+        serveRecord("/works/OL9999001W.json", "work-OL9999001W.json");
+        serveRecord("/authors/OL9999001A.json", "author-OL9999001A.json");
     }
 
     private static int requests(String path) {
