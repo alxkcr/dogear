@@ -1,7 +1,6 @@
 package com.alexkuchar.dogear.accounts;
 
 import com.github.tomakehurst.wiremock.WireMockServer;
-import com.github.tomakehurst.wiremock.http.Fault;
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.JWSHeader;
@@ -47,12 +46,6 @@ public class GoogleIdentityProvider {
     static void serveKeys() {
         SERVER.resetAll();
         serveKeys(SERVER);
-    }
-
-    static void breakKeyEndpoint() {
-        SERVER.resetAll();
-        SERVER.stubFor(get(urlPathEqualTo(JWKS_PATH))
-                .willReturn(aResponse().withFault(Fault.CONNECTION_RESET_BY_PEER)));
     }
 
     static RSAKey generateKey() {

@@ -1,6 +1,7 @@
 package com.alexkuchar.dogear.accounts;
 
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -17,15 +18,18 @@ class SocialLoginController {
 
     private final GoogleIdTokens googleIdTokens;
     private final SocialLogin socialLogin;
+    private final RateLimiter rateLimiter;
 
-    SocialLoginController(GoogleIdTokens googleIdTokens, SocialLogin socialLogin) {
+    SocialLoginController(GoogleIdTokens googleIdTokens, SocialLogin socialLogin, RateLimiter rateLimiter) {
         this.googleIdTokens = googleIdTokens;
         this.socialLogin = socialLogin;
+        this.rateLimiter = rateLimiter;
     }
 
     @SecurityRequirements
     @PostMapping(GOOGLE_PATH)
-    AuthController.TokenResponse google(@Valid @RequestBody IdTokenRequest request) {
+    AuthController.TokenResponse google(@Valid @RequestBody IdTokenRequest request, HttpServletRequest http) {
+        rateLimiter.acquire(AuthRateLimits.SOCIAL_LOGIN_PER_IP, http.getRemoteAddr());
         return AuthController.TokenResponse.of(socialLogin.signIn(googleIdTokens.verify(request.idToken())));
     }
 

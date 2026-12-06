@@ -91,6 +91,13 @@ class GoogleSignInApiTest extends ApiTest {
     }
 
     @Test
+    void newAccountGetsADisplayNameEvenWhenGoogleSendsNoneOrAnOverlongOne() {
+        signIn(idToken().name(null).sign()).then().statusCode(200);
+        signIn(idToken().name("  ").sign()).then().statusCode(200);
+        signIn(idToken().name("N".repeat(80)).sign()).then().statusCode(200);
+    }
+
+    @Test
     void acceptsEveryConfiguredClientIdAndBothGoogleIssuers() {
         signIn(idToken().audience(GoogleIdentityProvider.OTHER_CLIENT_ID).sign()).then().statusCode(200);
         signIn(idToken().issuer("accounts.google.com").sign()).then().statusCode(200);
@@ -124,6 +131,35 @@ class GoogleSignInApiTest extends ApiTest {
         assertInvalidIdToken(signIn("not-a-jwt"));
     }
 
+    @Test
+    void signInIsLimitedPerClientAddress() {
+        var ip = uniqueIp();
+        for (var i = 0; i < AuthRateLimits.SOCIAL_LOGIN_PER_IP.attempts(); i++) {
+            signIn(ip, "not-a-jwt").then().statusCode(401);
+        }
+
+        signIn(ip, "not-a-jwt").then().statusCode(429).header("Retry-After", notNullValue());
+        signIn(uniqueIp(), "not-a-jwt").then().statusCode(401);
+    }
+
+    @Test
+    void unverifiedGoogleEmailCannotCreateOrLinkAnAccount() {
+        var email = uniqueEmail();
+        registerUser(email);
+
+        assertUnverifiedProviderEmail(signIn(idToken().email(email).emailVerified(false).sign()));
+        assertUnverifiedProviderEmail(signIn(idToken().emailVerified(false).sign()));
+        assertUnverifiedProviderEmail(signIn(idToken().emailVerified(null).sign()));
+        assertUnverifiedProviderEmail(signIn(idToken().email(null).sign()));
+        userIdBehind(accessToken(email, PASSWORD));
+    }
+
+    private static void assertUnverifiedProviderEmail(Response response) {
+        response.then().statusCode(403)
+                .contentType("application/problem+json")
+                .body("type", equalTo("https://dogear.alexkuchar.com/problems/unverified-provider-email"));
+    }
+
     static void assertInvalidIdToken(Response response) {
         response.then().statusCode(401)
                 .contentType("application/problem+json")
@@ -132,6 +168,14 @@ class GoogleSignInApiTest extends ApiTest {
 
     static String accessTokenFor(String idToken) {
         return signIn(idToken).then().statusCode(200).extract().path("accessToken");
+    }
+
+    static Response signIn(String ip, String idToken) {
+        return given()
+                .header("X-Forwarded-For", ip)
+                .contentType(ContentType.JSON)
+                .body(Map.of("idToken", idToken))
+                .when().post("/api/v1/auth/oauth/google");
     }
 
     static Response signIn(String idToken) {
