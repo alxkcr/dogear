@@ -24,23 +24,29 @@ class AuthController {
     static final String BASE_PATH = "/api/v1/auth";
     static final String VERIFY_EMAIL_PATH = "/verify-email";
     static final String RESEND_VERIFICATION_PATH = VERIFY_EMAIL_PATH + "/resend";
+    static final String PASSWORD_RESET_PATH = "/password-reset";
+    static final String CONFIRM_PASSWORD_RESET_PATH = PASSWORD_RESET_PATH + "/confirm";
 
     private static final Message VERIFICATION_EMAIL_REQUESTED = new Message(
             "If an unverified account uses this email address, a new verification email is on its way.");
+    private static final Message PASSWORD_RESET_REQUESTED = new Message(
+            "If an account uses this email address, a password reset email is on its way.");
 
     private final Registration registration;
     private final Login login;
     private final Sessions sessions;
     private final RateLimiter rateLimiter;
     private final EmailVerification emailVerification;
+    private final PasswordReset passwordReset;
 
     AuthController(Registration registration, Login login, Sessions sessions, RateLimiter rateLimiter,
-            EmailVerification emailVerification) {
+            EmailVerification emailVerification, PasswordReset passwordReset) {
         this.registration = registration;
         this.login = login;
         this.sessions = sessions;
         this.rateLimiter = rateLimiter;
         this.emailVerification = emailVerification;
+        this.passwordReset = passwordReset;
     }
 
     @InitBinder("registerRequest")
@@ -93,6 +99,23 @@ class AuthController {
         return VERIFICATION_EMAIL_REQUESTED;
     }
 
+    @SecurityRequirements
+    @PostMapping(PASSWORD_RESET_PATH)
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    Message requestPasswordReset(@Valid @RequestBody PasswordResetRequest request, HttpServletRequest http) {
+        throttle(http, request.email(), AuthRateLimits.PASSWORD_RESET_PER_IP, AuthRateLimits.PASSWORD_RESET_PER_EMAIL);
+        passwordReset.request(request.email());
+        return PASSWORD_RESET_REQUESTED;
+    }
+
+    @SecurityRequirements
+    @PostMapping(CONFIRM_PASSWORD_RESET_PATH)
+    Message confirmPasswordReset(@Valid @RequestBody ConfirmPasswordResetRequest request, HttpServletRequest http) {
+        rateLimiter.acquire(AuthRateLimits.PASSWORD_RESET_CONFIRM_PER_IP, http.getRemoteAddr());
+        passwordReset.confirm(request.token(), request.newPassword());
+        return new Message("Your password is changed. Log in with your new password.");
+    }
+
     private void throttle(HttpServletRequest http, String email, RateLimit perAddress, RateLimit perEmail) {
         rateLimiter.acquire(perAddress, http.getRemoteAddr());
         rateLimiter.acquire(perEmail, Registration.normalize(email));
@@ -102,6 +125,17 @@ class AuthController {
     }
 
     record ResendVerificationRequest(@NotBlank @Email @Size(max = 254) String email) {
+    }
+
+    record PasswordResetRequest(@NotBlank @Email @Size(max = 254) String email) {
+    }
+
+    record ConfirmPasswordResetRequest(@NotBlank @Size(max = 128) String token, String newPassword) {
+
+        @Override
+        public String toString() {
+            return "ConfirmPasswordResetRequest[token=[REDACTED], newPassword=[REDACTED]]";
+        }
     }
 
     record RegisterRequest(

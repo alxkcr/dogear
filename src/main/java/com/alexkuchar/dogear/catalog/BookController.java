@@ -17,10 +17,12 @@ import org.springframework.web.server.ResponseStatusException;
 class BookController {
 
     private final BookRepository books;
+    private final EditionRepository editions;
     private final BookAuthors bookAuthors;
 
-    BookController(BookRepository books, BookAuthors bookAuthors) {
+    BookController(BookRepository books, EditionRepository editions, BookAuthors bookAuthors) {
         this.books = books;
+        this.editions = editions;
         this.bookAuthors = bookAuthors;
     }
 
@@ -29,9 +31,30 @@ class BookController {
     BookResponse book(@PathVariable UUID id) {
         var book = books.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No book with this ID."));
-        return new BookResponse(book.id(), book.openLibraryKey(), book.title(), bookAuthors.byBookId(Set.of(book)).get(id),
-                book.description(), book.firstPublishYear(), book.sortedGenres(),
-                List.copyOf(book.subjects()));
+        return bookResponse(book);
+    }
+
+    @GetMapping("/isbn/{isbn}")
+    @Transactional(readOnly = true)
+    IsbnLookupResponse byIsbn(@PathVariable String isbn) {
+        var isbn13 = Isbn.toIsbn13(isbn);
+        if (isbn13 == null) {
+            throw new InvalidIsbnException();
+        }
+        var edition = editions.findByIsbn13(isbn13)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No edition with this ISBN."));
+        return new IsbnLookupResponse(isbn13, editionResponse(edition), bookResponse(edition.book()));
+    }
+
+    private static EditionResponse editionResponse(Edition edition) {
+        return new EditionResponse(edition.id(), edition.openLibraryKey(), edition.isbn13(), edition.publisher(),
+                edition.language(), edition.publishDate(), edition.pageCount());
+    }
+
+    private BookResponse bookResponse(Book book) {
+        return new BookResponse(book.id(), book.openLibraryKey(), book.title(),
+                bookAuthors.byBookId(Set.of(book)).get(book.id()), book.description(), book.firstPublishYear(),
+                book.sortedGenres(), List.copyOf(book.subjects()));
     }
 
     record BookResponse(
@@ -43,5 +66,18 @@ class BookController {
             Integer firstPublishYear,
             List<Genre> genres,
             List<String> subjects) {
+    }
+
+    record IsbnLookupResponse(String isbn, EditionResponse edition, BookResponse book) {
+    }
+
+    record EditionResponse(
+            UUID id,
+            String openLibraryKey,
+            String isbn13,
+            String publisher,
+            String language,
+            String publishDate,
+            Integer pageCount) {
     }
 }

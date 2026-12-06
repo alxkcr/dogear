@@ -140,6 +140,63 @@ class RateLimitingApiTest extends ApiTest {
         resendVerification(ip, uniqueEmail()).then().statusCode(202);
     }
 
+    @Test
+    void passwordResetRequestIsLimitedPerEmailAcrossClientAddresses() {
+        var email = uniqueEmail();
+        for (var i = 0; i < AuthRateLimits.PASSWORD_RESET_PER_EMAIL.attempts(); i++) {
+            requestPasswordReset(uniqueIp(), email).then().statusCode(202);
+        }
+
+        requestPasswordReset(uniqueIp(), email.toUpperCase(Locale.ROOT)).then().statusCode(429)
+                .contentType("application/problem+json")
+                .body("type", equalTo("https://dogear.alexkuchar.com/problems/too-many-requests"))
+                .header("Retry-After", notNullValue());
+
+        clock.advance(AuthRateLimits.PASSWORD_RESET_PER_EMAIL.window());
+
+        requestPasswordReset(uniqueIp(), email).then().statusCode(202);
+    }
+
+    @Test
+    void passwordResetRequestIsLimitedPerClientAddressAcrossEmails() {
+        var ip = uniqueIp();
+        for (var i = 0; i < AuthRateLimits.PASSWORD_RESET_PER_IP.attempts(); i++) {
+            requestPasswordReset(ip, uniqueEmail()).then().statusCode(202);
+        }
+
+        requestPasswordReset(ip, uniqueEmail()).then().statusCode(429)
+                .header("Retry-After", notNullValue());
+        requestPasswordReset(uniqueIp(), uniqueEmail()).then().statusCode(202);
+    }
+
+    @Test
+    void passwordResetConfirmationIsLimitedPerClientAddress() {
+        var ip = uniqueIp();
+        for (var i = 0; i < AuthRateLimits.PASSWORD_RESET_CONFIRM_PER_IP.attempts(); i++) {
+            confirmPasswordReset(ip).then().statusCode(400);
+        }
+
+        confirmPasswordReset(ip).then().statusCode(429)
+                .header("Retry-After", notNullValue());
+        confirmPasswordReset(uniqueIp()).then().statusCode(400);
+    }
+
+    private static Response requestPasswordReset(String ip, String email) {
+        return given()
+                .header("X-Forwarded-For", ip)
+                .contentType(ContentType.JSON)
+                .body(Map.of("email", email))
+                .when().post("/api/v1/auth/password-reset");
+    }
+
+    private static Response confirmPasswordReset(String ip) {
+        return given()
+                .header("X-Forwarded-For", ip)
+                .contentType(ContentType.JSON)
+                .body(Map.of("token", "guessed-token", "newPassword", "purple elephant marmalade"))
+                .when().post("/api/v1/auth/password-reset/confirm");
+    }
+
     private static Response resendVerification(String ip, String email) {
         return given()
                 .header("X-Forwarded-For", ip)

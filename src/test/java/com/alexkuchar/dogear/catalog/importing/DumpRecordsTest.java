@@ -76,6 +76,16 @@ class DumpRecordsTest {
     }
 
     @Test
+    void keepsEveryValidIsbnOfAnEditionOnceIsbn13sFirst() {
+        var edition = DumpRecords.edition("/type/edition\t/books/OL24874305M\t31\t2023-02-16T04:48:33.703358\t"
+                + "{\"isbn_10\": [\"067003262X\", \"0670875279\", \"0000000000X\"], "
+                + "\"isbn_13\": [\"9780670875276\", \"9780670032625\"], \"key\": \"/books/OL24874305M\"}");
+
+        assertThat(edition.isbns()).containsExactly("9780670875276", "9780670032624");
+        assertThat(edition.isbn13()).isEqualTo("9780670875276");
+    }
+
+    @Test
     void findsTheWorksAnEditionLineReferencesWithoutParsingIt() {
         assertThat(DumpRecords.referencedWorks(EDITION_LINE)).containsExactly("/works/OL14903245W");
         assertThat(DumpRecords.referencedWorks("/type/edition\t/books/OL1M\t1\t2020\t{\"title\": \"x\"}")).isEmpty();
