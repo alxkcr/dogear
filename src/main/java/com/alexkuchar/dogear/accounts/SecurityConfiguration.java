@@ -32,7 +32,8 @@ class SecurityConfiguration {
                                 "/api/v1/auth/refresh", "/api/v1/auth/logout",
                                 AuthController.BASE_PATH + AuthController.RESEND_VERIFICATION_PATH,
                                 AuthController.BASE_PATH + AuthController.PASSWORD_RESET_PATH,
-                                AuthController.BASE_PATH + AuthController.CONFIRM_PASSWORD_RESET_PATH).permitAll()
+                                AuthController.BASE_PATH + AuthController.CONFIRM_PASSWORD_RESET_PATH,
+                                AuthController.BASE_PATH + SocialLoginController.GOOGLE_PATH).permitAll()
                         .requestMatchers(HttpMethod.GET, AuthController.BASE_PATH + AuthController.VERIFY_EMAIL_PATH)
                         .permitAll()
                         .requestMatchers("/actuator/health/**", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/error").permitAll()
