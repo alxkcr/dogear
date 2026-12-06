@@ -3,6 +3,7 @@ package com.alexkuchar.dogear.accounts;
 import com.alexkuchar.dogear.ApiTest;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
+import java.time.Duration;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -13,6 +14,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import static com.alexkuchar.dogear.accounts.GoogleSignInApiTest.userIdBehind;
 import static io.restassured.RestAssured.given;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.empty;
@@ -139,11 +141,12 @@ class LinkedIdentitiesApiTest extends ApiTest {
 
         unlink(accessToken, id).then().statusCode(204);
 
-        assertThat(AppleIdServer.revocationRequests()).singleElement().satisfies(revocation -> assertThat(revocation)
-                .containsEntry("token", grant.refreshToken())
-                .containsEntry("token_type_hint", "refresh_token")
-                .containsEntry("client_id", AppleIdServer.CLIENT_ID)
-                .containsKey("client_secret"));
+        await().atMost(Duration.ofSeconds(15)).untilAsserted(() -> assertThat(AppleIdServer.revocationRequests())
+                .singleElement().satisfies(revocation -> assertThat(revocation)
+                        .containsEntry("token", grant.refreshToken())
+                        .containsEntry("token_type_hint", "refresh_token")
+                        .containsEntry("client_id", AppleIdServer.CLIENT_ID)
+                        .containsKey("client_secret")));
     }
 
     @Test

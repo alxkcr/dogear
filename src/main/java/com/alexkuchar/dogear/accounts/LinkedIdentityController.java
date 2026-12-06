@@ -52,13 +52,13 @@ class LinkedIdentityController {
             @AuthenticationPrincipal Jwt jwt) {
         var identity = appleIdTokens.verify(request);
         identityLinks.ensureLinkable(userId(jwt), identity);
-        return respond(identityLinks.link(userId(jwt), appleGrants.redeem(request, identity)));
+        return respond(appleGrants.redeem(request, identity, redeemed -> identityLinks.link(userId(jwt), redeemed)));
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void unlink(@PathVariable UUID id, @AuthenticationPrincipal Jwt jwt) {
-        identityLinks.unlink(userId(jwt), id).ifPresent(appleGrants::revoke);
+        identityLinks.unlink(userId(jwt), id);
     }
 
     private static ResponseEntity<IdentityResponse> respond(IdentityLinks.Link link) {

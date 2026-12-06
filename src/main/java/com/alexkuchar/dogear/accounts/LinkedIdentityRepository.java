@@ -30,10 +30,4 @@ interface LinkedIdentityRepository extends JpaRepository<LinkedIdentity, UUID> {
             WHERE identity.provider = :provider AND identity.subject = :subject
             """)
     void updateProviderRefreshToken(IdentityProvider provider, String subject, String refreshToken);
-
-    default void rememberRefreshToken(ProviderIdentity identity) {
-        if (identity.refreshToken() != null) {
-            updateProviderRefreshToken(identity.provider(), identity.subject(), identity.refreshToken());
-        }
-    }
 }

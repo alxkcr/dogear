@@ -2,7 +2,6 @@ package com.alexkuchar.dogear.accounts;
 
 import java.time.Clock;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,11 +11,14 @@ class IdentityLinks {
 
     private final UserRepository users;
     private final LinkedIdentityRepository identities;
+    private final ProviderRefreshTokens providerRefreshTokens;
     private final Clock clock;
 
-    IdentityLinks(UserRepository users, LinkedIdentityRepository identities, Clock clock) {
+    IdentityLinks(UserRepository users, LinkedIdentityRepository identities,
+            ProviderRefreshTokens providerRefreshTokens, Clock clock) {
         this.users = users;
         this.identities = identities;
+        this.providerRefreshTokens = providerRefreshTokens;
         this.clock = clock;
     }
 
@@ -42,12 +44,12 @@ class IdentityLinks {
         if (!existing.userId().equals(userId)) {
             throw new IdentityAlreadyLinkedException();
         }
-        identities.rememberRefreshToken(identity);
+        providerRefreshTokens.remember(identity);
         return new Link(existing, inserted == 1);
     }
 
     @Transactional
-    Optional<String> unlink(UUID userId, UUID identityId) {
+    void unlink(UUID userId, UUID identityId) {
         var user = users.lockById(userId).orElseThrow(IdentityNotFoundException::new);
         var identity = identities.findById(identityId)
                 .filter(candidate -> candidate.userId().equals(userId))
@@ -56,7 +58,7 @@ class IdentityLinks {
             throw new LastLoginMethodException();
         }
         identities.delete(identity);
-        return Optional.ofNullable(identity.providerRefreshToken());
+        providerRefreshTokens.discard(identity);
     }
 
     record Link(LinkedIdentity identity, boolean created) {

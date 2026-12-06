@@ -20,7 +20,7 @@ For Apple, `nonce` is required exactly when the app put one into the request to 
 | 401 `invalid-authorization-code` | Apple rejects the authorization code, or issued it for another Apple user |
 | 403 `unverified-provider-email` | A new identity whose provider email is missing or not verified |
 | 429 `too-many-requests` | More than 50 attempts per client address in 15 minutes |
-| 503 `provider-unavailable` | Apple's token endpoint fails or cannot be reached, or the Apple key is not configured |
+| 503 `provider-unavailable` | Apple's token endpoint fails or cannot be reached, rejects Dogear's client credentials (`invalid_client`, logged as an error), or the Apple key is not configured |
 
 ## Verification
 
@@ -36,7 +36,7 @@ Apple sends `email_verified` as a boolean or the string `"true"`; both count.
 
 ### Apple authorization code
 
-Apple sends the refresh token needed to revoke a user's Apple sign-in later (unlinking, account deletion) only in exchange for the authorization code. Dogear exchanges the code at Apple's token endpoint with a client secret: an ES256 JWT signed with the Sign in with Apple key, with the team ID as issuer, the client ID as subject, `https://appleid.apple.com` as audience and a five-minute lifetime. The ID token in Apple's answer must belong to the same subject. The refresh token is stored on the linked identity, replaced on every sign-in.
+Apple sends the refresh token needed to revoke a user's Apple sign-in later (unlinking, account deletion) only in exchange for the authorization code. Dogear exchanges the code at Apple's token endpoint with a client secret: an ES256 JWT signed with the Sign in with Apple key, with the team ID as issuer, the client ID as subject, `https://appleid.apple.com` as audience and a five-minute lifetime. The ID token in Apple's answer must belong to the same subject. The refresh token is stored on the linked identity and replaced on every sign-in. A refresh token Dogear no longer keeps is revoked: the one a sign-in replaces, the one of an unlinked identity, and a freshly redeemed one when the sign-in or link fails afterwards.
 
 ## Accounts and linked identities
 
@@ -57,7 +57,7 @@ An Apple "Hide My Email" address (`…@privaterelay.appleid.com`) is unique to t
 | `POST /api/v1/me/identities/apple` | Links an Apple identity; same body as Apple sign-in, and stores the Apple refresh token |
 | `DELETE /api/v1/me/identities/{id}` | Unlinks an identity, 204 |
 
-Linking ignores the provider email, so a relay address can join any account. It answers 201 for a new link, 200 if the identity is already linked to this account, and 409 `identity-already-linked` if it belongs to another account. Unlinking answers 404 `identity-not-found` for an identity of another account and 409 `last-login-method` when the account has no password and this is its only identity. Linking an Apple identity checks for that conflict before redeeming the authorization code. Unlinking an Apple identity revokes its refresh token at Apple's revoke endpoint; if Apple fails, the identity is unlinked anyway and the failure is logged.
+Linking ignores the provider email, so a relay address can join any account. It answers 201 for a new link, 200 if the identity is already linked to this account, and 409 `identity-already-linked` if it belongs to another account. Unlinking answers 404 `identity-not-found` for an identity of another account and 409 `last-login-method` when the account has no password and this is its only identity. Linking an Apple identity checks for that conflict before redeeming the authorization code. Unlinking an Apple identity revokes its refresh token at Apple's revoke endpoint. Revocation of a replaced or unlinked token runs after the commit as an event through the outbox, so it is retried while Apple is unreachable; a 4xx answer from Apple is logged and not retried.
 
 ## Configuration
 

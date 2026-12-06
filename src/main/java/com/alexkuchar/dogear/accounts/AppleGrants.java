@@ -7,6 +7,7 @@ import com.nimbusds.jose.JWSHeader;
 import com.nimbusds.jose.crypto.ECDSASigner;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
+import java.net.URI;
 import java.net.http.HttpClient;
 import java.security.GeneralSecurityException;
 import java.security.KeyFactory;
@@ -16,10 +17,12 @@ import java.time.Clock;
 import java.time.Duration;
 import java.util.Base64;
 import java.util.Date;
+import java.util.function.Function;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
+import org.springframework.modulith.events.ApplicationModuleListener;
 import org.springframework.stereotype.Component;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.web.client.HttpClientErrorException;
@@ -49,41 +52,83 @@ class AppleGrants {
         this.clientKey = properties.hasKey() ? parse(properties.privateKey()) : null;
     }
 
-    ProviderIdentity redeem(AppleIdTokenRequest request, ProviderIdentity identity) {
+    <T> T redeem(AppleIdTokenRequest request, ProviderIdentity identity, Function<ProviderIdentity, T> use) {
+        var redeemed = redeem(request, identity);
+        try {
+            return use.apply(redeemed);
+        } catch (RuntimeException exception) {
+            revokeQuietly(redeemed.refreshToken());
+            throw exception;
+        }
+    }
+
+    @ApplicationModuleListener
+    void on(ProviderRefreshTokenDiscarded event) {
+        if (event.provider() == IdentityProvider.APPLE) {
+            revoke(event.refreshToken());
+        }
+    }
+
+    private ProviderIdentity redeem(AppleIdTokenRequest request, ProviderIdentity identity) {
         var form = clientForm();
         form.add("code", request.authorizationCode());
         form.add("grant_type", "authorization_code");
         TokenResponse response;
         try {
-            response = http.post().uri(properties.tokenUri())
-                    .contentType(MediaType.APPLICATION_FORM_URLENCODED)
-                    .body(form)
-                    .retrieve()
-                    .body(TokenResponse.class);
+            response = post(properties.tokenUri(), form).body(TokenResponse.class);
         } catch (HttpClientErrorException.BadRequest exception) {
+            if ("invalid_client".equals(errorOf(exception))) {
+                LOG.error("Apple rejected Dogear's client credentials; check dogear.apple.team-id, key-id and private-key");
+                throw new ProviderUnavailableException();
+            }
             throw new InvalidAuthorizationCodeException();
         } catch (RestClientException exception) {
             throw new ProviderUnavailableException();
         }
         if (response == null || response.refreshToken() == null || response.idToken() == null
-                || !idTokens.subjectOf(response.idToken()).equals(identity.subject())) {
+                || !identity.subject().equals(subjectOf(response.idToken()))) {
             throw new InvalidAuthorizationCodeException();
         }
         return identity.withRefreshToken(response.refreshToken());
     }
 
-    void revoke(String refreshToken) {
+    private void revoke(String refreshToken) {
+        var form = clientForm();
+        form.add("token", refreshToken);
+        form.add("token_type_hint", "refresh_token");
         try {
-            var form = clientForm();
-            form.add("token", refreshToken);
-            form.add("token_type_hint", "refresh_token");
-            http.post().uri(properties.revokeUri())
-                    .contentType(MediaType.APPLICATION_FORM_URLENCODED)
-                    .body(form)
-                    .retrieve()
-                    .toBodilessEntity();
+            post(properties.revokeUri(), form).toBodilessEntity();
+        } catch (HttpClientErrorException exception) {
+            LOG.warn("Apple refused to revoke a refresh token: {}", exception.getStatusCode());
+        }
+    }
+
+    private void revokeQuietly(String refreshToken) {
+        try {
+            revoke(refreshToken);
         } catch (RestClientException | ProviderUnavailableException exception) {
             LOG.warn("Apple refresh token could not be revoked: {}", exception.getMessage());
+        }
+    }
+
+    private RestClient.ResponseSpec post(URI uri, LinkedMultiValueMap<String, String> form) {
+        return http.post().uri(uri).contentType(MediaType.APPLICATION_FORM_URLENCODED).body(form).retrieve();
+    }
+
+    private String subjectOf(String idToken) {
+        try {
+            return idTokens.subjectOf(idToken);
+        } catch (InvalidIdTokenException exception) {
+            return null;
+        }
+    }
+
+    private static String errorOf(HttpClientErrorException exception) {
+        try {
+            var error = exception.getResponseBodyAs(ErrorResponse.class);
+            return error == null ? null : error.error();
+        } catch (RuntimeException unreadable) {
+            return null;
         }
     }
 
@@ -126,6 +171,9 @@ class AppleGrants {
         } catch (GeneralSecurityException | IllegalArgumentException | ClassCastException exception) {
             throw new IllegalStateException("dogear.apple.private-key must be a PKCS#8 PEM EC private key");
         }
+    }
+
+    private record ErrorResponse(String error) {
     }
 
     private record TokenResponse(@JsonProperty("refresh_token") String refreshToken,

@@ -8,6 +8,7 @@ import io.restassured.response.Response;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.HexFormat;
@@ -24,6 +25,7 @@ import static com.alexkuchar.dogear.accounts.AppleIdServer.idToken;
 import static com.alexkuchar.dogear.accounts.GoogleSignInApiTest.userIdBehind;
 import static io.restassured.RestAssured.given;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.notNullValue;
 
@@ -72,6 +74,8 @@ class AppleSignInApiTest extends ApiTest {
         var first = idToken();
         var firstUserId = userIdBehind(accessTokenFor(first));
 
+        var firstRefreshToken = storedAppleRefreshToken(first.subject());
+
         var later = idToken().subject(first.subject()).email("changed-" + first.email()).emailVerified(true);
         var laterGrant = grantFor(later);
         var laterUserId = userIdBehind(signIn(later.sign(), laterGrant.code()).then().statusCode(200)
@@ -79,6 +83,8 @@ class AppleSignInApiTest extends ApiTest {
 
         assertThat(laterUserId).isEqualTo(firstUserId);
         assertThat(storedAppleRefreshToken(first.subject())).isEqualTo(laterGrant.refreshToken());
+        await().atMost(Duration.ofSeconds(15))
+                .untilAsserted(() -> assertThat(AppleIdServer.revokedTokens()).contains(firstRefreshToken));
     }
 
     @Test
@@ -100,10 +106,15 @@ class AppleSignInApiTest extends ApiTest {
     @Test
     void appleEmailWithoutVerificationCannotCreateAnAccount() {
         var unverified = idToken().emailVerified("false");
-        signIn(unverified.sign(), grantFor(unverified).code()).then().statusCode(403)
+        var unverifiedGrant = grantFor(unverified);
+        signIn(unverified.sign(), unverifiedGrant.code()).then().statusCode(403)
                 .body("type", equalTo("https://dogear.alexkuchar.com/problems/unverified-provider-email"));
         var withoutEmail = idToken().email(null);
-        signIn(withoutEmail.sign(), grantFor(withoutEmail).code()).then().statusCode(403);
+        var withoutEmailGrant = grantFor(withoutEmail);
+        signIn(withoutEmail.sign(), withoutEmailGrant.code()).then().statusCode(403);
+
+        assertThat(AppleIdServer.revokedTokens())
+                .contains(unverifiedGrant.refreshToken(), withoutEmailGrant.refreshToken());
     }
 
     @Test
@@ -131,8 +142,26 @@ class AppleSignInApiTest extends ApiTest {
     }
 
     @Test
+    void rejectsAuthorizationCodeWhoseIdTokenAppleDidNotSign() {
+        var token = idToken();
+        var forged = grantFor(idToken().subject(token.subject()).signedBy(GoogleJwksServer.generateKey()));
+
+        signIn(token.sign(), forged.code()).then().statusCode(401)
+                .body("type", equalTo("https://dogear.alexkuchar.com/problems/invalid-authorization-code"));
+    }
+
+    @Test
     void answersServiceUnavailableWhileAppleCannotExchangeTheCode() {
-        AppleIdServer.failTokenRequests(500);
+        AppleIdServer.failTokenRequests(500, "server_error");
+        var token = idToken();
+
+        signIn(token.sign(), grantFor(token).code()).then().statusCode(503)
+                .body("type", equalTo("https://dogear.alexkuchar.com/problems/provider-unavailable"));
+    }
+
+    @Test
+    void answersServiceUnavailableWhenAppleRejectsDogearsClientCredentials() {
+        AppleIdServer.failTokenRequests(400, "invalid_client");
         var token = idToken();
 
         signIn(token.sign(), grantFor(token).code()).then().statusCode(503)

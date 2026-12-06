@@ -42,6 +42,6 @@ class SocialLoginController {
     AuthController.TokenResponse apple(@Valid @RequestBody AppleIdTokenRequest request, HttpServletRequest http) {
         rateLimiter.acquire(AuthRateLimits.SOCIAL_LOGIN_PER_IP, http.getRemoteAddr());
         var identity = appleIdTokens.verify(request);
-        return AuthController.TokenResponse.of(socialLogin.signIn(appleGrants.redeem(request, identity)));
+        return AuthController.TokenResponse.of(appleGrants.redeem(request, identity, socialLogin::signIn));
     }
 }

@@ -83,11 +83,15 @@ public class AppleIdServer {
         return new Grant(code, refreshToken);
     }
 
-    static void failTokenRequests(int status) {
+    static void failTokenRequests(int status, String error) {
         SERVER.stubFor(post(urlPathEqualTo(TOKEN_PATH)).atPriority(1)
                 .willReturn(aResponse().withStatus(status)
                         .withHeader("Content-Type", "application/json")
-                        .withBody("{\"error\":\"server_error\"}")));
+                        .withBody("{\"error\":\"%s\"}".formatted(error))));
+    }
+
+    static List<String> revokedTokens() {
+        return revocationRequests().stream().map(revocation -> revocation.get("token")).toList();
     }
 
     static Map<String, String> lastTokenRequest() {
