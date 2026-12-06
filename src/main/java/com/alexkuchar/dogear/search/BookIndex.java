@@ -7,12 +7,13 @@ import co.elastic.clients.elasticsearch._types.query_dsl.FieldValueFactorModifie
 import co.elastic.clients.elasticsearch._types.query_dsl.FunctionBoostMode;
 import co.elastic.clients.elasticsearch._types.query_dsl.Query;
 import co.elastic.clients.elasticsearch.core.BulkRequest;
+import co.elastic.clients.elasticsearch.core.bulk.BulkResponseItem;
 import co.elastic.clients.elasticsearch.indices.update_aliases.Action;
 import com.alexkuchar.dogear.catalog.Genre;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
+import java.util.function.Predicate;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
@@ -22,6 +23,7 @@ class BookIndex {
 
     static final String ALIAS = "books";
     static final String INDEX_PREFIX = ALIAS + "-";
+    static final String BUILDING_ALIAS = ALIAS + "-building";
 
     private static final ClassPathResource DEFINITION = new ClassPathResource("search/books-index.json");
 
@@ -35,60 +37,62 @@ class BookIndex {
         try (var definition = DEFINITION.getInputStream()) {
             client.indices().create(request -> request.index(index).withJson(definition));
         }
+        var actions = new ArrayList<Action>();
+        for (var previous : indicesBehind(BUILDING_ALIAS)) {
+            actions.add(Action.of(action -> action.remove(remove -> remove.index(previous).alias(BUILDING_ALIAS))));
+        }
+        actions.add(Action.of(action -> action.add(add -> add.index(index).alias(BUILDING_ALIAS))));
+        client.indices().updateAliases(request -> request.actions(actions));
     }
 
     void add(String index, List<BookDocument> documents) throws IOException {
-        write(index, documents, true);
-    }
-
-    void put(BookDocument document) throws IOException {
-        var live = indicesBehindAlias();
-        var targets = new ArrayList<String>();
-        if (!live.isEmpty()) {
-            targets.add(ALIAS);
-        }
-        for (var index : client.indices().get(request -> request.index(INDEX_PREFIX + "*")).indices().keySet()) {
-            if (!live.contains(index)) {
-                targets.add(index);
-            }
-        }
-        for (var target : targets) {
-            write(target, List.of(document), false);
-        }
-    }
-
-    private void write(String index, List<BookDocument> documents, boolean keepExisting) throws IOException {
         if (documents.isEmpty()) {
             return;
         }
         var bulk = new BulkRequest.Builder();
-        bulk.requireAlias(index.equals(ALIAS));
         for (var document : documents) {
-            var id = document.id().toString();
-            bulk.operations(operation -> keepExisting
-                    ? operation.create(request -> request.index(index).id(id).document(document))
-                    : operation.index(request -> request.index(index).id(id).document(document)));
+            bulk.operations(operation -> operation.create(request -> request
+                    .index(index)
+                    .id(document.id().toString())
+                    .document(document)));
         }
-        var response = client.bulk(bulk.build());
-        if (response.errors()) {
-            var reason = response.items().stream()
-                    .filter(item -> item.status() != HttpStatus.CONFLICT.value() || !keepExisting)
-                    .map(item -> item.error())
-                    .filter(Objects::nonNull)
-                    .map(error -> error.reason())
-                    .findFirst();
-            if (reason.isPresent()) {
-                throw new IllegalStateException("Indexing into " + index + " failed: " + reason.get());
+        send(index, bulk.build(), item -> item.status() == HttpStatus.CONFLICT.value());
+    }
+
+    void put(BookDocument document) throws IOException {
+        for (var alias : List.of(ALIAS, BUILDING_ALIAS)) {
+            if (indicesBehind(alias).isEmpty()) {
+                continue;
             }
+            var bulk = new BulkRequest.Builder().requireAlias(true);
+            bulk.operations(operation -> operation.index(request -> request
+                    .index(alias)
+                    .id(document.id().toString())
+                    .document(document)));
+            send(alias, bulk.build(), item -> false);
+        }
+    }
+
+    private void send(String target, BulkRequest request, Predicate<BulkResponseItem> tolerated) throws IOException {
+        var response = client.bulk(request);
+        if (!response.errors()) {
+            return;
+        }
+        var failure = response.items().stream()
+                .filter(item -> item.error() != null && !tolerated.test(item))
+                .findFirst();
+        if (failure.isPresent()) {
+            throw new IllegalStateException("Indexing into " + target + " failed: " + failure.get().error().reason());
         }
     }
 
     void publish(String index) throws IOException {
         client.indices().refresh(request -> request.index(index));
         var actions = new ArrayList<Action>();
-        for (var current : indicesBehindAlias()) {
+        for (var current : indicesBehind(ALIAS)) {
             actions.add(Action.of(action -> action.remove(remove -> remove.index(current).alias(ALIAS))));
         }
+        actions.add(Action.of(action -> action.remove(remove -> remove.index(index).alias(BUILDING_ALIAS))));
         actions.add(Action.of(action -> action.add(add -> add.index(index).alias(ALIAS))));
         client.indices().updateAliases(request -> request.actions(actions));
         for (var stale : client.indices().get(request -> request.index(INDEX_PREFIX + "*")).indices().keySet()) {
@@ -99,7 +103,7 @@ class BookIndex {
     }
 
     void discardUnpublished(String index) throws IOException {
-        if (!indicesBehindAlias().contains(index)) {
+        if (!indicesBehind(ALIAS).contains(index)) {
             delete(index);
         }
     }
@@ -157,11 +161,11 @@ class BookIndex {
                 .minimumShouldMatch("1")));
     }
 
-    private List<String> indicesBehindAlias() throws IOException {
-        if (!client.indices().existsAlias(request -> request.name(ALIAS)).value()) {
+    private List<String> indicesBehind(String alias) throws IOException {
+        if (!client.indices().existsAlias(request -> request.name(alias)).value()) {
             return List.of();
         }
-        return List.copyOf(client.indices().getAlias(request -> request.name(ALIAS)).aliases().keySet());
+        return List.copyOf(client.indices().getAlias(request -> request.name(alias)).aliases().keySet());
     }
 
     record SearchPage(List<BookDocument> documents, long total) {

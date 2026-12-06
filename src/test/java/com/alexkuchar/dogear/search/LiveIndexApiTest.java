@@ -1,8 +1,8 @@
 package com.alexkuchar.dogear.search;
 
+import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import com.alexkuchar.dogear.ApiTest;
 import com.alexkuchar.dogear.TestcontainersConfiguration;
-import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import com.alexkuchar.dogear.catalog.OpenLibraryDumpServer;
 import io.restassured.path.json.JsonPath;
 import java.io.IOException;
@@ -29,11 +29,10 @@ class LiveIndexApiTest extends ApiTest {
 
     private static final String GERMAN_ISBN = "9799999000016";
     private static final String FRENCH_ISBN = "9799999000023";
+    private static final String BUILDING_INDEX = BookIndex.INDEX_PREFIX + "test-build";
 
     private static String admin;
     private static String reader;
-
-    private static final String BUILDING_INDEX = BookIndex.INDEX_PREFIX + "building";
 
     @Autowired
     private JdbcClient jdbc;
@@ -132,6 +131,20 @@ class LiveIndexApiTest extends ApiTest {
             bookIndex.add(BUILDING_INDEX, List.of(document(id, "Stale title")));
 
             assertThat(indexedTitle(BUILDING_INDEX, id.toString())).isEqualTo("Updated title");
+        } finally {
+            elasticsearch.delete(request -> request.index(BookIndex.ALIAS).id(id.toString()));
+        }
+    }
+
+    @Test
+    void anUpdateAfterAnUnpublishedIndexIsDiscardedDoesNotRecreateIt() throws IOException {
+        bookIndex.create(BUILDING_INDEX);
+        bookIndex.discardUnpublished(BUILDING_INDEX);
+        var id = UUID.randomUUID();
+        try {
+            bookIndex.put(document(id, "Some title"));
+
+            assertThat(elasticsearch.indices().exists(request -> request.index(BUILDING_INDEX)).value()).isFalse();
         } finally {
             elasticsearch.delete(request -> request.index(BookIndex.ALIAS).id(id.toString()));
         }
