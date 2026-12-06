@@ -7,12 +7,12 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 
 @Component
-class PersistedBookCovers {
+class BookPersistedListener {
 
     private final CatalogBooks catalogBooks;
     private final CoverFetcher fetcher;
 
-    PersistedBookCovers(CatalogBooks catalogBooks, CoverFetcher fetcher) {
+    BookPersistedListener(CatalogBooks catalogBooks, CoverFetcher fetcher) {
         this.catalogBooks = catalogBooks;
         this.fetcher = fetcher;
     }

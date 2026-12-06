@@ -1,6 +1,7 @@
 package com.alexkuchar.dogear.covers;
 
 import com.alexkuchar.dogear.shared.JobStatus;
+import jakarta.validation.constraints.Min;
 import java.net.URI;
 import java.util.UUID;
 import org.springframework.batch.core.job.JobExecutionException;
@@ -26,10 +27,8 @@ class CoverController {
     }
 
     @PostMapping("/api/v1/admin/cover-fetch")
-    ResponseEntity<JobStatus> startFetch(@RequestParam(required = false) Long limit) throws JobExecutionException {
-        if (limit != null && limit < 1) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The limit must be at least 1.");
-        }
+    ResponseEntity<JobStatus> startFetch(@RequestParam(required = false) @Min(1) Long limit)
+            throws JobExecutionException {
         var execution = launcher.start(limit);
         return ResponseEntity.accepted()
                 .location(URI.create("/api/v1/admin/jobs/" + execution.getId()))
@@ -39,6 +38,8 @@ class CoverController {
     @DeleteMapping("/api/v1/admin/books/{bookId}/cover")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void remove(@PathVariable UUID bookId) {
-        removal.remove(bookId);
+        if (!removal.remove(bookId)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No book with this ID.");
+        }
     }
 }

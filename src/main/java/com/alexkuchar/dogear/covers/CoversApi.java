@@ -25,14 +25,14 @@ class CoversApi {
         throttle.acquire();
         try {
             return http.get()
-                    .uri("/b/id/{id}-{size}.jpg?default=false", coverId, size.suffix())
+                    .uri("/b/id/{key}?default=false", size.key(coverId))
                     .exchange((request, response) -> {
                         if (response.getStatusCode().isSameCodeAs(HttpStatus.NOT_FOUND)) {
                             return Optional.<CoverImage>empty();
                         }
                         if (!response.getStatusCode().is2xxSuccessful()) {
                             throw new CoverFetchFailedException(
-                                    "Covers API answered " + response.getStatusCode() + " for cover " + coverId, null);
+                                    "Covers API answered " + response.getStatusCode() + " for cover " + coverId);
                         }
                         var contentType = Optional.ofNullable(response.getHeaders().getContentType())
                                 .orElse(MediaType.IMAGE_JPEG);

@@ -7,6 +7,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.batch.core.configuration.annotation.StepScope;
 import org.springframework.batch.core.job.Job;
 import org.springframework.batch.core.job.builder.JobBuilder;
+import org.springframework.batch.core.listener.SkipListener;
 import org.springframework.batch.core.repository.JobRepository;
 import org.springframework.batch.core.step.builder.StepBuilder;
 import org.springframework.batch.infrastructure.item.ItemProcessor;
@@ -24,21 +25,16 @@ class CoverFetchJobConfiguration {
     static final String RUN_PARAMETER = "run";
 
     private static final Logger log = LoggerFactory.getLogger(CoverFetchJobConfiguration.class);
-    private static final int CHUNK_SIZE = 10;
+    private static final int CHUNK_SIZE = 1;
     private static final int PAGE_SIZE = 500;
 
     @Bean
     Job coverFetchJob(JobRepository jobRepository, PlatformTransactionManager transactionManager,
             ItemReader<BookCoverId> missingCoverReader, CoverFetcher fetcher) {
-        ItemProcessor<BookCoverId, BookCoverId> processor = book -> {
-            try {
-                fetcher.fetch(book);
-                return book;
-            } catch (CoverFetchFailedException exception) {
-                log.warn("Skipping the cover of book {}: {}", book.bookId(), exception.getMessage());
-                return null;
-            }
-        };
+        ItemProcessor<BookCoverId, BookCoverId> processor = book -> fetcher.fetch(book)
+                .filter(status -> status == CoverStatus.STORED)
+                .map(status -> book)
+                .orElse(null);
         return new JobBuilder(JOB_NAME, jobRepository)
                 .preventRestart()
                 .start(new StepBuilder("fetchCovers", jobRepository)
@@ -48,6 +44,16 @@ class CoverFetchJobConfiguration {
                         .writer(chunk -> {
                         })
                         .transactionManager(transactionManager)
+                        .faultTolerant()
+                        .skip(CoverFetchFailedException.class)
+                        .skipLimit(Long.MAX_VALUE)
+                        .skipListener(new SkipListener<>() {
+                            @Override
+                            public void onSkipInProcess(BookCoverId book, Throwable failure) {
+                                log.warn("Could not fetch the cover of book {}: {}", book.bookId(),
+                                        failure.getMessage());
+                            }
+                        })
                         .build())
                 .build();
     }

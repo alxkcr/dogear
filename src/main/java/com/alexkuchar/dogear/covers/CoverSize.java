@@ -11,10 +11,6 @@ enum CoverSize {
         this.suffix = suffix;
     }
 
-    String suffix() {
-        return suffix;
-    }
-
     String key(long coverId) {
         return coverId + "-" + suffix + ".jpg";
     }

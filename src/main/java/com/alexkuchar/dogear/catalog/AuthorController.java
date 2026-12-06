@@ -46,7 +46,8 @@ class AuthorController {
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
         var pageable = PageRequest.of(page, size, BookSummary.BY_TITLE);
-        return BookSummary.pageOf(books.findByAuthorKeysContaining(find(id).openLibraryKey(), pageable), bookAuthors, bookCovers);
+        return BookSummary.pageOf(books.findByAuthorKeysContaining(find(id).openLibraryKey(), pageable), bookAuthors,
+                bookCovers);
     }
 
     private Author find(UUID id) {

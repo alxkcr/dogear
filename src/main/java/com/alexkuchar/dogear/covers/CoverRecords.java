@@ -33,8 +33,7 @@ class CoverRecords {
     void record(UUID bookId, Long coverId, CoverStatus status) {
         jdbc.sql("""
                 INSERT INTO covers (book_id, cover_id, status, updated_at)
-                SELECT :bookId, :coverId, :status, :now
-                WHERE EXISTS (SELECT 1 FROM books WHERE id = :bookId)
+                VALUES (:bookId, :coverId, :status, :now)
                 ON CONFLICT (book_id) DO UPDATE
                 SET cover_id = EXCLUDED.cover_id, status = EXCLUDED.status, updated_at = EXCLUDED.updated_at
                 WHERE covers.status <> 'REMOVED' OR EXCLUDED.status = 'REMOVED'
@@ -42,6 +41,25 @@ class CoverRecords {
                 .param("bookId", bookId)
                 .param("coverId", coverId)
                 .param("status", status.name())
+                .param("now", Timestamp.from(clock.instant()))
+                .update();
+    }
+
+    boolean isRemoved(long coverId) {
+        return jdbc.sql("SELECT EXISTS (SELECT 1 FROM covers WHERE cover_id = :coverId AND status = 'REMOVED')")
+                .param("coverId", coverId)
+                .query(Boolean.class)
+                .single();
+    }
+
+    void lock(long coverId) {
+        jdbc.sql("SELECT pg_advisory_xact_lock(:coverId)").param("coverId", coverId).query().singleValue();
+    }
+
+    void markCoverRemoved(long coverId) {
+        lock(coverId);
+        jdbc.sql("UPDATE covers SET status = 'REMOVED', updated_at = :now WHERE cover_id = :coverId")
+                .param("coverId", coverId)
                 .param("now", Timestamp.from(clock.instant()))
                 .update();
     }

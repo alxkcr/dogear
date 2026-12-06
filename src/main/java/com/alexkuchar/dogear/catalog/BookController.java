@@ -71,7 +71,8 @@ class BookController {
     private BookResponse bookResponse(Book book) {
         return new BookResponse(book.id(), book.openLibraryKey(), book.title(),
                 bookAuthors.byBookId(Set.of(book)).get(book.id()), book.description(), book.firstPublishYear(),
-                book.sortedGenres(), List.copyOf(book.subjects()), bookCovers.byBookId(Set.of(book.id())).get(book.id()));
+                book.sortedGenres(), List.copyOf(book.subjects()),
+                bookCovers.byBookId(Set.of(book.id())).get(book.id()));
     }
 
     record BookResponse(

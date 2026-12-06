@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
@@ -16,6 +17,8 @@ import org.springframework.stereotype.Component;
 public class CatalogBooks {
 
     private static final UUID BEFORE_ALL_IDS = new UUID(0, 0);
+    private static final RowMapper<BookCoverId> BOOK_COVER_ID = (rs, row) ->
+            new BookCoverId(rs.getObject("id", UUID.class), rs.getObject("cover_id", Long.class));
 
     private final JdbcClient jdbc;
 
@@ -62,16 +65,14 @@ public class CatalogBooks {
                 """)
                 .param("after", after == null ? BEFORE_ALL_IDS : after)
                 .param("limit", limit)
-                .query((rs, row) -> new BookCoverId(rs.getObject("id", UUID.class),
-                        rs.getObject("cover_id", Long.class)))
+                .query(BOOK_COVER_ID)
                 .list();
     }
 
     public Optional<BookCoverId> coverIdOf(UUID bookId) {
         return jdbc.sql("SELECT id, cover_ids[1] AS cover_id FROM books WHERE id = :id")
                 .param("id", bookId)
-                .query((rs, row) -> new BookCoverId(rs.getObject("id", UUID.class),
-                        rs.getObject("cover_id", Long.class)))
+                .query(BOOK_COVER_ID)
                 .optional();
     }
 

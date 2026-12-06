@@ -15,6 +15,9 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.s3.S3Client;
 
+import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
+import static com.github.tomakehurst.wiremock.client.WireMock.get;
+import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import static io.restassured.RestAssured.given;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.equalTo;
@@ -94,7 +97,7 @@ class CoversApiTest extends CatalogApiTest {
         var times = CoversApiServer.requestTimes();
         assertThat(times).hasSize(6);
         for (var i = 1; i < times.size(); i++) {
-            assertThat(Duration.between(times.get(i - 1), times.get(i))).isGreaterThan(Duration.ofMillis(900));
+            assertThat(Duration.between(times.get(i - 1), times.get(i))).isGreaterThanOrEqualTo(Duration.ofMillis(980));
         }
     }
 
@@ -111,6 +114,8 @@ class CoversApiTest extends CatalogApiTest {
         var status = runCoverJob(3);
 
         assertThat(status.getInt("steps[0].readCount")).isEqualTo(3);
+        assertThat(status.getInt("steps[0].writeCount")).isEqualTo(2);
+        assertThat(status.getInt("steps[0].filterCount")).isEqualTo(1);
         assertThat(CoversApiServer.requestedPaths()).containsExactly(
                 CoversApiServer.path(notOnOpenLibrary.coverId(), "M"),
                 CoversApiServer.path(fetched.coverId(), "M"),
@@ -132,6 +137,26 @@ class CoversApiTest extends CatalogApiTest {
                 CoversApiServer.path(alreadyInBucket.coverId(), "M"),
                 CoversApiServer.path(notOnOpenLibrary.coverId(), "M"),
                 CoversApiServer.path(fetched.coverId(), "M"));
+    }
+
+    @Test
+    void aFailedFetchIsReportedAndTriedAgainOnTheNextRun() {
+        var candidate = candidates(1).getFirst();
+        CoversApiServer.SERVER.stubFor(get(urlPathEqualTo(CoversApiServer.path(candidate.coverId(), "M")))
+                .willReturn(aResponse().withStatus(503)));
+
+        var failed = runCoverJob(1);
+
+        assertThat(failed.getString("status")).isEqualTo("COMPLETED");
+        assertThat(failed.getInt("steps[0].skipCount")).isEqualTo(1);
+        assertThat(failed.getInt("steps[0].writeCount")).isZero();
+
+        CoversApiServer.serveCover(candidate.coverId());
+        var retried = runCoverJob(1);
+
+        assertThat(retried.getInt("steps[0].writeCount")).isEqualTo(1);
+        assertThat(coverOf(candidate).getString("medium"))
+                .isEqualTo(publicBaseUrl + "/" + candidate.coverId() + "-M.jpg");
     }
 
     @Test
