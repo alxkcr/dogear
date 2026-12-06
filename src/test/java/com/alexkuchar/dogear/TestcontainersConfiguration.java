@@ -2,6 +2,7 @@ package com.alexkuchar.dogear;
 
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.Map;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.Bean;
@@ -70,14 +71,17 @@ public class TestcontainersConfiguration {
 
     @Bean
     DynamicPropertyRegistrar siloProperties() {
+        return registry -> coverStorageProperties().forEach((name, value) -> registry.add(name, () -> value));
+    }
+
+    public static Map<String, String> coverStorageProperties() {
         SILO.start();
-        return registry -> {
-            registry.add("dogear.covers.storage.endpoint", SILO::getS3URL);
-            registry.add("dogear.covers.storage.bucket", () -> COVERS_BUCKET);
-            registry.add("dogear.covers.storage.access-key", SILO::getUserName);
-            registry.add("dogear.covers.storage.secret-key", SILO::getPassword);
-            registry.add("dogear.covers.storage.initialize-bucket", () -> true);
-            registry.add("dogear.covers.public-base-url", () -> SILO.getS3URL() + "/" + COVERS_BUCKET);
-        };
+        return Map.of(
+                "dogear.covers.storage.endpoint", SILO.getS3URL(),
+                "dogear.covers.storage.bucket", COVERS_BUCKET,
+                "dogear.covers.storage.access-key", SILO.getUserName(),
+                "dogear.covers.storage.secret-key", SILO.getPassword(),
+                "dogear.covers.storage.initialize-bucket", "true",
+                "dogear.covers.public-base-url", SILO.getS3URL() + "/" + COVERS_BUCKET);
     }
 }
