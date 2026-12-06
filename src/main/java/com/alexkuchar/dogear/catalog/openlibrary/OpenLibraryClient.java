@@ -20,10 +20,10 @@ public class OpenLibraryClient {
     }
 
     public Optional<JsonNode> editionByIsbn(String isbn13) {
-        return record("/isbn/" + isbn13);
+        return byKey("/isbn/" + isbn13);
     }
 
-    public Optional<JsonNode> record(String key) {
+    public Optional<JsonNode> byKey(String key) {
         try {
             return circuitBreaker.executeSupplier(() -> fetch(key + ".json"));
         } catch (CallNotPermittedException | RestClientException | HttpMessageNotReadableException exception) {

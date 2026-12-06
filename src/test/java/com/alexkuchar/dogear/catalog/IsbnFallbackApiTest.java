@@ -109,6 +109,23 @@ class IsbnFallbackApiTest extends CatalogApiTest {
     }
 
     @Test
+    void aRedirectedWorkIsStoredUnderItsTargetKey() {
+        serveOpenLibraryRecords();
+        SERVER.stubFor(get(urlPathEqualTo("/isbn/9783161484124.json"))
+                .willReturn(aResponse().withStatus(302).withHeader("Location", "/books/OL9999003M.json")));
+        serveJson("/books/OL9999003M.json", "edition-OL9999003M.json");
+        serveJson("/works/OL9999009W.json", "work-OL9999009W.json");
+
+        given()
+                .auth().oauth2(userAccessToken())
+                .when().get("/api/v1/books/isbn/{isbn}", "9783161484124")
+                .then().statusCode(200)
+                .body("edition.openLibraryKey", equalTo("/books/OL9999003M"))
+                .body("book.openLibraryKey", equalTo("/works/OL9999001W"))
+                .body("book.title", equalTo("Die Vermessung der Stille"));
+    }
+
+    @Test
     void anIsbnOpenLibraryDoesNotKnowIsNotFound() {
         SERVER.stubFor(get(urlPathEqualTo("/isbn/9780306406157.json")).willReturn(aResponse().withStatus(404)));
 

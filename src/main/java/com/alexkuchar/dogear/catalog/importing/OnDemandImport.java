@@ -33,7 +33,7 @@ public class OnDemandImport {
             return false;
         }
         var work = resolve(edition.workKeys().getFirst()).map(DumpRecords::work).orElse(null);
-        if (work == null || work.key() == null || work.title() == null) {
+        if (work == null || !work.isComplete()) {
             return false;
         }
         var authors = new ArrayList<AuthorRecord>();
@@ -42,10 +42,8 @@ public class OnDemandImport {
                     .filter(author -> author.key() != null && author.name() != null)
                     .ifPresent(authors::add);
         }
-        var linkedWork = new WorkRecord(work.key(), work.title(), work.description(), work.subjects(),
-                work.coverIds(), authors.stream().map(AuthorRecord::key).distinct().toList(),
-                work.firstPublishYear());
-        var withIsbn = withIsbn(edition, isbn13);
+        var linkedWork = work.withAuthorKeys(authors.stream().map(AuthorRecord::key).distinct().toList());
+        var withIsbn = edition.withIsbn(isbn13);
         transaction.executeWithoutResult(status -> store.saveOnDemand(linkedWork, authors, withIsbn)
                 .ifPresent(bookId -> events.publishEvent(new BookPersisted(bookId, linkedWork.key()))));
         return true;
@@ -54,7 +52,7 @@ public class OnDemandImport {
     private Optional<JsonNode> resolve(String key) {
         var current = key;
         for (var hop = 0; hop <= MAX_REDIRECT_HOPS; hop++) {
-            var record = openLibrary.record(current);
+            var record = openLibrary.byKey(current);
             var target = record.map(DumpRecords::redirectTarget).orElse(null);
             if (target == null) {
                 return record;
@@ -62,15 +60,5 @@ public class OnDemandImport {
             current = target;
         }
         return Optional.empty();
-    }
-
-    private static EditionRecord withIsbn(EditionRecord edition, String isbn13) {
-        if (edition.isbns().contains(isbn13)) {
-            return edition;
-        }
-        var isbns = new ArrayList<>(edition.isbns());
-        isbns.add(isbn13);
-        return new EditionRecord(edition.key(), edition.workKeys(), isbns, edition.publisher(), edition.language(),
-                edition.publishDate(), edition.publishYear(), edition.pageCount());
     }
 }

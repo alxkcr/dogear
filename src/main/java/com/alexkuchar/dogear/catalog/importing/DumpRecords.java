@@ -133,7 +133,7 @@ final class DumpRecords {
         if (!line.startsWith("/type/redirect\t")) {
             return null;
         }
-        var location = text(json(line).path("location"));
+        var location = redirectTarget(json(line));
         return location == null ? null : new Redirect(key(line), location);
     }
 
