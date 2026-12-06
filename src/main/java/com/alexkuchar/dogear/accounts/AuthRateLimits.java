@@ -12,6 +12,11 @@ final class AuthRateLimits {
             new RateLimit("verification-resend-email", 3, Duration.ofHours(1));
     static final RateLimit VERIFICATION_RESEND_PER_IP =
             new RateLimit("verification-resend-ip", 20, Duration.ofHours(1));
+    static final RateLimit PASSWORD_RESET_PER_EMAIL = new RateLimit("password-reset-email", 3, Duration.ofHours(1));
+    static final RateLimit PASSWORD_RESET_PER_IP = new RateLimit("password-reset-ip", 20, Duration.ofHours(1));
+    static final RateLimit PASSWORD_RESET_CONFIRM_PER_IP =
+            new RateLimit("password-reset-confirm-ip", 20, Duration.ofHours(1));
+    static final RateLimit PASSWORD_CHANGE_PER_USER = new RateLimit("password-change-user", 5, Duration.ofMinutes(15));
 
     private AuthRateLimits() {
     }

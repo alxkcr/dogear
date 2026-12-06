@@ -1,6 +1,8 @@
 package com.alexkuchar.dogear.catalog.importing;
 
+import com.alexkuchar.dogear.catalog.Isbn;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.regex.Pattern;
 import tools.jackson.databind.JsonNode;
@@ -88,7 +90,7 @@ final class DumpRecords {
         return new EditionRecord(
                 key(line),
                 workKeys,
-                isbn13(json),
+                isbns(json),
                 first(strings(json.path("publishers"))),
                 language == null ? null : language.substring(language.lastIndexOf('/') + 1),
                 publishDate,
@@ -122,16 +124,17 @@ final class DumpRecords {
         return JSON.readTree(line.substring(start));
     }
 
-    private static String isbn13(JsonNode json) {
+    private static List<String> isbns(JsonNode json) {
+        var isbns = new LinkedHashSet<String>();
         for (var field : List.of("isbn_13", "isbn_10")) {
             for (var value : strings(json.path(field))) {
                 var isbn = Isbn.toIsbn13(value);
                 if (isbn != null) {
-                    return isbn;
+                    isbns.add(isbn);
                 }
             }
         }
-        return null;
+        return List.copyOf(isbns);
     }
 
     private static Integer year(String date) {
