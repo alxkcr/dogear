@@ -1,0 +1,21 @@
+package com.alexkuchar.dogear.accounts;
+
+import java.time.Instant;
+import java.util.Optional;
+import java.util.UUID;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+
+interface LinkedIdentityRepository extends JpaRepository<LinkedIdentity, UUID> {
+
+    Optional<LinkedIdentity> findByProviderAndSubject(IdentityProvider provider, String subject);
+
+    @Modifying
+    @Query(nativeQuery = true, value = """
+            INSERT INTO linked_identities (id, user_id, provider, subject, created_at)
+            VALUES (:id, :userId, :provider, :subject, :createdAt)
+            ON CONFLICT (provider, subject) DO NOTHING
+            """)
+    int insertUnlessLinked(UUID id, UUID userId, String provider, String subject, Instant createdAt);
+}

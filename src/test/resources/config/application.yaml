@@ -8,5 +8,9 @@ dogear:
   catalog:
     import:
       top-works: 1000
+  google:
+    client-ids:
+      - dogear-test-android.apps.googleusercontent.com
+      - dogear-test-ios.apps.googleusercontent.com
   open-library:
     read-timeout: 1s
