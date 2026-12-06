@@ -37,6 +37,11 @@ dogear:
   mail:
     from: noreply@alexkuchar.com
     link-base-url: http://localhost:8080
+  covers:
+    public-base-url: http://localhost:9000/dogear-covers
+    storage:
+      endpoint: http://localhost:9000
+      bucket: dogear-covers
 
 server:
   forward-headers-strategy: native

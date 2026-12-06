@@ -21,11 +21,14 @@ class AuthorController {
     private final AuthorRepository authors;
     private final BookRepository books;
     private final BookAuthors bookAuthors;
+    private final BookCovers bookCovers;
 
-    AuthorController(AuthorRepository authors, BookRepository books, BookAuthors bookAuthors) {
+    AuthorController(AuthorRepository authors, BookRepository books, BookAuthors bookAuthors,
+            BookCovers bookCovers) {
         this.authors = authors;
         this.books = books;
         this.bookAuthors = bookAuthors;
+        this.bookCovers = bookCovers;
     }
 
     @GetMapping("/{id}")
@@ -43,7 +46,7 @@ class AuthorController {
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
         var pageable = PageRequest.of(page, size, BookSummary.BY_TITLE);
-        return BookSummary.pageOf(books.findByAuthorKeysContaining(find(id).openLibraryKey(), pageable), bookAuthors);
+        return BookSummary.pageOf(books.findByAuthorKeysContaining(find(id).openLibraryKey(), pageable), bookAuthors, bookCovers);
     }
 
     private Author find(UUID id) {
