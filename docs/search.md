@@ -15,7 +15,21 @@ curl -H "Authorization: Bearer $TOKEN" "http://localhost:8080/api/v1/books/searc
 | `language` | Language code of any of the Book's Editions, as Open Library writes it (`eng`, `ger`, `spa`, ...). |
 | `page`, `size` | Zero-based page and page size (1–100). Only the first 10,000 results can be paged through. |
 
-The response is a page of Books with their authors, genres and Edition languages. Before the first index is built, search answers an empty page.
+The response is a page of Books with their authors, genres and Edition languages. Every result carries `source`: `dogear` for a local Book, `openlibrary` for an Open Library fallback result. Before the first index is built, search answers an empty page.
+
+## Open Library fallback
+
+When a search with `q` and without `genre` finds fewer than 5 local Books, `BookSearch` asks Open Library's `/search.json` for up to 10 works (`OpenLibrarySearch` in the catalog), passing `language` on. Works already in the catalog are dropped, the rest are appended after the local results and the page and total are computed over the combined list. Fallback results have no `id` and no genres; they carry `openLibraryKey` (`/works/OL…W`), title, author names, first publication year and languages. A genre filter keeps the search local, because Open Library results have no Dogear genres to filter on.
+
+Opening a fallback result persists it:
+
+```sh
+curl -H "Authorization: Bearer $TOKEN" "http://localhost:8080/api/v1/books/open-library/works/OL27448W"
+```
+
+The path is `/api/v1/books/open-library` followed by the result's `openLibraryKey`. A known work answers the local Book; otherwise the work and its authors are fetched and stored like an ISBN fallback (see [catalog import](catalog-import.md#on-demand-import)), without an Edition. The answer is the Dogear Book, the same shape as `GET /api/v1/books/{id}`. A work Open Library doesn't know is 404, a malformed key 400 and an unreachable Open Library 503.
+
+The fallback uses the same client and circuit breaker as the ISBN lookup. If Open Library fails, times out or the breaker is open, search answers the local results only.
 
 ## Matching
 
