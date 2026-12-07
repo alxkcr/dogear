@@ -19,7 +19,7 @@ The response is a page of Books with their authors, genres and Edition languages
 
 ## Open Library fallback
 
-When a search with `q` and without `genre` finds fewer than 5 local Books, `BookSearch` asks Open Library's `/search.json` for up to 10 works (`OpenLibrarySearch` in the catalog), passing `language` on. Works already in the catalog are dropped, the rest are appended after the local results and the page and total are computed over the combined list. Fallback results have no `id` and no genres; they carry `openLibraryKey` (`/works/OL…W`), title, author names, first publication year and languages. A genre filter keeps the search local, because Open Library results have no Dogear genres to filter on.
+When a search with `q` and without `genre` finds fewer than 5 local Books, `BookSearch` asks Open Library's `/search.json` for up to 10 works (`OpenLibrarySearch` in the catalog), passing `language` on. Works that are already among the local results are dropped, the rest are appended after the local results and the page and total are computed over the combined list. Fallback results have no `id` and no genres; they carry `openLibraryKey` (`/works/OL…W`), title, author names, first publication year and languages. A genre filter keeps the search local, because Open Library results have no Dogear genres to filter on.
 
 Opening a fallback result persists it:
 
