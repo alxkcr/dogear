@@ -90,6 +90,7 @@ class Shelf {
                 .collect(Collectors.toMap(CatalogBook::id, Function.identity()));
         var covers = bookCovers.byBookId(bookIds);
         return shelved.stream()
+                .filter(entry -> books.containsKey(entry.bookId()))
                 .map(entry -> new Entry(books.get(entry.bookId()), covers.get(entry.bookId()), entry.status(),
                         entry.createdAt(), entry.updatedAt()))
                 .toList();
