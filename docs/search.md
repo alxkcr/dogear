@@ -41,7 +41,7 @@ One index, one language-agnostic analysis chain (`src/main/resources/search/book
 | `title.prefix`, `authors.name.prefix` | the same plus an edge-n-gram filter (2–20) at index time | Search as you type (`hunger gam`) |
 | `authors.name.phonetic` | the same plus Double Metaphone | Author names that sound alike (`Tolkein`, `Kwelo` finds Coelho) |
 
-Exact title matches weigh most, then authors, prefixes and phonetic matches. A small boost of `log(1 + averageRating)` is added to the score. Average ratings come from reviews, which don't exist yet, so the boost is zero for now and results leave the rating out. Results are their own `SearchResult` shape, not the index document.
+Exact title matches weigh most, then authors, prefixes and phonetic matches. A small boost of `log(1 + averageRating)` is added to the score. Average ratings come from reviews (see [Reviews](reviews.md)); a Book without reviews gets no boost. Dogear results carry `averageRating` and `reviewCount`; Open Library results leave them out. Results are their own `SearchResult` shape, not the index document.
 
 Phonetic matching needs the `analysis-phonetic` plugin. `docker/elasticsearch/Dockerfile` installs it on top of `elasticsearch:9.5.6`; Compose and the Testcontainers tests both build that image.
 
