@@ -128,7 +128,6 @@ src/main/java/com/alexkuchar/dogear/
 - [Local setup](docs/local-setup.md)
 - [Catalog import](docs/catalog-import.md)
 - [Search](docs/search.md)
-- [Shelf](docs/shelf.md)
 - [Reviews](docs/reviews.md)
 - [Covers](docs/covers.md)
 - [Social login](docs/social-login.md)

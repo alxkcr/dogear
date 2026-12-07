@@ -48,6 +48,8 @@ Every Book has an `averageRating` (two decimals, `null` without reviews) and a `
 
 Posting, updating or deleting a review publishes `ReviewPosted`, `ReviewEdited` or `ReviewDeleted`. A listener in the `reviews` module recomputes the Book's average and count from the `reviews` table and hands them to the catalog's `BookRatings`, which stores them on the Book and publishes `BookUpdated` when they change. The search index then picks up the new values like any other Book change (see [Search](search.md)).
 
+The index mapping is strict and gained a `reviewCount` field. After deploying this change, run a reindex (`POST /api/v1/admin/search-reindex`); until then, live index updates fail and stay queued for retry.
+
 The listener runs through the Spring Modulith event publication registry, so an update survives a crash and is retried. It recomputes from the table instead of adding deltas, and it takes a per-Book advisory lock, so retries and concurrent reviews can't leave the numbers wrong. The numbers lag the review by the time the listener takes, usually well under a second.
 
 ## Storage
