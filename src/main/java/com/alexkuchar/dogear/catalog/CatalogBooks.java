@@ -4,6 +4,7 @@ import java.sql.Array;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -34,6 +35,10 @@ public class CatalogBooks {
 
     public Optional<CatalogBook> byId(UUID id) {
         return books("WHERE b.id = :id", Map.of("id", id)).stream().findFirst();
+    }
+
+    public List<CatalogBook> byIds(Collection<UUID> ids) {
+        return ids.isEmpty() ? List.of() : books("WHERE b.id IN (:ids)", Map.of("ids", ids));
     }
 
     private List<CatalogBook> books(String condition, Map<String, ?> params) {
