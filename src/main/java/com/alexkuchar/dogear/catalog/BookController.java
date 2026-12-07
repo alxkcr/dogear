@@ -60,7 +60,7 @@ class BookController {
     }
 
     @GetMapping("/open-library/works/{workId}")
-    BookResponse byOpenLibraryKey(@PathVariable @Pattern(regexp = "OL\\d{1,18}W") String workId) {
+    BookResponse byOpenLibraryKey(@PathVariable @Pattern(regexp = OpenLibrarySearch.WORK_ID) String workId) {
         var key = "/works/" + workId;
         return readOnly.execute(status -> books.findByOpenLibraryKey(key).map(this::bookResponse))
                 .or(() -> onDemandImport.importWork(key)

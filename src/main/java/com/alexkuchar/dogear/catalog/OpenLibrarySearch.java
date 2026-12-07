@@ -18,7 +18,8 @@ import tools.jackson.databind.JsonNode;
 public class OpenLibrarySearch {
 
     private static final Logger log = LoggerFactory.getLogger(OpenLibrarySearch.class);
-    private static final Pattern WORK_KEY = Pattern.compile("/works/OL\\d{1,18}W");
+    static final String WORK_ID = "OL\\d{1,18}W";
+    private static final Pattern WORK_KEY = Pattern.compile("/works/" + WORK_ID);
 
     private final OpenLibraryClient openLibrary;
     private final JdbcClient jdbc;
@@ -65,7 +66,7 @@ public class OpenLibrarySearch {
     }
 
     private static List<String> strings(JsonNode array) {
-        return array.valueStream().map(OpenLibrarySearch::text).filter(text -> text != null).toList();
+        return array.valueStream().map(OpenLibrarySearch::text).filter(Objects::nonNull).toList();
     }
 
     private static String text(JsonNode node) {
