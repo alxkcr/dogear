@@ -1,0 +1,79 @@
+package com.alexkuchar.dogear.reviews;
+
+import com.alexkuchar.dogear.accounts.UserAccounts;
+import com.alexkuchar.dogear.catalog.CatalogBooks;
+import com.alexkuchar.dogear.tracking.StartedBooks;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+import java.util.UUID;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+@Component
+class Reviews {
+
+    static final Sort NEWEST_FIRST = Sort.by(Sort.Order.desc("createdAt"), Sort.Order.asc("id"));
+
+    private final ReviewRepository reviews;
+    private final CatalogBooks catalogBooks;
+    private final UserAccounts userAccounts;
+    private final StartedBooks startedBooks;
+    private final Clock clock;
+
+    Reviews(ReviewRepository reviews, CatalogBooks catalogBooks, UserAccounts userAccounts,
+            StartedBooks startedBooks, Clock clock) {
+        this.reviews = reviews;
+        this.catalogBooks = catalogBooks;
+        this.userAccounts = userAccounts;
+        this.startedBooks = startedBooks;
+        this.clock = clock;
+    }
+
+    @Transactional
+    Authored post(UUID userId, UUID bookId, Review.Content content) {
+        requireReviewable(userId, bookId);
+        var review = reviews.save(new Review(userId, bookId, content, now()));
+        return withReviewers(List.of(review)).getFirst();
+    }
+
+    @Transactional(readOnly = true)
+    Page<Authored> ofBook(UUID bookId, Pageable pageable) {
+        requireBook(bookId);
+        var page = reviews.findByBookIdAndHiddenFalse(bookId, pageable);
+        return new PageImpl<>(withReviewers(page.getContent()), page.getPageable(), page.getTotalElements());
+    }
+
+    private void requireReviewable(UUID userId, UUID bookId) {
+        requireBook(bookId);
+        if (!userAccounts.emailVerified(userId)) {
+            throw ReviewProblems.emailNotVerified();
+        }
+        if (!startedBooks.hasStarted(userId, bookId)) {
+            throw ReviewProblems.bookNotStarted();
+        }
+    }
+
+    private void requireBook(UUID bookId) {
+        if (catalogBooks.byId(bookId).isEmpty()) {
+            throw ReviewProblems.bookNotFound();
+        }
+    }
+
+    private List<Authored> withReviewers(List<Review> page) {
+        var names = userAccounts.displayNames(page.stream().map(Review::userId).toList());
+        return page.stream().map(review -> new Authored(review, names.get(review.userId()))).toList();
+    }
+
+    private Instant now() {
+        return Instant.now(clock).truncatedTo(ChronoUnit.MICROS);
+    }
+
+    record Authored(Review review, String reviewerName) {
+    }
+}

@@ -1,0 +1,35 @@
+package com.alexkuchar.dogear.reviews;
+
+import java.net.URI;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
+import org.springframework.web.ErrorResponseException;
+
+final class ReviewProblems {
+
+    private static final String TYPE_BASE = "https://dogear.alexkuchar.com/problems/";
+
+    private ReviewProblems() {
+    }
+
+    static ErrorResponseException bookNotFound() {
+        return of(HttpStatus.NOT_FOUND, "book-not-found", "Book not found", "No book with this ID.");
+    }
+
+    static ErrorResponseException emailNotVerified() {
+        return of(HttpStatus.FORBIDDEN, "email-not-verified", "Email not verified",
+                "Verify your email address before writing reviews.");
+    }
+
+    static ErrorResponseException bookNotStarted() {
+        return of(HttpStatus.CONFLICT, "book-not-started", "Book not started",
+                "Only books on your shelf as READING, READ or DID_NOT_FINISH can be reviewed.");
+    }
+
+    private static ErrorResponseException of(HttpStatus status, String type, String title, String detail) {
+        var problem = ProblemDetail.forStatusAndDetail(status, detail);
+        problem.setType(URI.create(TYPE_BASE + type));
+        problem.setTitle(title);
+        return new ErrorResponseException(status, problem, null);
+    }
+}

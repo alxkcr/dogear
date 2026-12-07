@@ -1,0 +1,28 @@
+package com.alexkuchar.dogear.accounts;
+
+import java.util.Collection;
+import java.util.Map;
+import java.util.UUID;
+import java.util.stream.Collectors;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+@Component
+public class UserAccounts {
+
+    private final UserRepository users;
+
+    UserAccounts(UserRepository users) {
+        this.users = users;
+    }
+
+    @Transactional(readOnly = true)
+    public boolean emailVerified(UUID userId) {
+        return users.findById(userId).map(User::emailVerified).orElse(false);
+    }
+
+    @Transactional(readOnly = true)
+    public Map<UUID, String> displayNames(Collection<UUID> userIds) {
+        return users.findAllById(userIds).stream().collect(Collectors.toMap(User::id, User::displayName));
+    }
+}
