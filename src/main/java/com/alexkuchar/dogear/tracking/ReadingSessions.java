@@ -99,7 +99,7 @@ class ReadingSessions {
         var edition = catalogBooks.edition(bookId, requested.editionId())
                 .orElseThrow(TrackingProblems::editionNotFound);
         var totalPages = requested.totalPages() != null ? requested.totalPages() : edition.pageCount();
-        if (totalPages == null) {
+        if (totalPages == null || totalPages <= 0) {
             throw TrackingProblems.totalPagesRequired();
         }
         return new PageCount(edition.id(), totalPages);

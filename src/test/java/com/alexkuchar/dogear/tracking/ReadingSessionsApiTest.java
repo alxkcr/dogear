@@ -226,6 +226,21 @@ class ReadingSessionsApiTest extends CatalogApiTest {
     }
 
     @Test
+    void anEditionWithANonPositivePageCountGivesNoTotal() {
+        var reader = userAccessToken();
+        var dune = bookId(DUNE);
+        var edition = editionWithoutPageCount(dune);
+        jdbc.sql("UPDATE editions SET page_count = 0 WHERE id = ?").param(edition).update();
+        try {
+            add(reader, dune, Map.of("status", "READING", "editionId", edition))
+                    .then().statusCode(422)
+                    .body("type", equalTo(PROBLEMS + "total-pages-required"));
+        } finally {
+            jdbc.sql("UPDATE editions SET page_count = NULL WHERE id = ?").param(edition).update();
+        }
+    }
+
+    @Test
     void anEditionOfAnotherBookIsNotFound() {
         add(userAccessToken(), bookId(THE_SHINING),
                 Map.of("status", "READING", "editionId", editionWithIsbn("9786064312617")))
