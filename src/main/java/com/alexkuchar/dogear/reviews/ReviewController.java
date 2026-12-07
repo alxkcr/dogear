@@ -12,9 +12,11 @@ import org.springframework.data.web.PagedModel;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -45,6 +47,23 @@ class ReviewController {
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
         var pageable = PageRequest.of(page, size, Reviews.NEWEST_FIRST);
         return new PagedModel<>(reviews.ofBook(bookId, pageable).map(ReviewResponse::of));
+    }
+
+    @GetMapping("/api/v1/me/reviews/{bookId}")
+    ReviewResponse own(@PathVariable UUID bookId, @AuthenticationPrincipal Jwt jwt) {
+        return ReviewResponse.of(reviews.get(userId(jwt), bookId));
+    }
+
+    @PutMapping("/api/v1/me/reviews/{bookId}")
+    ReviewResponse update(@PathVariable UUID bookId, @Valid @RequestBody ReviewRequest request,
+            @AuthenticationPrincipal Jwt jwt) {
+        return ReviewResponse.of(reviews.update(userId(jwt), bookId, request.content()));
+    }
+
+    @DeleteMapping("/api/v1/me/reviews/{bookId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void delete(@PathVariable UUID bookId, @AuthenticationPrincipal Jwt jwt) {
+        reviews.delete(userId(jwt), bookId);
     }
 
     private static UUID userId(Jwt jwt) {

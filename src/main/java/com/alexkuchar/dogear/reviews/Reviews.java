@@ -38,8 +38,31 @@ class Reviews {
     @Transactional
     Authored post(UUID userId, UUID bookId, Review.Content content) {
         requireReviewable(userId, bookId);
-        var review = reviews.save(new Review(userId, bookId, content, now()));
-        return withReviewers(List.of(review)).getFirst();
+        if (reviews.insertUnlessReviewed(UUID.randomUUID(), userId, bookId, content.rating(), content.text(),
+                content.spoiler(), now()) == 0) {
+            throw ReviewProblems.alreadyReviewed();
+        }
+        return withReviewer(own(userId, bookId));
+    }
+
+    @Transactional(readOnly = true)
+    Authored get(UUID userId, UUID bookId) {
+        return withReviewer(own(userId, bookId));
+    }
+
+    @Transactional
+    Authored update(UUID userId, UUID bookId, Review.Content content) {
+        var review = own(userId, bookId);
+        requireReviewable(userId, bookId);
+        review.edit(content, now());
+        return withReviewer(review);
+    }
+
+    @Transactional
+    void delete(UUID userId, UUID bookId) {
+        if (reviews.deleteByUserIdAndBookId(userId, bookId) == 0) {
+            throw ReviewProblems.reviewNotFound();
+        }
     }
 
     @Transactional(readOnly = true)
@@ -63,6 +86,14 @@ class Reviews {
         if (catalogBooks.byId(bookId).isEmpty()) {
             throw ReviewProblems.bookNotFound();
         }
+    }
+
+    private Review own(UUID userId, UUID bookId) {
+        return reviews.findByUserIdAndBookId(userId, bookId).orElseThrow(ReviewProblems::reviewNotFound);
+    }
+
+    private Authored withReviewer(Review review) {
+        return withReviewers(List.of(review)).getFirst();
     }
 
     private List<Authored> withReviewers(List<Review> page) {

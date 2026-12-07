@@ -26,6 +26,16 @@ final class ReviewProblems {
                 "Only books on your shelf as READING, READ or DID_NOT_FINISH can be reviewed.");
     }
 
+    static ErrorResponseException alreadyReviewed() {
+        return of(HttpStatus.CONFLICT, "review-already-exists", "Review already exists",
+                "You have already reviewed this book. Update your review instead.");
+    }
+
+    static ErrorResponseException reviewNotFound() {
+        return of(HttpStatus.NOT_FOUND, "review-not-found", "Review not found",
+                "You have not reviewed this book.");
+    }
+
     private static ErrorResponseException of(HttpStatus status, String type, String title, String detail) {
         var problem = ProblemDetail.forStatusAndDetail(status, detail);
         problem.setType(URI.create(TYPE_BASE + type));

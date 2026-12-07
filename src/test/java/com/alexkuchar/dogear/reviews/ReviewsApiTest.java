@@ -1,11 +1,14 @@
 package com.alexkuchar.dogear.reviews;
 
 import com.alexkuchar.dogear.Mailpit;
+import com.alexkuchar.dogear.MutableClock;
 import com.alexkuchar.dogear.catalog.CatalogApiTest;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 import java.net.URI;
+import java.time.Duration;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.regex.Pattern;
@@ -19,7 +22,9 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import static io.restassured.RestAssured.given;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.nullValue;
 
 class ReviewsApiTest extends CatalogApiTest {
@@ -27,12 +32,18 @@ class ReviewsApiTest extends CatalogApiTest {
     private static final Pattern VERIFICATION_LINK = Pattern.compile("https://dogear\\.test/\\S+");
     private static final String DUNE = "/works/OL893414W";
     private static final String MOBY_DICK = "/works/OL102749W";
+    private static final String FAHRENHEIT_451 = "/works/OL103123W";
+    private static final String CANDIDE = "/works/OL100672W";
+    private static final String JANE_EYRE = "/works/OL1095427W";
 
     @Autowired
     private JdbcClient jdbc;
 
     @Autowired
     private Mailpit mailpit;
+
+    @Autowired
+    private MutableClock clock;
 
     @BeforeEach
     void importCatalogOnce() {
@@ -113,6 +124,93 @@ class ReviewsApiTest extends CatalogApiTest {
                 .body("type", equalTo("https://dogear.alexkuchar.com/problems/book-not-started"));
     }
 
+    @Test
+    void aReaderCanReviewABookOnlyOnce() {
+        var reader = verifiedReader();
+        var book = bookId(FAHRENHEIT_451);
+        shelve(reader, book, "READ");
+        post(reader, book, review(4, "First take.", false)).then().statusCode(201);
+
+        post(reader, book, review(2, "Second take.", false))
+                .then().statusCode(409)
+                .contentType("application/problem+json")
+                .body("type", equalTo("https://dogear.alexkuchar.com/problems/review-already-exists"));
+
+        reviewsOf(reader, book, Map.of())
+                .then().statusCode(200)
+                .body("content.text", contains("First take."));
+    }
+
+    @Test
+    void aReaderCanUpdateTheirReview() {
+        var reader = verifiedReader();
+        var book = bookId(CANDIDE);
+        shelve(reader, book, "READING");
+        var createdAt = post(reader, book, review(2, "Too cheerful.", false))
+                .then().statusCode(201)
+                .extract().path("createdAt");
+        clock.advance(Duration.ofMinutes(5));
+
+        update(reader, book, review(5, "Il faut cultiver notre jardin.", true))
+                .then().statusCode(200)
+                .body("rating", equalTo(5))
+                .body("text", equalTo("Il faut cultiver notre jardin."))
+                .body("spoiler", equalTo(true))
+                .body("createdAt", equalTo(createdAt))
+                .body("updatedAt", not(equalTo(createdAt)));
+
+        own(reader, book)
+                .then().statusCode(200)
+                .body("rating", equalTo(5))
+                .body("text", equalTo("Il faut cultiver notre jardin."));
+        reviewsOf(reader, book, Map.of())
+                .then().statusCode(200)
+                .body("content.rating", contains(5));
+    }
+
+    @Test
+    void aReaderCanDeleteTheirReviewAndWriteANewOne() {
+        var reader = verifiedReader();
+        var book = bookId(JANE_EYRE);
+        shelve(reader, book, "READ");
+        post(reader, book, review(3, "Reader, I reviewed it.", false)).then().statusCode(201);
+
+        delete(reader, book).then().statusCode(204);
+
+        own(reader, book).then().statusCode(404);
+        reviewsOf(reader, book, Map.of()).then().statusCode(200).body("content", empty());
+        post(reader, book, review(4, "On second thought.", false)).then().statusCode(201);
+    }
+
+    @Test
+    void readersCannotTouchAReviewTheyHaveNotWritten() {
+        var author = verifiedReader();
+        var other = verifiedReader();
+        var book = bookId(DUNE);
+        shelve(author, book, "READ");
+        post(author, book, review(5, "Mine.", false)).then().statusCode(201);
+
+        for (var response : List.of(own(other, book), update(other, book, review(1, "Hijacked.", false)),
+                delete(other, book))) {
+            response.then().statusCode(404)
+                    .contentType("application/problem+json")
+                    .body("type", equalTo("https://dogear.alexkuchar.com/problems/review-not-found"));
+        }
+        own(author, book).then().statusCode(200).body("text", equalTo("Mine."));
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {0, 6})
+    void ratingsOutsideOneToFiveAreRejected(int rating) {
+        var reader = verifiedReader();
+        var book = bookId(DUNE);
+        shelve(reader, book, "READ");
+
+        post(reader, book, review(rating, null, false))
+                .then().statusCode(400)
+                .contentType("application/problem+json");
+    }
+
     private String verifiedReader() {
         var email = uniqueEmail();
         registerUser(email);
@@ -148,6 +246,26 @@ class ReviewsApiTest extends CatalogApiTest {
                 .contentType(ContentType.JSON)
                 .body(review)
                 .when().post("/api/v1/books/{bookId}/reviews", bookId);
+    }
+
+    private static Response own(String token, UUID bookId) {
+        return given()
+                .auth().oauth2(token)
+                .when().get("/api/v1/me/reviews/{bookId}", bookId);
+    }
+
+    private static Response update(String token, UUID bookId, Map<String, Object> review) {
+        return given()
+                .auth().oauth2(token)
+                .contentType(ContentType.JSON)
+                .body(review)
+                .when().put("/api/v1/me/reviews/{bookId}", bookId);
+    }
+
+    private static Response delete(String token, UUID bookId) {
+        return given()
+                .auth().oauth2(token)
+                .when().delete("/api/v1/me/reviews/{bookId}", bookId);
     }
 
     private static Response reviewsOf(String token, UUID bookId, Map<String, ?> query) {

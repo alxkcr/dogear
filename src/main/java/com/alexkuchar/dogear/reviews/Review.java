@@ -32,17 +32,6 @@ class Review {
     protected Review() {
     }
 
-    Review(UUID userId, UUID bookId, Content content, Instant now) {
-        this.id = UUID.randomUUID();
-        this.userId = userId;
-        this.bookId = bookId;
-        this.rating = content.rating();
-        this.text = content.text();
-        this.spoiler = content.spoiler();
-        this.createdAt = now;
-        this.updatedAt = now;
-    }
-
     UUID id() {
         return id;
     }
@@ -73,6 +62,13 @@ class Review {
 
     Instant updatedAt() {
         return updatedAt;
+    }
+
+    void edit(Content content, Instant now) {
+        this.rating = content.rating();
+        this.text = content.text();
+        this.spoiler = content.spoiler();
+        this.updatedAt = now;
     }
 
     record Content(int rating, String text, boolean spoiler) {
