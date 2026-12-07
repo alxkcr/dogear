@@ -26,22 +26,27 @@ class Shelf {
     private final ShelfEntryRepository entries;
     private final CatalogBooks catalogBooks;
     private final BookCovers bookCovers;
+    private final ReadingSessions sessions;
     private final Clock clock;
 
-    Shelf(ShelfEntryRepository entries, CatalogBooks catalogBooks, BookCovers bookCovers, Clock clock) {
+    Shelf(ShelfEntryRepository entries, CatalogBooks catalogBooks, BookCovers bookCovers, ReadingSessions sessions,
+            Clock clock) {
         this.entries = entries;
+        this.sessions = sessions;
         this.catalogBooks = catalogBooks;
         this.bookCovers = bookCovers;
         this.clock = clock;
     }
 
     @Transactional
-    Entry add(UUID userId, UUID bookId, ShelfStatus status) {
+    Entry add(UUID userId, UUID bookId, ShelfStatus status, ReadingSessions.PageCount pageCount) {
         var book = catalogBooks.byId(bookId).orElseThrow(TrackingProblems::bookNotFound);
         var now = now();
-        if (entries.insertUnlessShelved(UUID.randomUUID(), userId, bookId, status.name(), now) == 0) {
+        var entryId = UUID.randomUUID();
+        if (entries.insertUnlessShelved(entryId, userId, bookId, status.name(), now) == 0) {
             throw TrackingProblems.alreadyShelved();
         }
+        sessions.statusChanged(entryId, bookId, null, status, pageCount, now);
         return new Entry(book, bookCovers.byBookId(List.of(bookId)).get(bookId), status, now, now);
     }
 
@@ -59,9 +64,11 @@ class Shelf {
     }
 
     @Transactional
-    Entry changeStatus(UUID userId, UUID bookId, ShelfStatus status) {
-        var entry = shelved(userId, bookId);
-        entry.changeStatus(status, now());
+    Entry changeStatus(UUID userId, UUID bookId, ShelfStatus status, ReadingSessions.PageCount pageCount) {
+        var entry = entries.lockByUserIdAndBookId(userId, bookId).orElseThrow(TrackingProblems::notShelved);
+        var now = now();
+        sessions.statusChanged(entry.id(), bookId, entry.status(), status, pageCount, now);
+        entry.changeStatus(status, now);
         return withBook(entry);
     }
 

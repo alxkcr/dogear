@@ -22,6 +22,7 @@ class ShelfApiTest extends CatalogApiTest {
     private static final String DUNE = "/works/OL893414W";
     private static final String THE_SHINING = "/works/OL81633W";
     private static final String ATOMIC_HABITS = "/works/OL17930368W";
+    private static final int TOTAL_PAGES = 600;
 
     @Autowired
     private JdbcClient jdbc;
@@ -222,7 +223,7 @@ class ShelfApiTest extends CatalogApiTest {
         return given()
                 .auth().oauth2(token)
                 .contentType(ContentType.JSON)
-                .body(Map.of("status", status))
+                .body(Map.of("status", status, "totalPages", TOTAL_PAGES))
                 .when().patch("/api/v1/me/shelf/{bookId}", bookId);
     }
 
@@ -236,7 +237,7 @@ class ShelfApiTest extends CatalogApiTest {
         return given()
                 .auth().oauth2(token)
                 .contentType(ContentType.JSON)
-                .body(Map.of("bookId", bookId, "status", status))
+                .body(Map.of("bookId", bookId, "status", status, "totalPages", TOTAL_PAGES))
                 .when().post("/api/v1/me/shelf");
     }
 
