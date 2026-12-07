@@ -18,10 +18,11 @@ public class StartedBooks {
                 SELECT EXISTS (
                     SELECT 1 FROM shelf_entries
                     WHERE user_id = :userId AND book_id = :bookId
-                      AND status IN ('READING', 'READ', 'DID_NOT_FINISH'))
+                      AND status IN (:started))
                 """)
                 .param("userId", userId)
                 .param("bookId", bookId)
+                .param("started", ShelfStatus.STARTED.stream().map(Enum::name).toList())
                 .query(Boolean.class)
                 .single();
     }
