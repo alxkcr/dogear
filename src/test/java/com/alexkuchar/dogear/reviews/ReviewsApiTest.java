@@ -24,6 +24,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.nullValue;
 
@@ -35,6 +36,7 @@ class ReviewsApiTest extends CatalogApiTest {
     private static final String FAHRENHEIT_451 = "/works/OL103123W";
     private static final String CANDIDE = "/works/OL100672W";
     private static final String JANE_EYRE = "/works/OL1095427W";
+    private static final String HOLES = "/works/OL116250W";
 
     @Autowired
     private JdbcClient jdbc;
@@ -209,6 +211,65 @@ class ReviewsApiTest extends CatalogApiTest {
         post(reader, book, review(rating, null, false))
                 .then().statusCode(400)
                 .contentType("application/problem+json");
+    }
+
+    @Test
+    void aBooksReviewsAreListedNewestFirstAndPaged() {
+        var book = bookId(HOLES);
+        var first = verifiedReader();
+        var second = verifiedReader();
+        var third = verifiedReader();
+        for (var reader : List.of(first, second, third)) {
+            shelve(reader, book, "READ");
+        }
+        post(first, book, review(3, "Oldest.", false)).then().statusCode(201);
+        clock.advance(Duration.ofMinutes(1));
+        post(second, book, review(4, "Middle.", false)).then().statusCode(201);
+        clock.advance(Duration.ofMinutes(1));
+        post(third, book, review(5, "Newest.", false)).then().statusCode(201);
+        clock.advance(Duration.ofMinutes(1));
+        update(first, book, review(2, "Oldest, edited.", false)).then().statusCode(200);
+
+        reviewsOf(first, book, Map.of("size", 2))
+                .then().statusCode(200)
+                .body("content.text", contains("Newest.", "Middle."))
+                .body("page.totalElements", equalTo(3))
+                .body("page.totalPages", equalTo(2));
+        reviewsOf(first, book, Map.of("size", 2, "page", 1))
+                .then().statusCode(200)
+                .body("content.text", contains("Oldest, edited."));
+    }
+
+    @Test
+    void hiddenReviewsAreNotListed() {
+        var book = bookId(HOLES);
+        var reader = verifiedReader();
+        shelve(reader, book, "READ");
+        var id = post(reader, book, review(1, "Hide me.", false))
+                .then().statusCode(201)
+                .extract().path("id");
+
+        jdbc.sql("UPDATE reviews SET hidden = true WHERE id = ?::uuid").param(id).update();
+
+        reviewsOf(reader, book, Map.of())
+                .then().statusCode(200)
+                .body("content.text", not(hasItem("Hide me.")));
+    }
+
+    @Test
+    void reviewsOfAnUnknownBookAreNotFound() {
+        reviewsOf(userAccessToken(), UUID.randomUUID(), Map.of())
+                .then().statusCode(404)
+                .contentType("application/problem+json")
+                .body("type", equalTo("https://dogear.alexkuchar.com/problems/book-not-found"));
+    }
+
+    @Test
+    void reviewsRequireAuthentication() {
+        given().when().get("/api/v1/books/{bookId}/reviews", bookId(DUNE)).then().statusCode(401);
+        given().contentType(ContentType.JSON).body(review(5, null, false))
+                .when().post("/api/v1/books/{bookId}/reviews", bookId(DUNE))
+                .then().statusCode(401);
     }
 
     private String verifiedReader() {
