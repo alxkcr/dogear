@@ -4,6 +4,7 @@ import com.alexkuchar.dogear.catalog.BookCovers;
 import com.alexkuchar.dogear.catalog.BookCovers.Cover;
 import com.alexkuchar.dogear.catalog.CatalogBooks;
 import com.alexkuchar.dogear.catalog.CatalogBooks.CatalogBook;
+import com.alexkuchar.dogear.tracking.ReadingSessions.PageCount;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -32,14 +33,14 @@ class Shelf {
     Shelf(ShelfEntryRepository entries, CatalogBooks catalogBooks, BookCovers bookCovers, ReadingSessions sessions,
             Clock clock) {
         this.entries = entries;
-        this.sessions = sessions;
         this.catalogBooks = catalogBooks;
         this.bookCovers = bookCovers;
+        this.sessions = sessions;
         this.clock = clock;
     }
 
     @Transactional
-    Entry add(UUID userId, UUID bookId, ShelfStatus status, ReadingSessions.PageCount pageCount) {
+    Entry add(UUID userId, UUID bookId, ShelfStatus status, PageCount pageCount) {
         var book = catalogBooks.byId(bookId).orElseThrow(TrackingProblems::bookNotFound);
         var now = now();
         var entryId = UUID.randomUUID();
@@ -64,7 +65,7 @@ class Shelf {
     }
 
     @Transactional
-    Entry changeStatus(UUID userId, UUID bookId, ShelfStatus status, ReadingSessions.PageCount pageCount) {
+    Entry changeStatus(UUID userId, UUID bookId, ShelfStatus status, PageCount pageCount) {
         var entry = entries.lockByUserIdAndBookId(userId, bookId).orElseThrow(TrackingProblems::notShelved);
         var now = now();
         sessions.statusChanged(entry.id(), bookId, entry.status(), status, pageCount, now);
