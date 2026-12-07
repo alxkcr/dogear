@@ -2,8 +2,11 @@ package com.alexkuchar.dogear.catalog;
 
 import com.alexkuchar.dogear.catalog.openlibrary.OpenLibraryClient;
 import com.alexkuchar.dogear.catalog.openlibrary.OpenLibraryUnavailableException;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
 import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,7 +28,7 @@ public class OpenLibrarySearch {
         this.jdbc = jdbc;
     }
 
-    public List<OpenLibraryBook> booksNotInCatalog(String text, String language, int limit) {
+    public List<OpenLibraryBook> search(String text, String language, int limit, Collection<UUID> exceptBookIds) {
         JsonNode response;
         try {
             response = openLibrary.search(text, language, limit).orElse(null);
@@ -38,16 +41,16 @@ public class OpenLibrarySearch {
         }
         var books = response.path("docs").valueStream()
                 .map(OpenLibrarySearch::book)
-                .filter(book -> book != null)
+                .filter(Objects::nonNull)
                 .toList();
-        if (books.isEmpty()) {
+        if (books.isEmpty() || exceptBookIds.isEmpty()) {
             return books;
         }
-        var known = new HashSet<>(jdbc.sql("SELECT open_library_key FROM books WHERE open_library_key IN (:keys)")
-                .param("keys", books.stream().map(OpenLibraryBook::openLibraryKey).toList())
+        var excluded = new HashSet<>(jdbc.sql("SELECT open_library_key FROM books WHERE id IN (:ids)")
+                .param("ids", exceptBookIds)
                 .query(String.class)
                 .list());
-        return books.stream().filter(book -> !known.contains(book.openLibraryKey())).toList();
+        return books.stream().filter(book -> !excluded.contains(book.openLibraryKey())).toList();
     }
 
     private static OpenLibraryBook book(JsonNode doc) {

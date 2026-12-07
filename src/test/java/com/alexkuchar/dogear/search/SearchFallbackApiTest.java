@@ -188,6 +188,16 @@ class SearchFallbackApiTest extends ApiTest {
     }
 
     @Test
+    void aCatalogBookTheLocalSearchMissesIsStillOfferedFromOpenLibrary() {
+        openKranicheLocally();
+
+        var result = search(Map.of("q", "kraniche", "language", "ger"));
+
+        assertThat(result.<String>getList("content.findAll { it.source == 'openlibrary' }.openLibraryKey"))
+                .contains("/works/OL9997001W");
+    }
+
+    @Test
     void aWorkOpenLibraryDoesNotKnowIsNotFound() {
         given()
                 .auth().oauth2(reader)
@@ -232,7 +242,8 @@ class SearchFallbackApiTest extends ApiTest {
     void aSlowOpenLibraryLeavesTheLocalResults() {
         var bookId = openKranicheLocally();
         SERVER.stubFor(get(urlPathEqualTo(SEARCH)).willReturn(aResponse().withStatus(200).withFixedDelay(3_000)
-                .withHeader("Content-Type", "application/json").withBody("{\"docs\": []}")));
+                .withHeader("Content-Type", "application/json")
+                .withBody("{\"docs\": [{\"key\": \"/works/OL9997002W\", \"title\": \"Kraniche über der Oder\"}]}")));
 
         var result = search(Map.of("q", "kraniche"));
 

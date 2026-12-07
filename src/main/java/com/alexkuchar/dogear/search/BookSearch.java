@@ -26,17 +26,18 @@ class BookSearch {
         if (local.total() >= FALLBACK_THRESHOLD || text == null || text.isBlank() || genre != null) {
             return new Results(local.documents().stream().map(SearchResult::of).toList(), local.total());
         }
-        var all = new ArrayList<SearchResult>();
-        var allLocal = page == 0 && local.total() <= size
+        var localHits = page == 0 && local.total() <= size
                 ? local.documents()
                 : bookIndex.search(text, genre, language, 0, FALLBACK_THRESHOLD).documents();
-        allLocal.stream().map(SearchResult::of).forEach(all::add);
-        openLibrary.booksNotInCatalog(text, language, OPEN_LIBRARY_RESULTS).stream()
+        var combined = new ArrayList<SearchResult>();
+        localHits.stream().map(SearchResult::of).forEach(combined::add);
+        openLibrary.search(text, language, OPEN_LIBRARY_RESULTS, localHits.stream().map(BookDocument::id).toList())
+                .stream()
                 .map(SearchResult::of)
-                .forEach(all::add);
-        var from = Math.min((long) page * size, all.size());
-        var to = Math.min(from + size, all.size());
-        return new Results(all.subList((int) from, (int) to), all.size());
+                .forEach(combined::add);
+        var from = Math.min(page * size, combined.size());
+        var to = Math.min(from + size, combined.size());
+        return new Results(combined.subList(from, to), combined.size());
     }
 
     record Results(List<SearchResult> results, long total) {
