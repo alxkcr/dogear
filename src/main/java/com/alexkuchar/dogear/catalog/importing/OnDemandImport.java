@@ -4,7 +4,9 @@ import com.alexkuchar.dogear.catalog.BookPersisted;
 import com.alexkuchar.dogear.catalog.BookUpdated;
 import com.alexkuchar.dogear.catalog.openlibrary.OpenLibraryClient;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -33,9 +35,22 @@ public class OnDemandImport {
         if (edition == null || edition.key() == null || edition.workKeys().isEmpty()) {
             return false;
         }
-        var work = resolve(edition.workKeys().getFirst()).map(DumpRecords::work).orElse(null);
-        if (work == null || !work.isComplete()) {
+        var work = fetchWork(edition.workKeys().getFirst()).orElse(null);
+        if (work == null) {
             return false;
+        }
+        save(work, List.of(edition.withIsbn(isbn13)));
+        return true;
+    }
+
+    public Optional<UUID> importWork(String workKey) {
+        return fetchWork(workKey).map(work -> save(work, List.of()));
+    }
+
+    private Optional<FetchedWork> fetchWork(String workKey) {
+        var work = resolve(workKey).map(DumpRecords::work).orElse(null);
+        if (work == null || !work.isComplete()) {
+            return Optional.empty();
         }
         var authors = new ArrayList<AuthorRecord>();
         for (var authorKey : work.authorKeys()) {
@@ -44,14 +59,20 @@ public class OnDemandImport {
                     .ifPresent(authors::add);
         }
         var linkedWork = work.withAuthorKeys(authors.stream().map(AuthorRecord::key).distinct().toList());
-        var withIsbn = edition.withIsbn(isbn13);
-        transaction.executeWithoutResult(status -> {
-            var saved = store.saveOnDemand(linkedWork, authors, withIsbn);
-            events.publishEvent(saved.created()
-                    ? new BookPersisted(saved.id(), linkedWork.key())
-                    : new BookUpdated(saved.id(), linkedWork.key()));
+        return Optional.of(new FetchedWork(linkedWork, authors));
+    }
+
+    private UUID save(FetchedWork fetched, List<EditionRecord> editions) {
+        var work = fetched.work();
+        return transaction.execute(status -> {
+            var saved = store.saveOnDemand(work, fetched.authors(), editions);
+            if (saved.created()) {
+                events.publishEvent(new BookPersisted(saved.id(), work.key()));
+            } else if (!editions.isEmpty()) {
+                events.publishEvent(new BookUpdated(saved.id(), work.key()));
+            }
+            return saved.id();
         });
-        return true;
     }
 
     private Optional<JsonNode> resolve(String key) {
@@ -65,5 +86,8 @@ public class OnDemandImport {
             current = target;
         }
         return Optional.empty();
+    }
+
+    private record FetchedWork(WorkRecord work, List<AuthorRecord> authors) {
     }
 }

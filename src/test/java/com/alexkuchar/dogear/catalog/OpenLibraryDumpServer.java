@@ -29,8 +29,10 @@ public class OpenLibraryDumpServer {
             "ol_dump_authors_latest.txt.gz",
             EDITIONS);
 
+    public static final String SEARCH = "/search.json";
+
     private static final String ARCHIVE_ITEM = "/items/ol_dump_fixture/";
-    static final WireMockServer SERVER = startServer();
+    public static final WireMockServer SERVER = startServer();
 
     private static WireMockServer startServer() {
         var server = new WireMockServer(options().dynamicPort());
@@ -44,6 +46,17 @@ public class OpenLibraryDumpServer {
         for (var dump : DUMPS) {
             serve(server, dump);
         }
+        server.stubFor(get(urlPathEqualTo(SEARCH)).willReturn(aResponse().withStatus(200)
+                .withHeader("Content-Type", "application/json")
+                .withBody("{\"numFound\": 0, \"start\": 0, \"docs\": []}")));
+    }
+
+    public static void restore() {
+        serveAllDumps(SERVER);
+    }
+
+    public static void serveSearch(String fixture) {
+        serveRecord(SEARCH, fixture);
     }
 
     static void serve(WireMockServer server, String dump) {

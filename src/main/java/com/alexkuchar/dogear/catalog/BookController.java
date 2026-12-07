@@ -3,6 +3,7 @@ package com.alexkuchar.dogear.catalog;
 import com.alexkuchar.dogear.catalog.BookAuthors.AuthorSummary;
 import com.alexkuchar.dogear.catalog.BookCovers.Cover;
 import com.alexkuchar.dogear.catalog.importing.OnDemandImport;
+import jakarta.validation.constraints.Pattern;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -56,6 +57,16 @@ class BookController {
         return lookUp(isbn13)
                 .or(() -> onDemandImport.importIsbn(isbn13) ? lookUp(isbn13) : Optional.empty())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No edition with this ISBN."));
+    }
+
+    @GetMapping("/open-library/works/{workId}")
+    BookResponse byOpenLibraryKey(@PathVariable @Pattern(regexp = "OL\\d{1,18}W") String workId) {
+        var key = "/works/" + workId;
+        return readOnly.execute(status -> books.findByOpenLibraryKey(key).map(this::bookResponse))
+                .or(() -> onDemandImport.importWork(key)
+                        .flatMap(id -> readOnly.execute(status -> books.findById(id).map(this::bookResponse))))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                        "Open Library has no work with this key."));
     }
 
     private Optional<IsbnLookupResponse> lookUp(String isbn13) {

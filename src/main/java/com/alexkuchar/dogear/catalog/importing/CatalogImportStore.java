@@ -135,7 +135,7 @@ class CatalogImportStore {
         replaceGenres(works);
     }
 
-    SavedBook saveOnDemand(WorkRecord work, List<AuthorRecord> authors, EditionRecord edition) {
+    SavedBook saveOnDemand(WorkRecord work, List<AuthorRecord> authors, List<EditionRecord> editions) {
         upsertAuthors(authors);
         var created = jdbc.sql("""
                 INSERT INTO books (id, open_library_key, title, description, first_publish_year, subjects, cover_ids,
@@ -158,7 +158,9 @@ class CatalogImportStore {
             replaceAuthorLinks(List.of(work));
             replaceGenres(List.of(work));
         }
-        upsertEditions(List.of(new EditionOfWork(edition, work.key())));
+        if (!editions.isEmpty()) {
+            upsertEditions(editions.stream().map(edition -> new EditionOfWork(edition, work.key())).toList());
+        }
         return created.map(id -> new SavedBook(id, true)).orElseGet(() -> new SavedBook(
                 jdbc.sql("SELECT id FROM books WHERE open_library_key = ?").param(work.key()).query(UUID.class)
                         .single(), false));
