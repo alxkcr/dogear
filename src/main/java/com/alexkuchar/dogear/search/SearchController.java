@@ -7,8 +7,6 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Pattern;
 import java.io.IOException;
 import java.net.URI;
-import java.util.List;
-import java.util.UUID;
 import org.springframework.batch.core.job.JobExecutionException;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -26,11 +24,11 @@ class SearchController {
 
     private static final int MAX_RESULT_WINDOW = 10_000;
 
-    private final BookIndex bookIndex;
+    private final BookSearch bookSearch;
     private final SearchReindexLauncher launcher;
 
-    SearchController(BookIndex bookIndex, SearchReindexLauncher launcher) {
-        this.bookIndex = bookIndex;
+    SearchController(BookSearch bookSearch, SearchReindexLauncher launcher) {
+        this.bookSearch = bookSearch;
         this.launcher = launcher;
     }
 
@@ -45,9 +43,8 @@ class SearchController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Only the first " + MAX_RESULT_WINDOW + " results can be paged through.");
         }
-        var result = bookIndex.search(q, genre, language, page, size);
-        var results = result.documents().stream().map(SearchResult::of).toList();
-        return new PagedModel<>(new PageImpl<>(results, PageRequest.of(page, size), result.total()));
+        var found = bookSearch.search(q, genre, language, page, size);
+        return new PagedModel<>(new PageImpl<>(found.results(), PageRequest.of(page, size), found.total()));
     }
 
     @PostMapping("/api/v1/admin/search-reindex")
@@ -56,23 +53,5 @@ class SearchController {
         return ResponseEntity.accepted()
                 .location(URI.create("/api/v1/admin/jobs/" + execution.getId()))
                 .body(JobStatus.of(execution));
-    }
-
-    record SearchResult(
-            UUID id,
-            String title,
-            List<Author> authors,
-            Integer firstPublishYear,
-            List<Genre> genres,
-            List<String> languages) {
-
-        static SearchResult of(BookDocument document) {
-            return new SearchResult(document.id(), document.title(),
-                    document.authors().stream().map(author -> new Author(author.id(), author.name())).toList(),
-                    document.firstPublishYear(), document.genres(), document.languages());
-        }
-
-        record Author(UUID id, String name) {
-        }
     }
 }
