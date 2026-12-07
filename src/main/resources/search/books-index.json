@@ -58,7 +58,8 @@
       "firstPublishYear": {"type": "integer"},
       "genres": {"type": "keyword"},
       "languages": {"type": "keyword"},
-      "averageRating": {"type": "float"}
+      "averageRating": {"type": "float"},
+      "reviewCount": {"type": "integer"}
     }
   }
 }

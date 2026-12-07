@@ -21,6 +21,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 
 import static io.restassured.RestAssured.given;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.equalTo;
@@ -37,6 +38,8 @@ class ReviewsApiTest extends CatalogApiTest {
     private static final String CANDIDE = "/works/OL100672W";
     private static final String JANE_EYRE = "/works/OL1095427W";
     private static final String HOLES = "/works/OL116250W";
+    private static final String ANIMAL_FARM = "/works/OL1168007W";
+    private static final String THE_SHINING = "/works/OL81633W";
 
     @Autowired
     private JdbcClient jdbc;
@@ -270,6 +273,73 @@ class ReviewsApiTest extends CatalogApiTest {
         given().contentType(ContentType.JSON).body(review(5, null, false))
                 .when().post("/api/v1/books/{bookId}/reviews", bookId(DUNE))
                 .then().statusCode(401);
+    }
+
+    @Test
+    void reviewsUpdateTheBooksAverageRatingAndReviewCount() {
+        var book = bookId(ANIMAL_FARM);
+        var first = verifiedReader();
+        var second = verifiedReader();
+        shelve(first, book, "READ");
+        shelve(second, book, "READ");
+        book(first, book).then().statusCode(200)
+                .body("averageRating", nullValue())
+                .body("reviewCount", equalTo(0));
+
+        post(first, book, review(4, null, false)).then().statusCode(201);
+        post(second, book, review(5, null, false)).then().statusCode(201);
+        awaitBook(first, book, 4.5f, 2);
+        awaitSearchResult(first, book, 4.5f, 2);
+
+        update(second, book, review(1, null, false)).then().statusCode(200);
+        awaitBook(first, book, 2.5f, 2);
+        awaitSearchResult(first, book, 2.5f, 2);
+
+        delete(first, book).then().statusCode(204);
+        awaitBook(first, book, 1.0f, 1);
+        awaitSearchResult(first, book, 1.0f, 1);
+    }
+
+    @Test
+    void hiddenReviewsDoNotCountTowardTheAverageRating() {
+        var book = bookId(THE_SHINING);
+        var hidden = verifiedReader();
+        var visible = verifiedReader();
+        shelve(hidden, book, "READ");
+        shelve(visible, book, "READ");
+        var id = post(hidden, book, review(1, null, false))
+                .then().statusCode(201)
+                .extract().path("id");
+        jdbc.sql("UPDATE reviews SET hidden = true WHERE id = ?::uuid").param(id).update();
+
+        post(visible, book, review(5, null, false)).then().statusCode(201);
+
+        awaitBook(visible, book, 5.0f, 1);
+    }
+
+    private static void awaitBook(String token, UUID bookId, float averageRating, int reviewCount) {
+        await().atMost(Duration.ofSeconds(10)).pollInterval(Duration.ofMillis(100))
+                .untilAsserted(() -> book(token, bookId).then().statusCode(200)
+                        .body("averageRating", equalTo(averageRating))
+                        .body("reviewCount", equalTo(reviewCount)));
+    }
+
+    private static void awaitSearchResult(String token, UUID bookId, float averageRating, int reviewCount) {
+        var result = "content.find { it.id == '" + bookId + "' }";
+        await().atMost(Duration.ofSeconds(60)).pollInterval(Duration.ofMillis(200))
+                .untilAsserted(() -> given()
+                        .auth().oauth2(token)
+                        .queryParam("q", "Animal Farm")
+                        .when().get("/api/v1/books/search")
+                        .then().statusCode(200)
+                        .body(result + ".averageRating", equalTo(averageRating))
+                        .body(result + ".reviewCount", equalTo(reviewCount)));
+    }
+
+    private static Response book(String token, UUID bookId) {
+        return given()
+                .auth().oauth2(token)
+                .when().get("/api/v1/books/{id}", bookId);
     }
 
     private String verifiedReader() {

@@ -8,6 +8,7 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -24,14 +25,16 @@ class Reviews {
     private final CatalogBooks catalogBooks;
     private final UserAccounts userAccounts;
     private final StartedBooks startedBooks;
+    private final ApplicationEventPublisher events;
     private final Clock clock;
 
     Reviews(ReviewRepository reviews, CatalogBooks catalogBooks, UserAccounts userAccounts,
-            StartedBooks startedBooks, Clock clock) {
+            StartedBooks startedBooks, ApplicationEventPublisher events, Clock clock) {
         this.reviews = reviews;
         this.catalogBooks = catalogBooks;
         this.userAccounts = userAccounts;
         this.startedBooks = startedBooks;
+        this.events = events;
         this.clock = clock;
     }
 
@@ -42,7 +45,9 @@ class Reviews {
                 content.spoiler(), now()) == 0) {
             throw ReviewProblems.alreadyReviewed();
         }
-        return withReviewer(own(userId, bookId));
+        var review = own(userId, bookId);
+        events.publishEvent(new ReviewPosted(review.id(), bookId, userId, review.rating()));
+        return withReviewer(review);
     }
 
     @Transactional(readOnly = true)
@@ -55,14 +60,17 @@ class Reviews {
         var review = own(userId, bookId);
         requireReviewable(userId, bookId);
         review.edit(content, now());
+        events.publishEvent(new ReviewEdited(review.id(), bookId, userId, review.rating()));
         return withReviewer(review);
     }
 
     @Transactional
     void delete(UUID userId, UUID bookId) {
+        var review = own(userId, bookId);
         if (reviews.deleteByUserIdAndBookId(userId, bookId) == 0) {
             throw ReviewProblems.reviewNotFound();
         }
+        events.publishEvent(new ReviewDeleted(review.id(), bookId, userId));
     }
 
     @Transactional(readOnly = true)
