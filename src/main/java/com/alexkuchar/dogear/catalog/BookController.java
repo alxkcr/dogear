@@ -83,7 +83,7 @@ class BookController {
         return new BookResponse(book.id(), book.openLibraryKey(), book.title(),
                 bookAuthors.byBookId(Set.of(book)).get(book.id()), book.description(), book.firstPublishYear(),
                 book.sortedGenres(), List.copyOf(book.subjects()),
-                bookCovers.byBookId(Set.of(book.id())).get(book.id()));
+                bookCovers.byBookId(Set.of(book.id())).get(book.id()), book.averageRating(), book.reviewCount());
     }
 
     record BookResponse(
@@ -95,7 +95,9 @@ class BookController {
             Integer firstPublishYear,
             List<Genre> genres,
             List<String> subjects,
-            Cover cover) {
+            Cover cover,
+            Double averageRating,
+            int reviewCount) {
     }
 
     record IsbnLookupResponse(String isbn, EditionResponse edition, BookResponse book) {

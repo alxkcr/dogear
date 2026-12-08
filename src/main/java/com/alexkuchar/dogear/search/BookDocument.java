@@ -12,12 +12,14 @@ record BookDocument(
         Integer firstPublishYear,
         List<Genre> genres,
         List<String> languages,
-        Double averageRating) {
+        Double averageRating,
+        Integer reviewCount) {
 
     static BookDocument of(CatalogBook book) {
         return new BookDocument(book.id(), book.title(),
                 book.authors().stream().map(author -> new Author(author.id(), author.name())).toList(),
-                book.firstPublishYear(), book.genres(), book.languages(), null);
+                book.firstPublishYear(), book.genres(), book.languages(), book.averageRating(),
+                book.reviewCount());
     }
 
     record Author(UUID id, String name) {

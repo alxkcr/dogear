@@ -10,6 +10,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
@@ -51,6 +52,12 @@ class Book {
     @Column(name = "genre")
     private Set<Genre> genres = EnumSet.noneOf(Genre.class);
 
+    @Column(insertable = false, updatable = false)
+    private BigDecimal averageRating;
+
+    @Column(insertable = false, updatable = false)
+    private int reviewCount;
+
     protected Book() {
     }
 
@@ -80,6 +87,14 @@ class Book {
 
     List<String> authorKeys() {
         return authorKeys;
+    }
+
+    Double averageRating() {
+        return averageRating == null ? null : averageRating.doubleValue();
+    }
+
+    int reviewCount() {
+        return reviewCount;
     }
 
     List<Genre> sortedGenres() {

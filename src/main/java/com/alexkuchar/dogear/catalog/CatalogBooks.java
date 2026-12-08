@@ -1,5 +1,6 @@
 package com.alexkuchar.dogear.catalog;
 
+import java.math.BigDecimal;
 import java.sql.Array;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -43,7 +44,7 @@ public class CatalogBooks {
 
     private List<CatalogBook> books(String condition, Map<String, ?> params) {
         var rows = jdbc.sql("""
-                SELECT b.id, b.title, b.first_publish_year,
+                SELECT b.id, b.title, b.first_publish_year, b.average_rating, b.review_count,
                        ARRAY(SELECT g.genre FROM book_genres g WHERE g.book_id = b.id ORDER BY g.genre) AS genres,
                        ARRAY(SELECT DISTINCT e.language FROM editions e
                              WHERE e.book_id = b.id AND e.language IS NOT NULL ORDER BY e.language) AS languages
@@ -54,6 +55,8 @@ public class CatalogBooks {
                         rs.getObject("id", UUID.class),
                         rs.getString("title"),
                         rs.getObject("first_publish_year", Integer.class),
+                        averageRating(rs.getBigDecimal("average_rating")),
+                        rs.getInt("review_count"),
                         strings(rs.getArray("genres")),
                         strings(rs.getArray("languages"))))
                 .list();
@@ -63,7 +66,8 @@ public class CatalogBooks {
         var authors = authorsOf(rows.stream().map(BookRow::id).toList());
         return rows.stream()
                 .map(row -> new CatalogBook(row.id(), row.title(), authors.getOrDefault(row.id(), List.of()),
-                        row.firstPublishYear(), row.genres().stream().map(Genre::valueOf).toList(), row.languages()))
+                        row.firstPublishYear(), row.genres().stream().map(Genre::valueOf).toList(), row.languages(),
+                        row.averageRating(), row.reviewCount()))
                 .toList();
     }
 
@@ -113,12 +117,16 @@ public class CatalogBooks {
         return authors;
     }
 
+    private static Double averageRating(BigDecimal value) {
+        return value == null ? null : value.doubleValue();
+    }
+
     private static List<String> strings(Array array) throws SQLException {
         return Arrays.asList((String[]) array.getArray());
     }
 
-    private record BookRow(UUID id, String title, Integer firstPublishYear, List<String> genres,
-            List<String> languages) {
+    private record BookRow(UUID id, String title, Integer firstPublishYear, Double averageRating, int reviewCount,
+            List<String> genres, List<String> languages) {
     }
 
     public record CatalogBook(
@@ -127,7 +135,9 @@ public class CatalogBooks {
             List<Author> authors,
             Integer firstPublishYear,
             List<Genre> genres,
-            List<String> languages) {
+            List<String> languages,
+            Double averageRating,
+            int reviewCount) {
 
         public record Author(UUID id, String name) {
         }
