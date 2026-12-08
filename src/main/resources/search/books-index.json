@@ -55,6 +55,8 @@
           }
         }
       },
+      "description": {"type": "text", "analyzer": "folded"},
+      "subjects": {"type": "text", "analyzer": "folded"},
       "firstPublishYear": {"type": "integer"},
       "genres": {"type": "keyword"},
       "languages": {"type": "keyword"},

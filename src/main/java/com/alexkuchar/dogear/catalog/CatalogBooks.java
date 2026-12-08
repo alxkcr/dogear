@@ -44,7 +44,7 @@ public class CatalogBooks {
 
     private List<CatalogBook> books(String condition, Map<String, ?> params) {
         var rows = jdbc.sql("""
-                SELECT b.id, b.title, b.first_publish_year, b.average_rating, b.review_count,
+                SELECT b.id, b.title, b.description, b.subjects, b.first_publish_year, b.average_rating, b.review_count,
                        ARRAY(SELECT g.genre FROM book_genres g WHERE g.book_id = b.id ORDER BY g.genre) AS genres,
                        ARRAY(SELECT DISTINCT e.language FROM editions e
                              WHERE e.book_id = b.id AND e.language IS NOT NULL ORDER BY e.language) AS languages
@@ -54,6 +54,8 @@ public class CatalogBooks {
                 .query((rs, row) -> new BookRow(
                         rs.getObject("id", UUID.class),
                         rs.getString("title"),
+                        rs.getString("description"),
+                        strings(rs.getArray("subjects")),
                         rs.getObject("first_publish_year", Integer.class),
                         averageRating(rs.getBigDecimal("average_rating")),
                         rs.getInt("review_count"),
@@ -65,7 +67,8 @@ public class CatalogBooks {
         }
         var authors = authorsOf(rows.stream().map(BookRow::id).toList());
         return rows.stream()
-                .map(row -> new CatalogBook(row.id(), row.title(), authors.getOrDefault(row.id(), List.of()),
+                .map(row -> new CatalogBook(row.id(), row.title(), row.description(), row.subjects(),
+                        authors.getOrDefault(row.id(), List.of()),
                         row.firstPublishYear(), row.genres().stream().map(Genre::valueOf).toList(), row.languages(),
                         row.averageRating(), row.reviewCount()))
                 .toList();
@@ -125,13 +128,16 @@ public class CatalogBooks {
         return Arrays.asList((String[]) array.getArray());
     }
 
-    private record BookRow(UUID id, String title, Integer firstPublishYear, Double averageRating, int reviewCount,
-            List<String> genres, List<String> languages) {
+    private record BookRow(UUID id, String title, String description, List<String> subjects,
+            Integer firstPublishYear, Double averageRating, int reviewCount, List<String> genres,
+            List<String> languages) {
     }
 
     public record CatalogBook(
             UUID id,
             String title,
+            String description,
+            List<String> subjects,
             List<Author> authors,
             Integer firstPublishYear,
             List<Genre> genres,
