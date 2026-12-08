@@ -1,10 +1,12 @@
 package com.alexkuchar.dogear.reviews;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -27,4 +29,6 @@ interface ReviewRepository extends JpaRepository<Review, UUID> {
     int deleteByUserIdAndBookId(UUID userId, UUID bookId);
 
     Page<Review> findByBookIdAndHiddenFalse(UUID bookId, Pageable pageable);
+
+    List<Review> findByUserIdAndHiddenFalse(UUID userId, Sort sort);
 }

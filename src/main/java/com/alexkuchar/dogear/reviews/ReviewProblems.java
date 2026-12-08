@@ -36,6 +36,11 @@ final class ReviewProblems {
                 "You have not reviewed this book.");
     }
 
+    static ErrorResponseException profileNotFound() {
+        return of(HttpStatus.NOT_FOUND, "profile-not-found", "Profile not found",
+                "No public profile with this ID.");
+    }
+
     private static ErrorResponseException of(HttpStatus status, String type, String title, String detail) {
         var problem = ProblemDetail.forStatusAndDetail(status, detail);
         problem.setType(URI.create(TYPE_BASE + type));

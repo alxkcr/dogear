@@ -2,6 +2,7 @@ package com.alexkuchar.dogear.accounts;
 
 import java.util.Collection;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
@@ -19,6 +20,13 @@ public class UserAccounts {
     @Transactional(readOnly = true)
     public boolean emailVerified(UUID userId) {
         return users.findById(userId).map(User::emailVerified).orElse(false);
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<String> publicDisplayName(UUID userId) {
+        return users.findById(userId)
+                .filter(user -> user.profileVisibility() == ProfileVisibility.PUBLIC)
+                .map(User::displayName);
     }
 
     @Transactional(readOnly = true)
