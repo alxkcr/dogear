@@ -36,6 +36,24 @@ final class ReviewProblems {
                 "You have not reviewed this book.");
     }
 
+    static ErrorResponseException noSuchReview() {
+        return of(HttpStatus.NOT_FOUND, "review-not-found", "Review not found", "No review with this ID.");
+    }
+
+    static ErrorResponseException emailNotVerifiedToReport() {
+        return of(HttpStatus.FORBIDDEN, "email-not-verified", "Email not verified",
+                "Verify your email address before reporting reviews.");
+    }
+
+    static ErrorResponseException ownReview() {
+        return of(HttpStatus.CONFLICT, "own-review", "Own review", "You cannot report your own review.");
+    }
+
+    static ErrorResponseException alreadyReported() {
+        return of(HttpStatus.CONFLICT, "review-already-reported", "Review already reported",
+                "You have already reported this review.");
+    }
+
     private static ErrorResponseException of(HttpStatus status, String type, String title, String detail) {
         var problem = ProblemDetail.forStatusAndDetail(status, detail);
         problem.setType(URI.create(TYPE_BASE + type));
