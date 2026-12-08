@@ -44,6 +44,10 @@ class ReadingSession {
         return id;
     }
 
+    UUID shelfEntryId() {
+        return shelfEntryId;
+    }
+
     UUID editionId() {
         return editionId;
     }

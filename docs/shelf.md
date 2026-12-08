@@ -61,6 +61,17 @@ Each session has these fields:
 - `endedAt`, or `null` while in progress
 - `lastReadAt`: the time of the latest progress update, or `null`
 
+## Currently reading
+
+`GET /api/v1/me/reading` is the mobile launch screen in one call (ADR 0008). It returns a plain JSON array with one item per open session, or `[]` when nothing is being read. Items are ordered by most recent activity: `lastReadAt`, or `startedAt` before the first progress update. Each item has:
+
+- `bookId`, `title` and `authors` (each with `id` and `name`)
+- `coverUrl`: the medium cover, or `null` without a stored cover
+- `currentPage`, `totalPages` and `percentage`, as on the session
+- `lastReadAt`, or `null`, and `startedAt`
+
+The list is not paged: a reader has at most one open session per Book and only a handful of Books open at once.
+
 ## Errors
 
 | Status | Problem `type` | When |
