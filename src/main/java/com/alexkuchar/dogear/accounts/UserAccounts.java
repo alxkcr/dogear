@@ -1,6 +1,8 @@
 package com.alexkuchar.dogear.accounts;
 
+import com.alexkuchar.dogear.catalog.Genre;
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -19,6 +21,11 @@ public class UserAccounts {
     @Transactional(readOnly = true)
     public boolean emailVerified(UUID userId) {
         return users.findById(userId).map(User::emailVerified).orElse(false);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Genre> favoriteGenres(UUID userId) {
+        return users.findById(userId).map(User::favoriteGenres).orElse(List.of());
     }
 
     @Transactional(readOnly = true)
