@@ -2,10 +2,12 @@ package com.alexkuchar.dogear.tracking;
 
 import com.alexkuchar.dogear.catalog.BookCovers.Cover;
 import com.alexkuchar.dogear.catalog.CatalogBooks.CatalogBook;
+import com.alexkuchar.dogear.tracking.ReadingSessions.PageCount;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -38,7 +40,8 @@ class ShelfController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     ShelfEntryResponse add(@Valid @RequestBody AddRequest request, @AuthenticationPrincipal Jwt jwt) {
-        return ShelfEntryResponse.of(shelf.add(userId(jwt), request.bookId(), request.status()));
+        return ShelfEntryResponse.of(shelf.add(userId(jwt), request.bookId(), request.status(),
+                new PageCount(request.editionId(), request.totalPages())));
     }
 
     @GetMapping
@@ -59,7 +62,8 @@ class ShelfController {
     @PatchMapping("/{bookId}")
     ShelfEntryResponse changeStatus(@PathVariable UUID bookId, @Valid @RequestBody ChangeStatusRequest request,
             @AuthenticationPrincipal Jwt jwt) {
-        return ShelfEntryResponse.of(shelf.changeStatus(userId(jwt), bookId, request.status()));
+        return ShelfEntryResponse.of(shelf.changeStatus(userId(jwt), bookId, request.status(),
+                new PageCount(request.editionId(), request.totalPages())));
     }
 
     @DeleteMapping("/{bookId}")
@@ -72,10 +76,11 @@ class ShelfController {
         return UUID.fromString(jwt.getSubject());
     }
 
-    record AddRequest(@NotNull UUID bookId, @NotNull ShelfStatus status) {
+    record AddRequest(@NotNull UUID bookId, @NotNull ShelfStatus status, UUID editionId,
+            @Positive Integer totalPages) {
     }
 
-    record ChangeStatusRequest(@NotNull ShelfStatus status) {
+    record ChangeStatusRequest(@NotNull ShelfStatus status, UUID editionId, @Positive Integer totalPages) {
     }
 
     record ShelfEntryResponse(BookResponse book, ShelfStatus status, Instant addedAt, Instant updatedAt) {

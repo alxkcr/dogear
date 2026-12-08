@@ -91,6 +91,15 @@ public class CatalogBooks {
                 .optional();
     }
 
+    public Optional<CatalogEdition> edition(UUID bookId, UUID editionId) {
+        return jdbc.sql("SELECT id, page_count FROM editions WHERE id = :id AND book_id = :bookId")
+                .param("id", editionId)
+                .param("bookId", bookId)
+                .query((rs, row) -> new CatalogEdition(rs.getObject("id", UUID.class),
+                        rs.getObject("page_count", Integer.class)))
+                .optional();
+    }
+
     private Map<UUID, List<CatalogBook.Author>> authorsOf(List<UUID> bookIds) {
         var authors = new HashMap<UUID, List<CatalogBook.Author>>();
         jdbc.sql("""
@@ -132,6 +141,9 @@ public class CatalogBooks {
 
         public record Author(UUID id, String name) {
         }
+    }
+
+    public record CatalogEdition(UUID id, Integer pageCount) {
     }
 
     public record BookCoverId(UUID bookId, Long coverId) {

@@ -29,6 +29,10 @@ class ShelfEntry {
     protected ShelfEntry() {
     }
 
+    UUID id() {
+        return id;
+    }
+
     UUID bookId() {
         return bookId;
     }

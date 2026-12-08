@@ -129,6 +129,7 @@ src/main/java/com/alexkuchar/dogear/
 - [Catalog import](docs/catalog-import.md)
 - [Search](docs/search.md)
 - [Reviews](docs/reviews.md)
+- [Shelf and reading sessions](docs/shelf.md)
 - [Covers](docs/covers.md)
 - [Social login](docs/social-login.md)
 - [Vault](docs/vault.md)
