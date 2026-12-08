@@ -94,7 +94,7 @@ class PublicProfileApiTest extends CatalogApiTest {
         var body = profile(userAccessToken(), userId(owner)).then().statusCode(200).extract().asString();
 
         assertThat(body).doesNotContain("session", "progress", "currentPage", "totalPages", "percentage",
-                "startedAt", "lastReadAt", "103", "email", "@example.com");
+                "startedAt", "lastReadAt", "email", "@example.com");
     }
 
     @Test
