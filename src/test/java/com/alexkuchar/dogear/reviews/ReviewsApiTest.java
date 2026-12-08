@@ -366,7 +366,7 @@ class ReviewsApiTest extends CatalogApiTest {
         given()
                 .auth().oauth2(token)
                 .contentType(ContentType.JSON)
-                .body(Map.of("bookId", bookId, "status", status))
+                .body(Map.of("bookId", bookId, "status", status, "totalPages", 300))
                 .when().post("/api/v1/me/shelf")
                 .then().statusCode(201);
     }
