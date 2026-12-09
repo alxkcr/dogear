@@ -39,13 +39,11 @@ class ApiDocumentationApiTest extends ApiTest {
     }
 
     @Test
-    void creditsOpenLibraryAndLinksImpressum() {
+    void creditsOpenLibrary() {
         given()
                 .when().get("/v3/api-docs")
                 .then().statusCode(200)
-                .body("info.description", containsString("[Open Library](https://openlibrary.org)"))
-                .body("info.description", containsString("(/impressum)"))
-                .body("paths.'/impressum'.get.security", empty());
+                .body("info.description", containsString("[Open Library](https://openlibrary.org)"));
     }
 
     @Test

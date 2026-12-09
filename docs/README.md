@@ -11,7 +11,7 @@ Start with the [glossary](../GLOSSARY.md) for the domain vocabulary and the [arc
 | [Catalog import](catalog-import.md#running-it) | Starting and watching the Open Library seed import |
 | [Search reindex](search.md#reindexing) | Rebuilding the search index from Postgres |
 | [Covers](covers.md#fetching) | Running the cover job and taking a cover down |
-| [Impressum and attribution](legal.md) | Operator details the deployment needs, and how Dogear credits Open Library |
+| [Open Library attribution](attribution.md) | How Dogear credits Open Library |
 
 ## Features
 

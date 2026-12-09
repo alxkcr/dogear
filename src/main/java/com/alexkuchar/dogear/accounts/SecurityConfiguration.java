@@ -37,7 +37,6 @@ class SecurityConfiguration {
                                 AuthController.BASE_PATH + SocialLoginController.APPLE_PATH).permitAll()
                         .requestMatchers(HttpMethod.GET, AuthController.BASE_PATH + AuthController.VERIFY_EMAIL_PATH)
                         .permitAll()
-                        .requestMatchers(HttpMethod.GET, "/impressum").permitAll()
                         .requestMatchers("/actuator/health/**", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/error").permitAll()
                         .requestMatchers("/api/v1/admin/**").hasRole(Role.ADMIN.name())
                         .anyRequest().authenticated())

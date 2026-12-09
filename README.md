@@ -58,7 +58,7 @@ src/main/java/com/alexkuchar/dogear/
 ├── tracking/          shelves, reading sessions and progress
 ├── reviews/           reviews, moderation, public profiles
 ├── recommendations/   content-based suggestions
-└── shared/            error handling, job status, Impressum
+└── shared/            error handling, job status
 ```
 
 ## Screenshots
@@ -85,8 +85,8 @@ Open Swagger UI at http://localhost:8080/swagger-ui/index.html. Logging in, impo
 - [Architecture decisions](docs/adr/README.md)
 - [Glossary](GLOSSARY.md)
 
-## Credits and legal
+## Credits
 
-Book data and cover images come from [Open Library](https://openlibrary.org), a project of the Internet Archive. Covers are removed on request. The deployment's [Impressum](https://dogear.alexkuchar.com/impressum) is served by the API itself ([details](docs/legal.md)).
+Book data and cover images come from [Open Library](https://openlibrary.org), a project of the Internet Archive. Covers are removed on request. See [attribution](docs/attribution.md).
 
 Licensed under [Apache-2.0](LICENSE).
