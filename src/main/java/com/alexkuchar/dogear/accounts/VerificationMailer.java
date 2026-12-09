@@ -37,7 +37,7 @@ class VerificationMailer {
 
     private void send(UUID userId) {
         users.findById(userId)
-                .filter(user -> !user.emailVerified())
+                .filter(user -> !user.emailVerified() && user.emailDeliverable())
                 .ifPresent(user -> mailSender.send(message(user.email(), verification.issueToken(user.id()))));
     }
 

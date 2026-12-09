@@ -29,12 +29,15 @@ class PasswordMailer {
     @ApplicationModuleListener
     void on(PasswordResetRequested event) {
         users.findById(event.userId())
+                .filter(User::emailDeliverable)
                 .ifPresent(user -> mailSender.send(resetMessage(user.email(), passwordReset.issueToken(user.id()))));
     }
 
     @ApplicationModuleListener
     void on(PasswordChanged event) {
-        users.findById(event.userId()).ifPresent(user -> mailSender.send(changeNotice(user.email())));
+        users.findById(event.userId())
+                .filter(User::emailDeliverable)
+                .ifPresent(user -> mailSender.send(changeNotice(user.email())));
     }
 
     private SimpleMailMessage changeNotice(String to) {

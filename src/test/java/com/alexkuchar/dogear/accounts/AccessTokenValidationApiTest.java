@@ -17,6 +17,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import java.util.List;
 import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static io.restassured.RestAssured.given;
@@ -24,6 +25,15 @@ import static io.restassured.RestAssured.given;
 class AccessTokenValidationApiTest extends ApiTest {
 
     private static final String ADMIN_ROUTE = "/api/v1/admin/test/ping";
+
+    private static String adminId;
+
+    @BeforeEach
+    void findAdmin() {
+        if (adminId == null) {
+            adminId = GoogleSignInApiTest.userIdBehind(adminAccessToken());
+        }
+    }
 
     @Test
     void acceptsAdminTokenSignedWithTheConfiguredKey() {
@@ -79,12 +89,20 @@ class AccessTokenValidationApiTest extends ApiTest {
         callAdminRoute(token, 401);
     }
 
+    @Test
+    void rejectsTokenOfAnAccountThatNoLongerExists() {
+        var token = sign(JWSAlgorithm.RS256, new RSASSASigner(TestJwtKeys.SIGNING_KEYS.getPrivate()),
+                validClaims().subject(UUID.randomUUID().toString()).build());
+
+        callAdminRoute(token, 401);
+    }
+
     private static JWTClaimsSet.Builder validClaims() {
         var now = Instant.now();
         return new JWTClaimsSet.Builder()
                 .issuer("dogear")
                 .audience("dogear-api")
-                .subject(UUID.randomUUID().toString())
+                .subject(adminId)
                 .claim("roles", List.of("ADMIN"))
                 .issueTime(Date.from(now))
                 .expirationTime(Date.from(now.plus(5, ChronoUnit.MINUTES)));

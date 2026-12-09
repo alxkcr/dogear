@@ -25,4 +25,8 @@ interface ReviewReportRepository extends JpaRepository<ReviewReport, UUID> {
     @Modifying
     @Query("DELETE FROM ReviewReport report WHERE report.reviewId = :reviewId")
     int deleteByReviewId(UUID reviewId);
+
+    @Modifying
+    @Query("DELETE FROM ReviewReport report WHERE report.reporterId = :reporterId")
+    int deleteByReporterId(UUID reporterId);
 }

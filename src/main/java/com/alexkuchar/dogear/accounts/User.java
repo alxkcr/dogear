@@ -36,6 +36,8 @@ class User {
 
     private boolean emailVerified;
 
+    private boolean emailDeliverable = true;
+
     @Enumerated(EnumType.STRING)
     private ProfileVisibility profileVisibility = ProfileVisibility.PRIVATE;
 
@@ -70,6 +72,10 @@ class User {
 
     boolean emailVerified() {
         return emailVerified;
+    }
+
+    boolean emailDeliverable() {
+        return emailDeliverable;
     }
 
     ProfileVisibility profileVisibility() {

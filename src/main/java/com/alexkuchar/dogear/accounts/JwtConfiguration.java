@@ -37,7 +37,7 @@ class JwtConfiguration {
     }
 
     @Bean
-    JwtDecoder jwtDecoder(Clock clock) throws JOSEException {
+    JwtDecoder jwtDecoder(Clock clock, UserRepository users) throws JOSEException {
         var timestamps = new JwtTimestampValidator(Duration.ZERO);
         timestamps.setClock(clock);
         timestamps.setAllowEmptyExpiryClaim(false);
@@ -47,7 +47,8 @@ class JwtConfiguration {
         decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(
                 timestamps,
                 new JwtIssuerValidator(AccessTokens.ISSUER),
-                new JwtAudienceValidator(AccessTokens.AUDIENCE)));
+                new JwtAudienceValidator(AccessTokens.AUDIENCE),
+                new ExistingUserValidator(users)));
         return decoder;
     }
 

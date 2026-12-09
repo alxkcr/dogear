@@ -89,4 +89,20 @@ Open Swagger UI at http://localhost:8080/swagger-ui/index.html. Logging in, impo
 
 Book data and cover images come from [Open Library](https://openlibrary.org), a project of the Internet Archive. Covers are removed on request. See [attribution](docs/attribution.md).
 
+- [Architecture decisions](docs/adr/README.md)
+- [Local setup](docs/local-setup.md)
+- [Catalog import](docs/catalog-import.md)
+- [Search](docs/search.md)
+- [Reviews](docs/reviews.md)
+- [Public profiles](docs/public-profiles.md)
+- [Recommendations](docs/recommendations.md)
+- [Shelf and reading sessions](docs/shelf.md)
+- [Covers](docs/covers.md)
+- [Social login](docs/social-login.md)
+- [Account deletion](docs/account-deletion.md)
+- [Vault](docs/vault.md)
+
+## License
+
+[Apache-2.0](LICENSE)
 Licensed under [Apache-2.0](LICENSE).
