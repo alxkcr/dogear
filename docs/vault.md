@@ -15,7 +15,7 @@ All secrets sit in one KV v2 secret, `secret/dogear/app`. Each key is a Spring p
 | `dogear.covers.storage.access-key`, `dogear.covers.storage.secret-key` | Cover bucket (Cloudflare R2, see [covers.md](covers.md)) |
 | `dogear.apple.private-key` | Sign in with Apple key (`.p8`), see [social login](social-login.md#setting-up-apple); not in the local seed |
 
-Values that are not secret, such as the datasource URL, the admin email and the SMTP host (`SPRING_MAIL_HOST`), stay in environment variables. The `prod` profile sends mail on port 587 with STARTTLS required and SMTP authentication.
+Values that are not secret, such as the datasource URL, the admin email, the SMTP host (`SPRING_MAIL_HOST`) and the Impressum operator details (`DOGEAR_OPERATOR_*`, see [legal.md](legal.md)), stay in environment variables. The `prod` profile sends mail on port 587 with STARTTLS required and SMTP authentication.
 
 ## Profiles
 
