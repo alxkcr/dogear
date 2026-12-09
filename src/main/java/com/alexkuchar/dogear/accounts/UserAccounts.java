@@ -1,6 +1,8 @@
 package com.alexkuchar.dogear.accounts;
 
+import com.alexkuchar.dogear.catalog.Genre;
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -27,6 +29,11 @@ public class UserAccounts {
         return users.findById(userId)
                 .filter(user -> user.profileVisibility() == ProfileVisibility.PUBLIC)
                 .map(User::displayName);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Genre> favoriteGenres(UUID userId) {
+        return users.findById(userId).map(User::favoriteGenres).orElse(List.of());
     }
 
     @Transactional(readOnly = true)

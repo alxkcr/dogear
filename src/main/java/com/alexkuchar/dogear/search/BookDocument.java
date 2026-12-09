@@ -8,6 +8,8 @@ import java.util.UUID;
 record BookDocument(
         UUID id,
         String title,
+        String description,
+        List<String> subjects,
         List<Author> authors,
         Integer firstPublishYear,
         List<Genre> genres,
@@ -16,7 +18,7 @@ record BookDocument(
         Integer reviewCount) {
 
     static BookDocument of(CatalogBook book) {
-        return new BookDocument(book.id(), book.title(),
+        return new BookDocument(book.id(), book.title(), book.description(), book.subjects(),
                 book.authors().stream().map(author -> new Author(author.id(), author.name())).toList(),
                 book.firstPublishYear(), book.genres(), book.languages(), book.averageRating(),
                 book.reviewCount());
