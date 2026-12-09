@@ -53,4 +53,6 @@ interface ReviewRepository extends JpaRepository<Review, UUID> {
             WHERE review.hidden OR EXISTS (SELECT 1 FROM review_reports report WHERE report.review_id = review.id)
             """)
     Page<Review> findReportedOrHidden(Pageable pageable);
+
+    List<Review> findByUserId(UUID userId);
 }

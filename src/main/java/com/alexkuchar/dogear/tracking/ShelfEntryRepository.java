@@ -34,4 +34,8 @@ interface ShelfEntryRepository extends JpaRepository<ShelfEntry, UUID> {
     @Modifying
     @Query("DELETE FROM ShelfEntry entry WHERE entry.userId = :userId AND entry.bookId = :bookId")
     int deleteByUserIdAndBookId(UUID userId, UUID bookId);
+
+    @Modifying
+    @Query("DELETE FROM ShelfEntry entry WHERE entry.userId = :userId")
+    int deleteByUserId(UUID userId);
 }
