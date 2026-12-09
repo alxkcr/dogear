@@ -10,6 +10,8 @@ import java.util.UUID;
 @Table(name = "reviews")
 class Review {
 
+    static final int REPORTS_TO_HIDE = 3;
+
     @Id
     private UUID id;
 
@@ -56,6 +58,10 @@ class Review {
         return spoiler;
     }
 
+    boolean hidden() {
+        return hidden;
+    }
+
     Instant createdAt() {
         return createdAt;
     }
@@ -69,6 +75,22 @@ class Review {
         this.text = content.text();
         this.spoiler = content.spoiler();
         this.updatedAt = now;
+    }
+
+    boolean hideIfReportedBy(long distinctReporters) {
+        if (hidden || distinctReporters < REPORTS_TO_HIDE) {
+            return false;
+        }
+        hidden = true;
+        return true;
+    }
+
+    boolean restore() {
+        if (!hidden) {
+            return false;
+        }
+        hidden = false;
+        return true;
     }
 
     record Content(int rating, String text, boolean spoiler) {

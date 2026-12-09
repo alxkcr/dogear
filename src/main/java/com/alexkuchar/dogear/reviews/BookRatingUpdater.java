@@ -33,6 +33,16 @@ class BookRatingUpdater {
         recompute(event.bookId());
     }
 
+    @ApplicationModuleListener
+    void on(ReviewHidden event) {
+        recompute(event.bookId());
+    }
+
+    @ApplicationModuleListener
+    void on(ReviewRestored event) {
+        recompute(event.bookId());
+    }
+
     private void recompute(UUID bookId) {
         jdbc.sql("SELECT pg_advisory_xact_lock(hashtextextended(CAST(:bookId AS text), 0))")
                 .param("bookId", bookId)
