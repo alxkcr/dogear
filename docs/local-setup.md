@@ -1,6 +1,6 @@
 # Local setup
 
-`docker compose up` runs the API with everything it needs. No Open Library dumps are downloaded.
+`docker compose up` in `server/` runs the API with everything it needs. No Open Library dumps are downloaded. Every command on this page runs from `server/`.
 
 ## Requirements
 
@@ -10,6 +10,7 @@
 ## Start and stop
 
 ```sh
+cd server
 docker compose up -d --build --wait   # build the image, start everything, wait until healthy
 docker compose ps                     # every service should report "healthy"
 docker compose down                   # stop, keep data
@@ -39,13 +40,13 @@ The search index is rebuilt when the import finishes. To try it as a reader, reg
 
 | Service | Image | Host port | Purpose | Health check |
 |---|---|---|---|---|
-| `app` | built from `Dockerfile` | 8080 | Dogear API, Swagger UI at `/swagger-ui/index.html` | `GET /actuator/health` |
+| `app` | built from `server/Dockerfile` | 8080 | Dogear API, Swagger UI at `/swagger-ui/index.html` | `GET /actuator/health` |
 | `postgres` | `postgres:18.7-alpine` | 5432 | Source of truth (ADR 0002) | `pg_isready` |
-| `elasticsearch` | built from `docker/elasticsearch/Dockerfile`: `elasticsearch:9.5.6` with the `analysis-phonetic` plugin | 9200 | Search index (ADR 0013), single node, security off | cluster health yellow or better |
+| `elasticsearch` | built from `server/docker/elasticsearch/Dockerfile`: `elasticsearch:9.5.6` with the `analysis-phonetic` plugin | 9200 | Search index (ADR 0013), single node, security off | cluster health yellow or better |
 | `silo` | `pgsty/silo:RELEASE.2026-11-12T00-00-00Z` | 9000 (S3), 9001 (console) | S3 stand-in for Cloudflare R2 (ADR 0006) | `GET /minio/health/live` |
 | `mailpit` | `axllent/mailpit:v1.34.1` | 1025 (SMTP), 8025 (web UI) | Catches outgoing mail, such as verification emails | `mailpit readyz` |
 | `vault` | `hashicorp/vault:2.2.2` | 8200 | Vault in dev mode (ADR 0010) | `vault status` |
-| `vault-seed` | `hashicorp/vault:2.2.2` | – | One-shot job that runs `scripts/vault-seed.sh` | exits 0 |
+| `vault-seed` | `hashicorp/vault:2.2.2` | – | One-shot job that runs `server/scripts/vault-seed.sh` | exits 0 |
 
 Ports are bound to `127.0.0.1` only. Every image is pinned to an exact version; bump them on purpose, not by accident.
 
@@ -62,13 +63,13 @@ These values are for local development only.
 
 ## Mail
 
-The app sends mail, such as verification emails, to Mailpit. Open http://localhost:8025 to read it. Links in those emails point at `http://localhost:8080`, set by `DOGEAR_MAIL_LINK_BASE_URL` in `compose.yaml`.
+The app sends mail, such as verification emails, to Mailpit. Open http://localhost:8025 to read it. Links in those emails point at `http://localhost:8080`, set by `DOGEAR_MAIL_LINK_BASE_URL` in `server/compose.yaml`.
 
 ## Vault
 
 Dev-mode Vault keeps everything in memory, so it is empty after every restart. `vault-seed` writes the local database and silo credentials, the access-token key pair and the admin password to the KV v2 path `secret/dogear/app` on every `docker compose up`. The path sits under `secret/dogear/`, which is what the app's read-only policy covers in production (ADR 0010).
 
-The app runs with the `local` profile, which reads `secret/dogear/app` with the dev root token. Only values that are not secret, such as the datasource URL and the admin email, come from environment variables in `compose.yaml`. See [`vault.md`](vault.md) for profiles, readiness and the production AppRole setup.
+The app runs with the `local` profile, which reads `secret/dogear/app` with the dev root token. Only values that are not secret, such as the datasource URL and the admin email, come from environment variables in `server/compose.yaml`. See [`vault.md`](vault.md) for profiles, readiness and the production AppRole setup.
 
 To reseed a running Vault, then restart the app so it reads the new values:
 
@@ -89,7 +90,7 @@ Access tokens are signed with an RSA key pair (ADR 0007). On its first run `vaul
 
 ## Docker image
 
-The `Dockerfile` has two stages. The first builds the jar with the Maven wrapper on the Temurin 25 JDK and extracts Spring Boot's layers. The second copies those layers onto the Temurin 25 JRE on Alpine and runs as a non-root user. Dependencies sit in their own layer, so code-only changes rebuild quickly.
+`server/Dockerfile` has two stages. The first builds the jar with the Maven wrapper on the Temurin 25 JDK and extracts Spring Boot's layers. The second copies those layers onto the Temurin 25 JRE on Alpine and runs as a non-root user. Dependencies sit in their own layer, so code-only changes rebuild quickly.
 
 ## S3 with `pgsty/silo`
 
@@ -115,4 +116,4 @@ The silo image reads MinIO's `MINIO_*` environment variables and its entrypoint 
 
 ## Running the app without Docker Compose
 
-`./mvnw spring-boot:test-run` starts the API with a throwaway Postgres container from Testcontainers, without the rest of the stack.
+`cd server && ./mvnw spring-boot:test-run` starts the API with a throwaway Postgres container from Testcontainers, without the rest of the stack.

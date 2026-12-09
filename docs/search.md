@@ -33,7 +33,7 @@ The fallback uses the same client and circuit breaker as the ISBN lookup. If Ope
 
 ## Matching
 
-One index, one language-agnostic analysis chain (`src/main/resources/search/books-index.json`):
+One index, one language-agnostic analysis chain (`server/src/main/resources/search/books-index.json`):
 
 | Field | Analysis | Catches |
 |---|---|---|
@@ -45,7 +45,7 @@ Exact title matches weigh most, then authors, prefixes and phonetic matches. A s
 
 The index also holds each Book's `description` and `subjects` with the `folded` analyzer. Search doesn't match on them; [recommendations](recommendations.md) use them to find similar Books.
 
-Phonetic matching needs the `analysis-phonetic` plugin. `docker/elasticsearch/Dockerfile` installs it on top of `elasticsearch:9.5.6`; Compose and the Testcontainers tests both build that image.
+Phonetic matching needs the `analysis-phonetic` plugin. `server/docker/elasticsearch/Dockerfile` installs it on top of `elasticsearch:9.5.6`; Compose and the Testcontainers tests both build that image.
 
 ## Live updates
 
