@@ -238,7 +238,7 @@ Notes on labels:
 
 ### German conventions
 
-- **Du or Sie.** Microsoft's German style guide addresses users with "Sie" by default and with "du" for under-18 audiences, while asking for a less formal tone overall [37]. Apple's German consumer pages use "du" ("wenn du online Hardware … kaufen möchtest") [S8], and German trade press reports Apple has addressed store customers with "du" since 2009 [S7] **(secondary)**. A consumer reading app fits "du"; whichever is chosen must be used everywhere, including emails and legal-adjacent screens **(editorial)**.
+- **Du or Sie.** Microsoft's German style guide addresses users with "Sie" by default and with "du" for under-18 audiences, while asking for a less formal tone overall [37]. Apple's German consumer pages use "du" ("wenn du online Hardware … kaufen möchtest") [S8], and German trade press reports Apple has addressed store customers with "du" since 2009 [S7] **(secondary)**. **Decided: Dogear uses "du"** everywhere, including emails and legal-adjacent screens; only the Impressum and privacy policy stay formal.
 - **Quotation marks.** German uses „…“ (low opening, high closing) [37].
 - **Dashes.** The en dash (Halbgeviertstrich) is the German Gedankenstrich, with spaces; the em dash is "not used in German documentation" [37]. An em dash in German copy is a typographic error, not only an AI tell **(editorial, derived from [37])**.
 - **Anglicisms and compounds.** English multi-word compounds take hyphens in German ("Visual Studio-Plug-in"); since 2024 the Rat für deutsche Rechtschreibung codifies anglicism spelling [37].
