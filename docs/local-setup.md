@@ -18,6 +18,23 @@ docker compose down -v                # stop and delete all data volumes
 
 The app starts only after every dependency reports healthy and the Vault seed has finished.
 
+## First requests
+
+Log in as the local admin, import the bundled 1,000-book Open Library sample and browse it:
+
+```sh
+TOKEN=$(curl -s -X POST http://localhost:8080/api/v1/auth/login -H 'Content-Type: application/json' \
+  -d '{"email":"admin@dogear.local","password":"shelf-lantern-quietly-47"}' | jq -r .accessToken)
+
+curl -i -X POST -H "Authorization: Bearer $TOKEN" http://localhost:8080/api/v1/admin/catalog-import
+curl -H "Authorization: Bearer $TOKEN" http://localhost:8080/api/v1/admin/jobs/<id>   # id from the Location header
+
+curl -H "Authorization: Bearer $TOKEN" "http://localhost:8080/api/v1/books/search?q=tolkein"
+curl -H "Authorization: Bearer $TOKEN" "http://localhost:8080/api/v1/genres/FANTASY/books?size=5"
+```
+
+The search index is rebuilt when the import finishes. To try it as a reader, register in Swagger UI and open the verification email in Mailpit (see [Mail](#mail)).
+
 ## Services
 
 | Service | Image | Host port | Purpose | Health check |

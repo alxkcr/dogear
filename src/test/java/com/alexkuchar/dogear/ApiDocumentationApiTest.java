@@ -39,6 +39,14 @@ class ApiDocumentationApiTest extends ApiTest {
     }
 
     @Test
+    void creditsOpenLibrary() {
+        given()
+                .when().get("/v3/api-docs")
+                .then().statusCode(200)
+                .body("info.description", containsString("[Open Library](https://openlibrary.org)"));
+    }
+
+    @Test
     void servesSwaggerUi() {
         given()
                 .when().get("/swagger-ui/index.html")
