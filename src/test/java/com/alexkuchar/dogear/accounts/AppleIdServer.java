@@ -10,6 +10,7 @@ import com.nimbusds.jose.jwk.ECKey;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.jwk.gen.ECKeyGenerator;
+import com.nimbusds.jose.util.JSONObjectUtils;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
 import java.net.URLDecoder;
@@ -18,6 +19,7 @@ import java.time.Instant;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.Date;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -157,7 +159,64 @@ public class AppleIdServer {
                 .withBody("{\"error\":\"invalid_grant\"}")));
     }
 
+    static Notification notification(String type, String subject) {
+        return new Notification(type, subject);
+    }
+
     record Grant(String code, String refreshToken) {
+    }
+
+    static final class Notification {
+
+        private final Map<String, Object> events = new LinkedHashMap<>();
+        private RSAKey key = SIGNING_KEY;
+        private String audience = CLIENT_ID;
+        private boolean eventsAsString = true;
+
+        private Notification(String type, String subject) {
+            events.put("type", type);
+            events.put("sub", subject);
+            events.put("event_time", Instant.now().toEpochMilli());
+        }
+
+        Notification email(String email) {
+            events.put("email", email);
+            events.put("is_private_email", "true");
+            return this;
+        }
+
+        Notification signedBy(RSAKey key) {
+            this.key = key;
+            return this;
+        }
+
+        Notification audience(String audience) {
+            this.audience = audience;
+            return this;
+        }
+
+        Notification eventsAsObject() {
+            this.eventsAsString = false;
+            return this;
+        }
+
+        String sign() {
+            var claims = new JWTClaimsSet.Builder()
+                    .issuer(ISSUER)
+                    .audience(audience)
+                    .issueTime(new Date())
+                    .jwtID(UUID.randomUUID().toString())
+                    .claim("events", eventsAsString ? JSONObjectUtils.toJSONString(events) : events)
+                    .build();
+            var header = new JWSHeader.Builder(JWSAlgorithm.RS256).keyID(SIGNING_KEY.getKeyID()).build();
+            var jwt = new SignedJWT(header, claims);
+            try {
+                jwt.sign(new RSASSASigner(key));
+            } catch (JOSEException exception) {
+                throw new IllegalStateException(exception);
+            }
+            return jwt.serialize();
+        }
     }
 
     static final class IdToken {
