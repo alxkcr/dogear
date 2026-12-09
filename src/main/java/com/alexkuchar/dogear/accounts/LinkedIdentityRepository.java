@@ -16,6 +16,10 @@ interface LinkedIdentityRepository extends JpaRepository<LinkedIdentity, UUID> {
 
     long countByUserId(UUID userId);
 
+    default boolean isOnlyLoginMethod(User user) {
+        return user.passwordHash() == null && countByUserId(user.id()) <= 1;
+    }
+
     @Modifying
     @Query(nativeQuery = true, value = """
             INSERT INTO linked_identities (id, user_id, provider, subject, created_at)

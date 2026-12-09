@@ -21,7 +21,7 @@ class AppleNotificationController {
 
     @PostMapping(NOTIFICATIONS_PATH)
     void receive(@Valid @RequestBody NotificationRequest request) {
-        notifications.receive(request.payload());
+        notifications.apply(notifications.verify(request.payload()));
     }
 
     record NotificationRequest(@NotBlank String payload) {

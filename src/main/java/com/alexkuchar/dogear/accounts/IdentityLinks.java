@@ -54,7 +54,7 @@ class IdentityLinks {
         var identity = identities.findById(identityId)
                 .filter(candidate -> candidate.userId().equals(userId))
                 .orElseThrow(IdentityNotFoundException::new);
-        if (user.passwordHash() == null && identities.countByUserId(userId) <= 1) {
+        if (identities.isOnlyLoginMethod(user)) {
             throw new LastLoginMethodException();
         }
         identities.delete(identity);

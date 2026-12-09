@@ -22,7 +22,6 @@ class DeletedUserReviews {
     void on(UserDeleted event) {
         reports.deleteByReporterId(event.userId());
         for (var review : reviews.findByUserId(event.userId())) {
-            reports.deleteByReviewId(review.id());
             reviews.delete(review);
             events.publishEvent(new ReviewDeleted(review.id(), review.bookId(), event.userId()));
         }

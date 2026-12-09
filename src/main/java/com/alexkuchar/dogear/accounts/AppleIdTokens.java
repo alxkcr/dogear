@@ -9,6 +9,7 @@ import java.util.HexFormat;
 import java.util.List;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
+import org.springframework.security.oauth2.core.OAuth2TokenValidator;
 import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtClaimNames;
@@ -29,9 +30,15 @@ class AppleIdTokens {
     private final JwtDecoder decoder;
 
     AppleIdTokens(AppleProperties properties, Clock clock) {
+        this.decoder = decoder(properties, clock, true,
+                new JwtClaimValidator<String>(JwtClaimNames.SUB, subject -> subject != null && !subject.isBlank()));
+    }
+
+    static JwtDecoder decoder(AppleProperties properties, Clock clock, boolean expiryRequired,
+            OAuth2TokenValidator<Jwt> claimsValidator) {
         var timestamps = new JwtTimestampValidator(CLOCK_SKEW);
         timestamps.setClock(clock);
-        timestamps.setAllowEmptyExpiryClaim(false);
+        timestamps.setAllowEmptyExpiryClaim(!expiryRequired);
         var decoder = NimbusJwtDecoder.withJwkSetUri(properties.jwkSetUri().toString())
                 .jwsAlgorithm(SignatureAlgorithm.RS256)
                 .build();
@@ -40,8 +47,8 @@ class AppleIdTokens {
                 new JwtClaimValidator<String>(JwtClaimNames.ISS, ISSUER::equals),
                 new JwtClaimValidator<List<String>>(JwtClaimNames.AUD,
                         audience -> audience != null && audience.contains(properties.clientId())),
-                new JwtClaimValidator<String>(JwtClaimNames.SUB, subject -> subject != null && !subject.isBlank())));
-        this.decoder = decoder;
+                claimsValidator));
+        return decoder;
     }
 
     ProviderIdentity verify(AppleIdTokenRequest request) {

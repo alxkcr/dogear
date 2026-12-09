@@ -3,19 +3,12 @@ package com.alexkuchar.dogear.accounts;
 import com.nimbusds.jose.util.JSONObjectUtils;
 import java.text.ParseException;
 import java.time.Clock;
-import java.time.Duration;
-import java.util.List;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
-import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
-import org.springframework.security.oauth2.jwt.JwtClaimNames;
-import org.springframework.security.oauth2.jwt.JwtClaimValidator;
+import org.springframework.security.oauth2.core.OAuth2TokenValidatorResult;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtException;
-import org.springframework.security.oauth2.jwt.JwtTimestampValidator;
-import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,7 +16,6 @@ import org.springframework.transaction.annotation.Transactional;
 class AppleNotifications {
 
     private static final Logger LOG = LoggerFactory.getLogger(AppleNotifications.class);
-    private static final Duration CLOCK_SKEW = Duration.ofMinutes(1);
 
     private final JwtDecoder decoder;
     private final UserRepository users;
@@ -33,70 +25,58 @@ class AppleNotifications {
 
     AppleNotifications(AppleProperties properties, Clock clock, UserRepository users,
             LinkedIdentityRepository identities, RefreshTokens refreshTokens, AccountDeletion accountDeletion) {
-        var timestamps = new JwtTimestampValidator(CLOCK_SKEW);
-        timestamps.setClock(clock);
-        var decoder = NimbusJwtDecoder.withJwkSetUri(properties.jwkSetUri().toString())
-                .jwsAlgorithm(SignatureAlgorithm.RS256)
-                .build();
-        decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(
-                timestamps,
-                new JwtClaimValidator<String>(JwtClaimNames.ISS, AppleIdTokens.ISSUER::equals),
-                new JwtClaimValidator<List<String>>(JwtClaimNames.AUD,
-                        audience -> audience != null && audience.contains(properties.clientId()))));
-        this.decoder = decoder;
+        this.decoder = AppleIdTokens.decoder(properties, clock, false, jwt -> OAuth2TokenValidatorResult.success());
         this.users = users;
         this.identities = identities;
         this.refreshTokens = refreshTokens;
         this.accountDeletion = accountDeletion;
     }
 
-    @Transactional
-    void receive(String payload) {
-        var event = verify(payload);
-        identities.findByProviderAndSubject(IdentityProvider.APPLE, event.subject())
-                .ifPresentOrElse(identity -> handle(event, identity),
-                        () -> LOG.info("Apple notification {} for an unknown Apple user", event.type()));
+    AppleNotification verify(String payload) {
+        try {
+            var events = eventsOf(decoder.decode(payload).getClaims().get("events"));
+            if (!(events.get("type") instanceof String type) || !(events.get("sub") instanceof String subject)
+                    || subject.isBlank()) {
+                throw new InvalidAppleNotificationException();
+            }
+            return new AppleNotification(AppleNotification.Type.of(type), subject,
+                    events.get("email") instanceof String email ? email : null);
+        } catch (JwtException | ParseException exception) {
+            throw new InvalidAppleNotificationException();
+        }
     }
 
-    private void handle(Event event, LinkedIdentity identity) {
-        switch (event.type()) {
-            case "consent-revoked" -> {
+    @Transactional
+    void apply(AppleNotification notification) {
+        identities.findByProviderAndSubject(IdentityProvider.APPLE, notification.subject())
+                .ifPresentOrElse(identity -> apply(notification, identity),
+                        () -> LOG.info("Apple notification {} for an unknown Apple user", notification.type()));
+    }
+
+    private void apply(AppleNotification notification, LinkedIdentity identity) {
+        switch (notification.type()) {
+            case CONSENT_REVOKED -> {
                 identities.updateProviderRefreshToken(IdentityProvider.APPLE, identity.subject(), null);
                 refreshTokens.revokeAllOf(identity.userId());
             }
-            case "account-delete", "account-deleted" -> appleAccountDeleted(identity);
-            case "email-enabled", "email-disabled" -> {
-                if (event.email() != null) {
-                    users.updateEmailDeliverable(identity.userId(), Registration.normalize(event.email()),
-                            event.type().equals("email-enabled"));
+            case ACCOUNT_DELETED -> appleAccountDeleted(identity);
+            case EMAIL_ENABLED, EMAIL_DISABLED -> {
+                if (notification.email() != null) {
+                    users.updateEmailDeliverable(identity.userId(), Registration.normalize(notification.email()),
+                            notification.type() == AppleNotification.Type.EMAIL_ENABLED);
                 }
             }
-            default -> LOG.info("Ignored Apple notification of type {}", event.type());
+            case UNKNOWN -> LOG.info("Ignored an Apple notification of an unknown type");
         }
     }
 
     private void appleAccountDeleted(LinkedIdentity identity) {
         var user = users.lockById(identity.userId()).orElseThrow();
         identities.updateProviderRefreshToken(IdentityProvider.APPLE, identity.subject(), null);
-        if (user.passwordHash() == null && identities.countByUserId(user.id()) <= 1) {
+        if (identities.isOnlyLoginMethod(user)) {
             accountDeletion.delete(user.id());
         } else {
             identities.deleteById(identity.id());
-        }
-    }
-
-    private Event verify(String payload) {
-        try {
-            var jwt = decoder.decode(payload);
-            var events = eventsOf(jwt.getClaims().get("events"));
-            var type = events.get("type");
-            var subject = events.get("sub");
-            if (!(type instanceof String typeName) || !(subject instanceof String subjectId) || subjectId.isBlank()) {
-                throw new InvalidAppleNotificationException();
-            }
-            return new Event(typeName, subjectId, events.get("email") instanceof String email ? email : null);
-        } catch (JwtException | ParseException exception) {
-            throw new InvalidAppleNotificationException();
         }
     }
 
@@ -109,8 +89,5 @@ class AppleNotifications {
             return JSONObjectUtils.parse(json);
         }
         throw new InvalidAppleNotificationException();
-    }
-
-    private record Event(String type, String subject, String email) {
     }
 }
