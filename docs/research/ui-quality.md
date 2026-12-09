@@ -400,7 +400,7 @@ Concrete, checkable rules for the `design-quality` skill. Source numbers point b
 53. No exclamation marks in UI copy **(editorial; see [13])**.
 54. No emoji in UI copy, buttons, headings, store titles or feature lists [31][S4].
 55. Em dashes are not used in German; in English at most one per screen, and never as a stylistic habit [37][S1].
-56. German UI uses one form of address throughout, chosen once and recorded in the glossary (du recommended for a consumer app) [37][S7][S8] **(editorial choice)**.
+56. German UI uses one form of address throughout: **du**, decided for Dogear (only the Impressum and privacy policy stay formal) [37][S7][S8].
 57. German strings are checked at their real length in the narrowest layout (tabs, buttons, chips); short labels are given room for 2–3× expansion [6].
 58. English compounds in German follow Durchkopplung (hyphenated), and plain German words are preferred over anglicisms [37].
 59. Banned in English copy: unlock, seamless, elevate, supercharge, dive in, delve, journey, empower, effortless, revolutionize, tapestry, testament, crucial, pivotal, robust, game-changer [R1][S1][S3].
