@@ -2,10 +2,12 @@ package com.alexkuchar.dogear.reviews;
 
 import jakarta.persistence.LockModeType;
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
@@ -29,6 +31,8 @@ interface ReviewRepository extends JpaRepository<Review, UUID> {
     int deleteByUserIdAndBookId(UUID userId, UUID bookId);
 
     Page<Review> findByBookIdAndHiddenFalse(UUID bookId, Pageable pageable);
+
+    List<Review> findByUserIdAndHiddenFalse(UUID userId, Sort sort);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT review FROM Review review WHERE review.id = :id")
