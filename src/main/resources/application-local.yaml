@@ -8,6 +8,13 @@ spring:
       token: dogear-dev-root
 
 dogear:
+  operator:
+    name: Local Operator
+    street: Example Street 1
+    postal-code: "00000"
+    city: Example City
+    country: Germany
+    email: operator@dogear.local
   covers:
     storage:
       initialize-bucket: true

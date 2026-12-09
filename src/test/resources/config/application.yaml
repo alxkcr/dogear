@@ -14,3 +14,11 @@ dogear:
       - dogear-test-ios.apps.googleusercontent.com
   open-library:
     read-timeout: 1s
+  operator:
+    name: Erika Mustermann
+    street: Musterstraße 1
+    postal-code: "12345"
+    city: Musterstadt
+    country: Deutschland
+    email: impressum@dogear.test
+    phone: "+49 30 1234567"
