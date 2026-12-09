@@ -18,3 +18,9 @@ Each record captures one decision, the context that forced it, and the alternati
 | [0012](0012-testing-strategy.md) | Testing strategy | Accepted |
 | [0013](0013-search-design.md) | Search design | Accepted |
 | [0014](0014-reviews-and-privacy.md) | Reviews, moderation and privacy | Accepted |
+| [0015](0015-monorepo.md) | Monorepo for server, mobile and web | Accepted |
+| [0016](0016-expo-mobile-app.md) | Expo for the mobile app | Accepted |
+| [0017](0017-astro-web-companion.md) | Astro companion website | Accepted |
+| [0018](0018-domains-and-app-links.md) | Domains and app links | Accepted |
+| [0019](0019-sharded-ci.md) | One gated, sharded CI workflow | Accepted |
+| [0020](0020-ui-quality.md) | UI quality and accessibility baseline | Accepted |
