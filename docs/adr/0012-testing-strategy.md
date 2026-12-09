@@ -9,4 +9,4 @@
 | API | RestAssured against the app on a random port | Status codes, payloads, auth, ProblemDetail errors |
 | Architecture | Spring Modulith `verify()` | Module boundaries |
 
-JaCoCo reports coverage. Everything runs in GitHub Actions on every pull request.
+JaCoCo reports coverage. Everything runs in GitHub Actions on every pull request, sharded in parallel jobs (ADR-0019). The app adds Jest, React Native Testing Library and Maestro (ADR-0016).
