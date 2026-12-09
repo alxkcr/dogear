@@ -43,6 +43,8 @@ One index, one language-agnostic analysis chain (`src/main/resources/search/book
 
 Exact title matches weigh most, then authors, prefixes and phonetic matches. A small boost of `log(1 + averageRating)` is added to the score. Average ratings come from reviews (see [Reviews](reviews.md)); a Book without reviews gets no boost. Dogear results carry `averageRating` and `reviewCount`; Open Library results leave them out. Results are their own `SearchResult` shape, not the index document.
 
+The index also holds each Book's `description` and `subjects` with the `folded` analyzer. Search doesn't match on them; [recommendations](recommendations.md) use them to find similar Books.
+
 Phonetic matching needs the `analysis-phonetic` plugin. `docker/elasticsearch/Dockerfile` installs it on top of `elasticsearch:9.5.6`; Compose and the Testcontainers tests both build that image.
 
 ## Live updates

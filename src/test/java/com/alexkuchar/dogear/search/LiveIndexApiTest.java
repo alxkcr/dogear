@@ -151,7 +151,7 @@ class LiveIndexApiTest extends ApiTest {
     }
 
     private static BookDocument document(UUID id, String title) {
-        return new BookDocument(id, title, List.of(), null, List.of(), List.of(), null, 0);
+        return new BookDocument(id, title, null, List.of(), List.of(), null, List.of(), List.of(), null, 0);
     }
 
     private String indexedTitle(String index, String id) throws IOException {
