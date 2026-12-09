@@ -19,7 +19,11 @@ class ApiDocumentationConfiguration {
         return new OpenAPI()
                 .info(new Info()
                         .title("Dogear API")
-                        .description("Open-source book tracking, discovery and review API")
+                        .description("""
+                                Open-source book tracking, discovery and review API.
+
+                                Book data and cover images come from [Open Library](https://openlibrary.org). \
+                                Each Book carries its `openLibraryKey`, so clients can link back to its Open Library page.""")
                         .version("v1")
                         .license(new License().name("Apache-2.0").url("https://www.apache.org/licenses/LICENSE-2.0")))
                 .components(new Components().addSecuritySchemes(BEARER_AUTH, new SecurityScheme()
