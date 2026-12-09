@@ -24,7 +24,8 @@ class ImpressumController {
     @SecurityRequirements
     @GetMapping(path = PATH, produces = "text/html;charset=UTF-8")
     String page() {
-        var phone = blankToNull(operator.phone()) == null ? "" : "<br>Phone: " + escape(operator.phone());
+        var phone = phone();
+        var phoneLine = phone == null ? "" : "<br>Phone: " + escape(phone);
         return """
                 <!DOCTYPE html>
                 <html lang="en">
@@ -36,7 +37,7 @@ class ImpressumController {
                 <h2>Contact</h2>
                 <p>Email: <a href="mailto:%s">%s</a>%s</p>
                 <h2>Book data and covers</h2>
-                <p>Book data and cover images come from <a href="https://openlibrary.org">Open Library</a>, \
+                <p>Book data and cover images come from <a href="%s">%s</a>, \
                 a project of the Internet Archive. Covers are removed on request: write to the email address above.</p>
                 <h2>Source code</h2>
                 <p>Dogear is open source: <a href="https://github.com/alxkcr/dogear">github.com/alxkcr/dogear</a>.</p>
@@ -45,7 +46,8 @@ class ImpressumController {
                 """.formatted(
                 escape(operator.name()), escape(operator.street()),
                 escape(operator.postalCode()), escape(operator.city()), escape(operator.country()),
-                escape(operator.email()), escape(operator.email()), phone);
+                escape(operator.email()), escape(operator.email()), phoneLine,
+                OPEN_LIBRARY_URL, OPEN_LIBRARY);
     }
 
     @SecurityRequirements
@@ -53,12 +55,12 @@ class ImpressumController {
     ImpressumResponse json() {
         return new ImpressumResponse(
                 new Operator(operator.name(), operator.street(), operator.postalCode(), operator.city(),
-                        operator.country(), operator.email(), blankToNull(operator.phone())),
+                        operator.country(), operator.email(), phone()),
                 new Attribution(OPEN_LIBRARY, OPEN_LIBRARY_URL));
     }
 
-    private static String blankToNull(String value) {
-        return value == null || value.isBlank() ? null : value;
+    private String phone() {
+        return operator.phone() == null || operator.phone().isBlank() ? null : operator.phone();
     }
 
     private static String escape(String value) {

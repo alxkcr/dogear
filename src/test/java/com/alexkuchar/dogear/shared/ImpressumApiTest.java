@@ -36,7 +36,7 @@ class ImpressumApiTest extends ApiTest {
                 .then().statusCode(200)
                 .body(allOf(
                         containsString("<a href=\"https://openlibrary.org\">Open Library</a>"),
-                        containsString("Covers")));
+                        containsString("Covers are removed on request")));
     }
 
     @Test

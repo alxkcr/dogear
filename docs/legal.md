@@ -1,6 +1,6 @@
 # Impressum and attribution
 
-The public deployment at `dogear.alexkuchar.com` is a German service, so it needs an Impressum (§ 5 DDG). Its book data and covers come from Open Library, which Dogear credits wherever the data shows up.
+The public deployment at `dogear.alexkuchar.com` is a German service, so it needs an Impressum (§ 5 DDG). Its book data and covers come from Open Library, which Dogear credits in the places listed below.
 
 ## Impressum
 
@@ -51,6 +51,8 @@ Dogear credits Open Library in:
 - the OpenAPI description shown in Swagger UI
 - the README
 
-Every Book response carries its `openLibraryKey` (for example `/works/OL27448W`), so clients can link each Book to `https://openlibrary.org{openLibraryKey}`. Requests to Open Library send the User-Agent `dogear/1.0 (dogear@alexkuchar.com)`.
+Book responses and search results carry no credit of their own, but each carries its `openLibraryKey` (for example `/works/OL27448W`), so clients can link it to `https://openlibrary.org{openLibraryKey}`. Requests to Open Library send the User-Agent `dogear/1.0 (dogear@alexkuchar.com)`.
 
 Covers are removed on request: an admin takes a cover down with `DELETE /api/v1/admin/books/{bookId}/cover` (see [covers.md](covers.md#removing-a-cover)), and it is never fetched again.
+
+Open Library's Covers API page asks public-facing pages to load covers from `covers.openlibrary.org`. Dogear serves its own copies from R2 instead (ADR 0006); whether to keep that, amend the ADR or ask Open Library is an open decision.

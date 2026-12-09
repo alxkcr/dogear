@@ -47,6 +47,8 @@ flowchart LR
 
 PostgreSQL is the source of truth; the search index is rebuilt from it ([ADR 0002](docs/adr/0002-postgres-source-of-truth.md)). Modules publish events such as `BookPersisted` or `ReviewPosted` that other modules react to ([ADR 0001](docs/adr/0001-modular-monolith.md)).
 
+## Project structure
+
 ```
 src/main/java/com/alexkuchar/dogear/
 ├── accounts/          registration, login, tokens, social sign-in, profiles
@@ -75,17 +77,7 @@ git clone https://github.com/alxkcr/dogear.git && cd dogear
 docker compose up -d --build --wait
 ```
 
-Open Swagger UI at http://localhost:8080/swagger-ui/index.html. Then log in as the local admin, import the bundled 1,000-book sample and search it:
-
-```sh
-TOKEN=$(curl -s -X POST http://localhost:8080/api/v1/auth/login -H 'Content-Type: application/json' \
-  -d '{"email":"admin@dogear.local","password":"shelf-lantern-quietly-47"}' | jq -r .accessToken)
-
-curl -X POST -H "Authorization: Bearer $TOKEN" http://localhost:8080/api/v1/admin/catalog-import
-curl -H "Authorization: Bearer $TOKEN" "http://localhost:8080/api/v1/books/search?q=tolkein"
-```
-
-The import takes a few seconds; the search index is rebuilt when it finishes. Verification emails land in Mailpit at http://localhost:8025. Services, credentials and troubleshooting: [local setup](docs/local-setup.md). Run the tests with `./mvnw verify` (Java 25 and Docker).
+Open Swagger UI at http://localhost:8080/swagger-ui/index.html. Logging in, importing the bundled 1,000-book sample and the first searches: [local setup](docs/local-setup.md#first-requests). Run the tests with `./mvnw verify` (Java 25 and Docker).
 
 ## Documentation
 

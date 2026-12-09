@@ -48,6 +48,14 @@ _Avoid_: Thumbnail, jacket
 A person with a Dogear account: email, display name, **Role**, **Favorite genres** and **Profile visibility**.
 _Avoid_: Member, customer, account (for the person)
 
+**Verified email**:
+A **User**'s email address confirmed through a single-use link. Writing or reporting a **Review** and making a **Public profile** need one.
+_Avoid_: Confirmed account, activated user
+
+**Refresh token**:
+A long-lived, single-use token a **User** trades for a new access token and a new refresh token. Stored hashed, rotated on every use.
+_Avoid_: Session token, remember-me token
+
 **Role**:
 `USER` or `ADMIN`. An admin runs imports and **Moderation**.
 _Avoid_: Permission, group
@@ -79,7 +87,7 @@ One **Book** on a **User**'s **Shelf**, with a **Shelf status**. At most one per
 _Avoid_: Shelf item, saved book
 
 **Shelf status**:
-`WANT_TO_READ`, `READING`, `READ` or `DID_NOT_FINISH`. Moving to `READING` opens a **Reading session**; moving to `READ` or `DID_NOT_FINISH` closes it.
+Where a **Book** stands for a **User**: `WANT_TO_READ`, `READING`, `READ` or `DID_NOT_FINISH`. `READING` goes with an open **Reading session**.
 _Avoid_: State, list name
 
 **Reading session**:
@@ -95,7 +103,7 @@ An append-only record of the page a **User** reached in a **Reading session**, a
 _Avoid_: Progress update, checkpoint, bookmark
 
 **Currently reading**:
-The open **Reading sessions** of a **User**, ordered by latest activity: the mobile launch screen (`GET /api/v1/me/reading`).
+The open **Reading sessions** of a **User**, ordered by latest activity: the first thing the mobile app shows.
 _Avoid_: Now reading, in progress list
 
 ### Reviews
@@ -125,7 +133,7 @@ A **Review** taken out of the **Book**'s list and the **Average rating** after i
 _Avoid_: Auto-hidden, removed, suppressed
 
 **Moderation**:
-An admin working the queue of reported and **Hidden reviews**: restoring a **Review** dismisses its **Review reports**, deleting it removes both.
+An admin's decision on a reported or **Hidden review**: restore it and dismiss its **Review reports**, or delete it with them.
 _Avoid_: Review queue, takedown
 
 ### Discovery
