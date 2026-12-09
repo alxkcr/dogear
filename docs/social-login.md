@@ -57,7 +57,33 @@ An Apple "Hide My Email" address (`…@privaterelay.appleid.com`) is unique to t
 | `POST /api/v1/me/identities/apple` | Links an Apple identity; same body as Apple sign-in, and stores the Apple refresh token |
 | `DELETE /api/v1/me/identities/{id}` | Unlinks an identity, 204 |
 
-Linking ignores the provider email, so a relay address can join any account. It answers 201 for a new link, 200 if the identity is already linked to this account, and 409 `identity-already-linked` if it belongs to another account. Unlinking answers 404 `identity-not-found` for an identity of another account and 409 `last-login-method` when the account has no password and this is its only identity. Linking an Apple identity checks for that conflict before redeeming the authorization code. Unlinking an Apple identity revokes its refresh token at Apple's revoke endpoint. Revocation of a replaced or unlinked token runs after the commit as an event through the outbox, so it is retried while Apple is unreachable; a 4xx answer from Apple is logged and not retried.
+Linking ignores the provider email, so a relay address can join any account. It answers 201 for a new link, 200 if the identity is already linked to this account, and 409 `identity-already-linked` if it belongs to another account. Unlinking answers 404 `identity-not-found` for an identity of another account and 409 `last-login-method` when the account has no password and this is its only identity. Linking an Apple identity checks for that conflict before redeeming the authorization code. Unlinking an Apple identity revokes its refresh token at Apple's revoke endpoint. Revocation of a replaced or unlinked token runs after the commit as an event through the outbox, so it is retried while Apple is unreachable; a 4xx answer from Apple is logged and not retried. Deleting the account revokes the refresh tokens of all its Apple identities the same way ([Account deletion](account-deletion.md)).
+
+## Apple server-to-server notifications
+
+Apple tells Dogear when a user changes how they use Sign in with Apple. It posts `{"payload": "<JWS>"}` to `POST /api/v1/auth/apple/notifications`, which needs no access token.
+
+The payload must be an RS256 JWS signed by a key from Apple's JWKS (`dogear.apple.jwk-set-uri`), with issuer `https://appleid.apple.com` and the client ID as audience. Its `events` claim names the event `type`, the Apple user (`sub`) and, for email events, the relay `email`. Apple's documentation shows `events` as a JSON object while Apple has been observed sending it as a string holding JSON; Dogear accepts both.
+
+| `type` | Dogear |
+|---|---|
+| `consent-revoked` | The user stopped using Sign in with Apple for Dogear, and Apple invalidated its tokens. Dogear forgets the Apple refresh token and ends all sessions of the account. The identity stays linked, so signing in with Apple again reaches the same account. |
+| `account-delete` (also `account-deleted`) | The Apple account is gone for good. An account that has no password and no other identity is deleted like `DELETE /api/v1/me`; otherwise only the Apple identity is unlinked. Nothing is revoked at Apple, which already invalidated the tokens. |
+| `email-disabled` | The user stopped forwarding from the relay address. If it is the account's email, Dogear stops sending mail to it (verification, password reset, password change notices). |
+| `email-enabled` | Forwarding is on again; Dogear sends mail to the address again. |
+| anything else | Ignored |
+
+| Response | When |
+|---|---|
+| 200 | The payload is valid, including events for Apple users Dogear does not know and unknown event types |
+| 400 `invalid-apple-notification` | Bad signature, wrong issuer or audience, malformed payload or `events`, or Apple's signing keys cannot be fetched |
+| 400 | No `payload` |
+
+### Sources and open points
+
+Checked on 2026-12-09 against Apple's [Processing changes for Sign in with Apple accounts](https://developer.apple.com/documentation/signinwithapple/processing-changes-for-sign-in-with-apple-accounts): the event types `email-enabled`, `email-disabled`, `consent-revoked` and `account-deleted`, the claims `iss`, `aud`, `iat`, `jti` and `events`, and the advice to verify the JWS with Apple's public keys. Apple names the deletion event `account-delete` in older material and sample payloads; Dogear handles both spellings. Apple has no "email changed" event: the relay address of a user never changes, and the email events only switch forwarding on and off.
+
+Relied on without confirmation: that Apple expects a 2xx answer and retries otherwise (the page does not say), that notifications carry no `exp` (Dogear checks `exp` and `nbf` only if present), and that `events` may arrive as a string. Replayed notifications are not detected; every event is idempotent except that an old `email-*` event replayed later could flip forwarding back.
 
 ## Configuration
 
@@ -82,7 +108,7 @@ In the [Apple Developer portal](https://developer.apple.com/account/resources):
 1. **App ID:** enable the *Sign in with Apple* capability on `com.alexkuchar.dogear`. Native iOS tokens carry this bundle ID as audience, so no Services ID is needed; one becomes necessary only for a web or Android flow, whose tokens carry the Services ID instead.
 2. **Key:** create a key with *Sign in with Apple* enabled and bound to that App ID. Download the `.p8` file (possible only once) and note the key ID.
 3. **Team ID:** shown under *Membership details*.
-4. **Server-to-server notifications** (#30): set the endpoint URL on the App ID's Sign in with Apple configuration.
+4. **Server-to-server notifications:** set the endpoint URL `https://dogear.alexkuchar.com/api/v1/auth/apple/notifications` on the App ID's Sign in with Apple configuration.
 
 Store the key in Vault and set the other values in the server's environment:
 
@@ -99,4 +125,4 @@ Restart the app afterwards; it reads secrets only at startup. To try Apple local
 
 ## Tests
 
-`GoogleJwksServer` and `AppleIdServer` start WireMock servers serving a JWKS made from keys the tests generate, so tests sign their own ID tokens, including ones with the wrong key, audience, issuer, nonce or expiry. `AppleIdServer` also stubs Apple's token endpoint: `grantFor(token)` registers an authorization code that answers with a refresh token and an ID token for that subject, tests check the client secret against the test's EC key, and `revocationRequests()` lists what Dogear revoked.
+`GoogleJwksServer` and `AppleIdServer` start WireMock servers serving a JWKS made from keys the tests generate, so tests sign their own ID tokens, including ones with the wrong key, audience, issuer, nonce or expiry. `AppleIdServer` also stubs Apple's token endpoint: `grantFor(token)` registers an authorization code that answers with a refresh token and an ID token for that subject, tests check the client secret against the test's EC key, and `revocationRequests()` lists what Dogear revoked. `notification(type, subject)` signs a server-to-server notification with the same key, optionally with a foreign key, another audience or `events` as an object instead of a string.

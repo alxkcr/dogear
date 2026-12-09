@@ -134,6 +134,7 @@ src/main/java/com/alexkuchar/dogear/
 - [Shelf and reading sessions](docs/shelf.md)
 - [Covers](docs/covers.md)
 - [Social login](docs/social-login.md)
+- [Account deletion](docs/account-deletion.md)
 - [Vault](docs/vault.md)
 
 ## License
