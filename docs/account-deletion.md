@@ -18,7 +18,7 @@ Apple refresh tokens of the user's linked Apple identities are revoked at Apple'
 
 ## Access tokens
 
-Access tokens are only accepted while their account exists, so a deleted account's access tokens stop working at once instead of after their 15 minutes. Refresh tokens are deleted with the account. This costs one primary-key lookup per authenticated request.
+Access tokens are only accepted while their account exists, so a deleted account's access tokens stop working at once instead of after their 15 minutes. Refresh tokens are deleted with the account. This costs one primary-key lookup per authenticated request. A request that passed this check just before the deletion committed can still write a shelf entry or review after the listeners ran; modules keep no foreign keys to `users` (ADR 0001), so such a row would stay behind.
 
 The email address is free again right after deletion.
 

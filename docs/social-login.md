@@ -67,7 +67,7 @@ The payload must be an RS256 JWS signed by a key from Apple's JWKS (`dogear.appl
 
 | `type` | Dogear |
 |---|---|
-| `consent-revoked` | The user stopped using Sign in with Apple for Dogear, and Apple invalidated its tokens. Dogear forgets the Apple refresh token and ends all sessions of the account. The identity stays linked, so signing in with Apple again reaches the same account. |
+| `consent-revoked` | The user stopped using Sign in with Apple for Dogear, and Apple invalidated its tokens. Dogear forgets the Apple refresh token and revokes every refresh token of the account, password sessions included; access tokens already issued run out within 15 minutes. The identity stays linked, so signing in with Apple again reaches the same account. |
 | `account-delete` (also `account-deleted`) | The Apple account is gone for good. An account that has no password and no other identity is deleted like `DELETE /api/v1/me`; otherwise only the Apple identity is unlinked. Nothing is revoked at Apple, which already invalidated the tokens. |
 | `email-disabled` | The user stopped forwarding from the relay address. If it is the account's email, Dogear stops sending mail to it (verification, password reset, password change notices). |
 | `email-enabled` | Forwarding is on again; Dogear sends mail to the address again. |
