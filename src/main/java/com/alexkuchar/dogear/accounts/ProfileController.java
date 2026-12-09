@@ -8,13 +8,16 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -25,10 +28,12 @@ class ProfileController {
 
     private final UserRepository users;
     private final ProfileUpdate profileUpdate;
+    private final AccountDeletion accountDeletion;
 
-    ProfileController(UserRepository users, ProfileUpdate profileUpdate) {
+    ProfileController(UserRepository users, ProfileUpdate profileUpdate, AccountDeletion accountDeletion) {
         this.users = users;
         this.profileUpdate = profileUpdate;
+        this.accountDeletion = accountDeletion;
     }
 
     @GetMapping
@@ -41,6 +46,12 @@ class ProfileController {
     @Transactional
     ProfileResponse update(@Valid @RequestBody UpdateProfileRequest request, @AuthenticationPrincipal Jwt jwt) {
         return ProfileResponse.of(profileUpdate.update(userId(jwt), request.toChanges()));
+    }
+
+    @DeleteMapping
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void delete(@AuthenticationPrincipal Jwt jwt) {
+        accountDeletion.delete(userId(jwt));
     }
 
     private static UUID userId(Jwt jwt) {
