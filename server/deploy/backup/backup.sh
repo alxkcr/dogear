@@ -33,6 +33,7 @@ PGUSER="$(secret postgres.username)"
 PGPASSWORD="$(secret postgres.password)"
 export PGUSER PGPASSWORD
 
+export RCLONE_CONFIG=/dev/null
 export RCLONE_CONFIG_STORE_TYPE=s3
 export RCLONE_CONFIG_STORE_PROVIDER="${BACKUP_S3_PROVIDER:-Cloudflare}"
 export RCLONE_CONFIG_STORE_ENDPOINT="$BACKUP_S3_ENDPOINT"
