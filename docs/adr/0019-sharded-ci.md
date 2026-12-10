@@ -3,7 +3,7 @@
 **Status:** Accepted · 2026-12-09
 
 ## Decision
-- **One workflow, `ci.yml`.** A `changes` job (`dorny/paths-filter`) decides which of the `server`, `api-client`, `mobile` and `web` job groups run. A change to `openapi.json` or to the workflow itself runs all of them; pushes to `main` always run everything.
+- **One workflow, `ci.yml`.** A `changes` job (`dorny/paths-filter`) decides which of the `server`, `api-client`, `design-tokens`, `mobile` and `web` job groups run. A change to `openapi.json` or to the workflow itself runs all of them; pushes to `main` always run everything.
 - **One required check:** an always-running `ci-ok` gate that fails when any job that ran failed. Skipped job groups never leave a required check pending.
 - **Server jobs in parallel:**
   - `server-unit`: unit tests (Surefire, everything not named `*ApiTest`, no Docker)
