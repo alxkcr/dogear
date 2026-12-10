@@ -1,0 +1,71 @@
+# Dogear app
+
+The iOS and Android app: Expo, Expo Router, TanStack Query and the typed client from `packages/api-client` (ADR 0016). Guests land on Search; the other tabs fill in with later tickets.
+
+## Run it
+
+The app uses development builds, not Expo Go. You need Node 26 (`.nvmrc`), and Xcode for iOS or Android Studio with an emulator for Android.
+
+```sh
+npm install                      # from the repo root
+cd server && docker compose up -d --build --wait && cd ..
+mobile/e2e/seed-local-stack.sh   # import the 1,000-book sample catalog
+
+cd mobile
+npm run ios                      # or: npm run android
+```
+
+`npm run ios` and `npm run android` build the native app once and start Metro. After that, `npm start` is enough until a native dependency changes.
+
+### Which API it talks to
+
+| Build | API |
+|---|---|
+| Development | `http://localhost:8080`, the local Compose stack |
+| Preview, production | `https://api.usedogear.com` |
+
+Set `EXPO_PUBLIC_API_URL` to point a build somewhere else. On the Android emulator `localhost` and `127.0.0.1` are rewritten to `10.0.2.2`, the emulator's address for your machine. A physical phone needs your machine's LAN address instead, for example `EXPO_PUBLIC_API_URL=http://192.168.1.20:8080 npm start`.
+
+## Check it
+
+```sh
+npm run typecheck
+npm run lint
+npm test          # Jest screen tests; the network is mocked with MSW
+npm run doctor    # Expo's dependency and config checks
+```
+
+CI runs all four on every pull request that touches the app.
+
+### End to end
+
+`e2e/search.yaml` is a [Maestro](https://maestro.mobile.dev) flow: a guest searches, filters by genre and clears the search. It runs on an Android emulator against the local stack on every push to `main` and nightly (`.github/workflows/mobile-e2e.yml`). To run it locally, start the stack, seed it, install a build on a running emulator or simulator and run:
+
+```sh
+maestro test e2e
+```
+
+## Builds and releases
+
+EAS profiles live in `eas.json`:
+
+| Profile | For | Channel |
+|---|---|---|
+| `development` | development client, internal distribution | `development` |
+| `preview` | internal testers, production API | `preview` |
+| `production` | the stores | `production` |
+
+Bundle ID and Android package: `com.usedogear.app`.
+
+## Crash reports
+
+Production builds send crashes to Sentry in the EU region (`de.sentry.io`): no personal data, no breadcrumbs, no performance tracing, no session replay. Development and preview builds, and any build without `EXPO_PUBLIC_SENTRY_DSN`, send nothing.
+
+## Configuration
+
+| Variable | Where | Purpose |
+|---|---|---|
+| `EXPO_PUBLIC_API_URL` | build env | API base URL |
+| `EXPO_PUBLIC_SENTRY_DSN` | EAS secret | Sentry DSN; crash reporting stays off without it |
+| `EAS_PROJECT_ID` | EAS env | EAS project, enables EAS Update |
+| `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN` | EAS secrets | source map upload for production builds |
