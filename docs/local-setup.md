@@ -30,11 +30,11 @@ TOKEN=$(curl -s -X POST http://localhost:8080/api/v1/auth/login -H 'Content-Type
 curl -i -X POST -H "Authorization: Bearer $TOKEN" http://localhost:8080/api/v1/admin/catalog-import
 curl -H "Authorization: Bearer $TOKEN" http://localhost:8080/api/v1/admin/jobs/<id>   # id from the Location header
 
-curl -H "Authorization: Bearer $TOKEN" "http://localhost:8080/api/v1/books/search?q=tolkein"
-curl -H "Authorization: Bearer $TOKEN" "http://localhost:8080/api/v1/genres/FANTASY/books?size=5"
+curl "http://localhost:8080/api/v1/books/search?q=tolkein"
+curl "http://localhost:8080/api/v1/genres/FANTASY/books?size=5"
 ```
 
-The search index is rebuilt when the import finishes. To try it as a reader, register in Swagger UI and open the verification email in Mailpit (see [Mail](#mail)).
+Search and the catalog need no login. The search index is rebuilt when the import finishes. To try it as a reader, register in Swagger UI and open the verification email in Mailpit (see [Mail](#mail)).
 
 ## Services
 
