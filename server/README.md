@@ -40,7 +40,7 @@ The build fails when the live OpenAPI spec differs from the committed `../openap
 | `src/` | Application code and tests, one package per module |
 | `compose.yaml`, `Dockerfile` | Local stack and the app image |
 | `docker/` | Custom images, such as Elasticsearch with the phonetic plugin |
-| `deploy/` | Production setup files, such as the Vault AppRole |
+| `deploy/` | Production setup files: the Vault AppRoles and the backup image |
 | `scripts/` | Vault seed for Compose and the Open Library fixture generator |
 
 Feature guides and runbooks live in [`docs/`](../docs/README.md), architecture decisions in [`docs/adr/`](../docs/adr/README.md).

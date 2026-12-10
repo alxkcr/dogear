@@ -8,6 +8,7 @@ Start with the [glossary](../GLOSSARY.md) for the domain vocabulary and the [arc
 |---|---|
 | [Local setup](local-setup.md) | Running the full stack with Docker Compose: services, ports, local credentials, troubleshooting |
 | [Vault](vault.md) | Which secrets the app reads, profiles, and setting Vault up for production |
+| [Backups](backups.md) | Nightly Postgres and Vault backups to R2, their setup and restoring them |
 | [Catalog import](catalog-import.md#running-it) | Starting and watching the Open Library seed import |
 | [Search reindex](search.md#reindexing) | Rebuilding the search index from Postgres |
 | [Covers](covers.md#fetching) | Running the cover job and taking a cover down |
