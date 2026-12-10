@@ -1,5 +1,6 @@
 package com.alexkuchar.dogear;
 
+import io.swagger.v3.oas.annotations.Hidden;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.core.annotation.Order;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @TestConfiguration(proxyBeanMethods = false)
 @RestController
+@Hidden
 public class TestEndpoints {
 
     @Bean

@@ -1,0 +1,19 @@
+{
+  "name": "dogear",
+  "private": true,
+  "workspaces": [
+    "mobile",
+    "web",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "contract:update": "cd server && ./mvnw --quiet test -Dtest=OpenApiContractApiTest -Ddogear.openapi.update=true && cd .. && npm run generate",
+    "generate": "npm run generate --workspaces --if-present",
+    "check:generated": "npm run check:generated --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present"
+  }
+}

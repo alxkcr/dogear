@@ -23,6 +23,8 @@ Requires Java 25 and Docker; the tests start their own containers with Testconta
 ./mvnw spring-boot:test-run         # run the API against a throwaway Postgres, without Compose
 ```
 
+The build fails when the live OpenAPI spec differs from the committed `../openapi.json`: [API contract](../docs/api-contract.md).
+
 ## Layout
 
 | Path | What |

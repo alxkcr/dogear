@@ -35,6 +35,7 @@
         <jacoco.version>0.8.16</jacoco.version>
         <aws-sdk.version>2.60.0</aws-sdk.version>
         <wiremock.version>3.13.2</wiremock.version>
+        <java-diff-utils.version>4.18</java-diff-utils.version>
     </properties>
 
     <dependencyManagement>
@@ -201,6 +202,12 @@
             <groupId>org.wiremock</groupId>
             <artifactId>wiremock-standalone</artifactId>
             <version>${wiremock.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.github.java-diff-utils</groupId>
+            <artifactId>java-diff-utils</artifactId>
+            <version>${java-diff-utils.version}</version>
             <scope>test</scope>
         </dependency>
     </dependencies>
