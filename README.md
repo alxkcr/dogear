@@ -50,7 +50,7 @@ PostgreSQL is the source of truth; the search index is rebuilt from it ([ADR 000
 ## Project structure
 
 ```
-src/main/java/com/alexkuchar/dogear/
+server/src/main/java/com/alexkuchar/dogear/
 ├── accounts/          registration, login, tokens, social sign-in, profiles
 ├── catalog/           books, editions, authors, genres, Open Library import
 ├── search/            fuzzy search and the Elasticsearch index
@@ -73,11 +73,11 @@ _Screenshots to come: Swagger UI and a typo-tolerant search._
 Requires Docker with Compose v2 and about 4 GB of memory for containers. Java is not needed.
 
 ```sh
-git clone https://github.com/alxkcr/dogear.git && cd dogear
+git clone https://github.com/alxkcr/dogear.git && cd dogear/server
 docker compose up -d --build --wait
 ```
 
-Open Swagger UI at http://localhost:8080/swagger-ui/index.html. Logging in, importing the bundled 1,000-book sample and the first searches: [local setup](docs/local-setup.md#first-requests). Run the tests with `./mvnw verify` (Java 25 and Docker).
+Open Swagger UI at http://localhost:8080/swagger-ui/index.html. Logging in, importing the bundled 1,000-book sample and the first searches: [local setup](docs/local-setup.md#first-requests). Run the tests with `cd server && ./mvnw verify` (Java 25 and Docker). Building and testing the API: [server/README.md](server/README.md).
 
 ## Documentation
 

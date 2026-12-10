@@ -90,11 +90,11 @@ The record dumps are sorted by key, the ratings and reading-log dumps by date. L
 
 ## Fixture
 
-Tests, `./mvnw spring-boot:test-run` and the Compose stack use a small fixture in `src/test/resources/openlibrary/data/` with the same file names and formats. Tests and `test-run` serve it through WireMock, which redirects `/data/<file>` to an archive.org-style path like the real site does. Compose serves it with nginx (`openlibrary-dumps`) and sets `top-works` to 1000.
+Tests, `./mvnw spring-boot:test-run` and the Compose stack use a small fixture in `server/src/test/resources/openlibrary/data/` with the same file names and formats. Tests and `test-run` serve it through WireMock, which redirects `/data/<file>` to an archive.org-style path like the real site does. Compose serves it with nginx (`openlibrary-dumps`) and sets `top-works` to 1000.
 
 The fixture holds 1,099 works, the 1,100 that Open Library's search ranks highest by reading-log count minus one search hit that is an edition, with up to three editions each and their authors, as returned by the Open Library API. The ratings and reading-log lines are generated: the top 1,000 works get lines in proportion to their real counts, the other 99 get one line each, so with `top-works: 1000` exactly 1,000 works are imported.
 
-To rebuild it, run `python3 scripts/openlibrary-fixture/fetch.py <cache-dir>`, then `python3 scripts/openlibrary-fixture/generate.py <cache-dir> src/test/resources/openlibrary/data`. The fetch is rate-limited to two requests a second and resumes from the cache.
+To rebuild it, from `server/`, run `python3 scripts/openlibrary-fixture/fetch.py <cache-dir>`, then `python3 scripts/openlibrary-fixture/generate.py <cache-dir> src/test/resources/openlibrary/data`. The fetch is rate-limited to two requests a second and resumes from the cache.
 
 Three redirects are made up to exercise redirect handling, using keys far above Open Library's current range:
 
