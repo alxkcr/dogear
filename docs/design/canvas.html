@@ -39,7 +39,7 @@
 <section class="canvas-section" id="decisions" data-theme="light">
   <header>
     <h1 class="t-display">Dogear design system v1</h1>
-    <p>For approval on issue #71. Every color, size, radius, duration and type value on this page comes from <code>packages/design-tokens/tokens.css</code>, generated from <code>src/tokens.ts</code>; changing a value there changes this canvas, the app theme and the website together. Light on the left, dark on the right wherever both appear.</p>
+    <p>For approval on issue #71. Every color, size, radius, duration and type value in the product UI on this page comes from <code>packages/design-tokens/tokens.css</code>, generated from <code>src/tokens.ts</code>; changing a value there changes this canvas, the app theme and the website together. Only the device frames, browser chrome and canvas backdrop are drawn with literal values. Light on the left, dark on the right wherever both appear.</p>
   </header>
   <h2 class="t-title2">Choices to approve</h2>
   <ol class="decisions t-callout" style="margin-top: var(--space-sm)">
@@ -47,10 +47,10 @@
     <li><b>Accent: bookcloth green</b> #2B5A4A (dark #8FC2AE). Chosen over oxblood so it never competes with the error red, and over blue to stay off the default palette.</li>
     <li><b>Titles in Newsreader</b>, a reading serif with optical sizes; weight 500 to 600, no light weights.</li>
     <li><b>Interface in Atkinson Hyperlegible Next</b>, drawn for low-vision legibility; it tells l, I and 1 apart in ISBNs and page numbers.</li>
-    <li><b>Body 17 pt</b> with 24 pt line height on both platforms; nine named sizes from 12 to 34.</li>
+    <li><b>Body 17 pt</b> with 24 pt line height on both platforms; ten named sizes from 12 to 48, the largest for website headlines.</li>
     <li><b>Radius by role:</b> covers 2, chips 6, controls 10, cards 14, sheets 24, pills round.</li>
     <li><b>Ratings in ink</b>, not gold: filled and outlined stars carry the value by shape, and the accent stays reserved for action and selection.</li>
-    <li><b>Missing covers</b> become a clothbound book: dark brown, serif title, a spine shadow.</li>
+    <li><b>Missing covers</b> become a clothbound book: dark brown, serif title, a spine shadow (the one gradient in the system, as part of an illustrated cover).</li>
     <li><b>Icons:</b> outline, 1.75 stroke, rounded joins on a 24 grid; the selected tab adds a tinted pill behind its icon.</li>
     <li><b>App icon:</b> the tile itself dog-eared, green with the paper side in the fold (concept A).</li>
   </ol>
@@ -97,7 +97,7 @@
 
 <section class="canvas-section" id="components" data-theme="light">
   <header><h2 class="t-title1">Components</h2><p>Each shown in light and dark. Targets are 48 pt high or larger.</p></header>
-  <div class="canvas-row" id="components"></div>
+  <div class="canvas-row" id="component-gallery"></div>
 </section>
 
 <template id="components-tpl">
@@ -124,14 +124,23 @@
     <h3 class="t-title3" style="margin-top: var(--space-md)">List row</h3>
     <div class="list-row"><div class="cover thumb" data-isbn="9781635575637" data-title="Piranesi" data-author="Susanna Clarke"></div><div class="body"><span class="title">Piranesi</span><span class="t-callout muted">Susanna Clarke · 2020</span></div><svg class="icon"><use href="#i-chevron"/></svg></div>
     <div class="list-row"><div class="cover thumb" data-title="The Lathe of Heaven" data-author="Ursula K. Le Guin"></div><div class="body"><span class="title">The Lathe of Heaven</span><span class="t-callout muted">Ursula K. Le Guin · 1971</span><span class="tag"><svg class="icon small"><use href="#i-globe"/></svg>From Open Library</span></div><svg class="icon"><use href="#i-chevron"/></svg></div>
+    <h3 class="t-title3" style="margin-top: var(--space-md)">Sheet</h3>
+    <div class="sheet" style="position: static; border-radius: var(--radius-sheet)">
+      <div class="grabber"></div>
+      <h4 class="t-title2">Add to shelf</h4>
+      <div class="settings-row"><span>Want to read</span><svg class="icon accent"><use href="#i-check"/></svg></div>
+      <div class="settings-row"><span>Reading</span></div>
+      <div class="settings-row"><span>Read</span></div>
+      <div class="settings-row"><span>Did not finish</span></div>
+    </div>
     <h3 class="t-title3" style="margin-top: var(--space-md)">Banners</h3>
     <div class="banner"><svg class="icon small"><use href="#i-mail"/></svg><div>Confirm your email to recover your account later.<br><button class="button quiet">Resend email</button></div></div>
     <div class="banner error" role="alert"><svg class="icon small"><use href="#i-alert"/></svg><div>Couldn’t save the page. Check your connection and try again.<br><button class="button quiet">Try again</button></div></div>
     <h3 class="t-title3" style="margin-top: var(--space-md)">States</h3>
     <div class="state"><h4>Nothing on the go</h4><p>Books you start show up here with the page you reached.</p><button class="button primary">Search books</button></div>
     <div class="stack" aria-label="Loading">
-      <div class="inline"><div class="skeleton" style="width: 48px; height: 72px"></div><div class="stack" style="flex: 1"><div class="skeleton line" style="width: 70%"></div><div class="skeleton line" style="width: 40%"></div></div></div>
-      <div class="inline"><div class="skeleton" style="width: 48px; height: 72px"></div><div class="stack" style="flex: 1"><div class="skeleton line" style="width: 55%"></div><div class="skeleton line" style="width: 35%"></div></div></div>
+      <div class="inline"><div class="skeleton" style="width: var(--size-cover-thumb); aspect-ratio: 2 / 3"></div><div class="stack" style="flex: 1"><div class="skeleton line" style="width: 70%"></div><div class="skeleton line" style="width: 40%"></div></div></div>
+      <div class="inline"><div class="skeleton" style="width: var(--size-cover-thumb); aspect-ratio: 2 / 3"></div><div class="stack" style="flex: 1"><div class="skeleton line" style="width: 55%"></div><div class="skeleton line" style="width: 35%"></div></div></div>
       <div class="inline"><div class="spinner"></div><span class="t-footnote muted">Spinner for one module, skeleton for a whole screen</span></div>
     </div>
     <div class="state"><svg class="icon danger"><use href="#i-alert"/></svg><h4>Couldn’t load your shelf</h4><p>Check your connection and try again.</p><button class="button secondary">Try again</button></div>
@@ -145,7 +154,7 @@
 
 <section class="canvas-section" id="screens-de" data-theme="light">
   <header><h2 class="t-title1">Deutsch</h2><p>Three screens at real German length, with du. Tabs: Lesen, Suche, Bibliothek, Entdecken, Profil.</p></header>
-  <div class="canvas-row" style="gap: var(--space-xxl)" id="screens-de"></div>
+  <div class="canvas-row" style="gap: var(--space-xxl)" id="screens-de-list"></div>
 </section>
 
 <template id="reading" data-tab="reading" data-caption="Reading: the launch tab, the current book first">
@@ -192,8 +201,8 @@
 
 <template id="scan" data-tab="search" data-caption="Scan: camera asked for when the scanner opens">
   <div class="screen" style="padding: 0; gap: 0">
-    <div class="navbar" style="padding: 0 var(--space-md)"><button class="button quiet"><svg class="icon"><use href="#i-back"/></svg>Search</button><span class="t-label">Scan barcode</span><span style="width: 44px"></span></div>
-    <div class="camera">
+    <div class="navbar" style="padding: 0 var(--space-md)"><button class="button quiet"><svg class="icon"><use href="#i-back"/></svg>Search</button><span class="t-label">Scan barcode</span><span style="width: var(--size-target-primary)"></span></div>
+    <div class="camera" data-theme="dark">
       <div class="viewfinder"></div>
       <p class="t-body">Hold the barcode on the back cover inside the frame.</p>
     </div>
@@ -213,7 +222,7 @@
         <h1 class="t-title1">Piranesi</h1>
         <span class="t-callout muted">Susanna Clarke · 2020</span>
         <span class="t-callout muted">272 pages</span>
-        <span class="inline" style="gap: var(--space-xxs)"><span class="stars" data-rating="4"></span><span class="t-footnote">4.3 · 86</span></span>
+        <span class="inline" style="gap: var(--space-xxs)"><span class="stars" data-rating="4"></span><span class="t-footnote">4.3 from 86 ratings</span></span>
       </div>
     </div>
     <div class="inline" style="flex-wrap: nowrap"><button class="button primary" style="flex: 1">Start reading</button><button class="button secondary" style="flex: 1">Want to read</button></div>
@@ -259,7 +268,7 @@
 
 <template id="review" data-caption="Review composer">
   <div class="screen">
-    <div class="navbar"><button class="button quiet">Cancel</button><span class="t-label">Review</span><span style="width: 44px"></span></div>
+    <div class="navbar"><button class="button quiet">Cancel</button><span class="t-label">Review</span><span style="width: var(--size-target-primary)"></span></div>
     <div class="inline" style="flex-wrap: nowrap"><div class="cover row" data-isbn="9780679731726" data-title="The Remains of the Day" data-author="Kazuo Ishiguro"></div><div><h1 class="t-title2">The Remains of the Day</h1><span class="t-callout muted">Kazuo Ishiguro</span></div></div>
     <div class="stack" style="gap: var(--space-xxs)"><span class="t-label">Rating</span><span class="stars large" data-rating="4"></span><span class="t-footnote muted">4 of 5 stars</span></div>
     <div class="field"><label>Review (optional)</label><div class="input textarea t-body">Stevens never says what he feels, and the book trusts you to hear it anyway. The last evening on the pier is one of the quietest endings I know.</div></div>
@@ -301,7 +310,7 @@
   <div class="screen">
     <div class="navbar"><button class="button quiet" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button><span></span></div>
     <h1 class="t-title1">Sign in to add Piranesi to your shelf</h1>
-    <button class="button block" style="background: var(--color-text-primary); color: var(--color-background-canvas)"><svg class="icon"><use href="#i-apple"/></svg>Continue with Apple</button>
+    <button class="button inverse block"><svg class="icon"><use href="#i-apple"/></svg>Continue with Apple</button>
     <button class="button secondary block"><svg class="icon"><use href="#i-google"/></svg>Continue with Google</button>
     <div class="inline" style="flex-wrap: nowrap"><hr style="flex: 1; border: 0; border-top: 1px solid var(--color-line-divider)"><span class="t-footnote muted">or with email</span><hr style="flex: 1; border: 0; border-top: 1px solid var(--color-line-divider)"></div>
     <div class="field invalid"><label>Email</label><div class="input">lena.hoffmann@example</div><span class="error"><svg class="icon small"><use href="#i-alert"/></svg>Enter an email address like name@example.com.</span></div>
@@ -314,7 +323,7 @@
 <template id="profile" data-tab="profile" data-caption="Profile and settings">
   <div class="screen">
     <h1 class="t-display">Profile</h1>
-    <div class="inline"><div style="width: 56px; height: 56px; border-radius: 50%; background: var(--color-background-selected); display: grid; place-items: center" class="t-title2 accent">L</div><div><h2 class="t-title2">Lena Hoffmann</h2><span class="t-callout muted">24 read · 9 reviews</span></div></div>
+    <div class="inline"><div style="width: var(--size-control); height: var(--size-control); border-radius: var(--radius-pill); background: var(--color-background-sunken); display: grid; place-items: center" class="t-title2" aria-hidden="true">L</div><div><h2 class="t-title2">Lena Hoffmann</h2><span class="t-callout muted">24 read · 9 reviews</span></div></div>
     <div>
       <div class="settings-row"><span>Edit profile</span><svg class="icon"><use href="#i-chevron"/></svg></div>
       <div class="settings-row"><span>Favorite genres</span><span class="t-callout muted">3</span><svg class="icon"><use href="#i-chevron"/></svg></div>
@@ -346,7 +355,7 @@
       </div>
       <button class="button primary block">Seite eintragen</button>
     </article>
-    <h2 class="t-title3">Daneben liest du</h2>
+    <h2 class="t-title3">Du liest auch</h2>
     <div class="list-row"><div class="cover thumb" data-isbn="9781635575637" data-title="Piranesi" data-author="Susanna Clarke"></div><div class="body"><span class="title">Piranesi</span><span class="t-callout muted">Seite 96 von 272</span><div class="progress"><span style="width: 35%"></span></div></div></div>
   </div>
 </template>
@@ -366,7 +375,7 @@
   <div class="screen" lang="de">
     <div class="navbar"><button class="button quiet" aria-label="Schließen"><svg class="icon"><use href="#i-close"/></svg></button><span></span></div>
     <h1 class="t-title1">Melde dich an, um Piranesi in dein Regal zu stellen</h1>
-    <button class="button block" style="background: var(--color-text-primary); color: var(--color-background-canvas)"><svg class="icon"><use href="#i-apple"/></svg>Mit Apple fortfahren</button>
+    <button class="button inverse block"><svg class="icon"><use href="#i-apple"/></svg>Mit Apple fortfahren</button>
     <button class="button secondary block"><svg class="icon"><use href="#i-google"/></svg>Mit Google fortfahren</button>
     <div class="field"><label>E-Mail-Adresse</label><div class="input">lena.hoffmann@example.de</div></div>
     <div class="field invalid"><label>Passwort</label><div class="input">••••</div><span class="error"><svg class="icon small"><use href="#i-alert"/></svg>Das Passwort braucht mindestens 8 Zeichen.</span></div>
@@ -376,18 +385,18 @@
 </template>
 
 <section class="canvas-section" id="web" data-theme="light">
-  <header><h2 class="t-title1">Website</h2><p>Landing page led by the app itself, then a share page with its link preview. Same tokens, light and dark through <code>prefers-color-scheme</code>.</p></header>
-  <div class="stack" style="gap: var(--space-xxl)" id="web"></div>
+  <header><h2 class="t-title1">Website</h2><p>Landing page led by the app itself, then a share page with its link preview. Same tokens, light and dark through <code>prefers-color-scheme</code>. The German pages under /de/ get their own copy when the website is built; the store badges here stand in for Apple’s and Google’s official artwork.</p></header>
+  <div class="stack" style="gap: var(--space-xxl)" id="web-list"></div>
 </section>
 
 <template id="landing">
   <div class="browser">
     <div class="chrome"><i></i><i></i><i></i><span>usedogear.com</span></div>
-    <div class="site-nav"><span class="brand"><svg class="icon accent"><use href="#i-dogear"/></svg>Dogear</span><nav><a href="#">Deutsch</a></nav></div>
+    <div class="site-nav"><span class="brand t-title2"><svg class="icon accent"><use href="#i-dogear"/></svg>Dogear</span><nav><a href="#" lang="de" hreflang="de">Deutsch</a></nav></div>
     <div class="hero">
       <div>
-        <h1>Know the page you’re on in every book.</h1>
-        <p>Dogear keeps your shelf, the page you reached and your reviews on your phone. Search the Open Library catalog, or scan the barcode on the book in your hands.</p>
+        <h1 class="t-hero">Know the page you’re on in every book.</h1>
+        <p class="t-body">Dogear keeps your shelf, the page you reached and your reviews on your phone. Search the Open Library catalog, or scan the barcode on the book in your hands.</p>
         <div class="badges"><a class="badge" href="#"><small>Download on the</small>App Store</a><a class="badge" href="#"><small>Get it on</small>Google Play</a></div>
       </div>
       <div class="phone" data-clone="reading"></div>
@@ -403,12 +412,12 @@
 <template id="sharepage">
   <div class="browser">
     <div class="chrome"><i></i><i></i><i></i><span>usedogear.com/books/…</span></div>
-    <div class="site-nav"><span class="brand"><svg class="icon accent"><use href="#i-dogear"/></svg>Dogear</span><nav><a href="#">Deutsch</a></nav></div>
+    <div class="site-nav"><span class="brand t-title2"><svg class="icon accent"><use href="#i-dogear"/></svg>Dogear</span><nav><a href="#" lang="de" hreflang="de">Deutsch</a></nav></div>
     <div class="share">
       <div class="cover" data-isbn="9781635575637" data-title="Piranesi" data-author="Susanna Clarke"></div>
       <div>
         <p class="t-callout muted">Lena shared a book</p>
-        <h1>Piranesi</h1>
+        <h1 class="t-hero">Piranesi</h1>
         <p class="t-title3 muted" style="font-family: var(--font-sans); font-weight: 400">Susanna Clarke · 2020 · 272 pages</p>
         <div class="inline" style="margin-top: var(--space-sm)"><span class="stars" data-rating="4"></span><span class="t-footnote">4.3 from 86 ratings</span></div>
         <p class="about t-body">Piranesi lives in the House, a world of endless halls lined with statues and flooded by tides. He keeps a journal of everything he finds there, until its pages start to disagree with him.</p>
@@ -420,7 +429,7 @@
 </template>
 
 <template id="og">
-  <figure class="mock"><div class="og"><div class="cover" data-isbn="9781635575637" data-title="Piranesi" data-author="Susanna Clarke"></div><div><p class="t-footnote muted">usedogear.com</p><p style="font-family: var(--font-serif); font-size: 40px; line-height: 48px; font-weight: 500">Piranesi</p><p class="t-title3 muted" style="font-family: var(--font-sans); font-weight: 400">Susanna Clarke</p><p class="inline t-callout accent" style="margin-top: var(--space-lg)"><svg class="icon small"><use href="#i-dogear"/></svg>Dogear</p></div></div><figcaption>Open Graph image, 1200 × 630, shown at half size</figcaption></figure>
+  <figure class="mock"><div class="og"><div class="cover" data-isbn="9781635575637" data-title="Piranesi" data-author="Susanna Clarke"></div><div><p class="t-footnote muted">usedogear.com</p><p class="t-title1">Piranesi</p><p class="t-title3 muted" style="font-family: var(--font-sans); font-weight: 400">Susanna Clarke</p><p class="inline t-callout accent" style="margin-top: var(--space-lg)"><svg class="icon small"><use href="#i-dogear"/></svg>Dogear</p></div></div><figcaption>Open Graph image, 1200 × 630, shown at half size</figcaption></figure>
 </template>
 
 <section class="canvas-section" id="icon" data-theme="light">
@@ -434,7 +443,7 @@ const tabs = {
   de: [["reading", "Lesen", "i-reading"], ["search", "Suche", "i-search"], ["library", "Bibliothek", "i-library"], ["discover", "Entdecken", "i-discover"], ["profile", "Profil", "i-profile"]],
 };
 const icon = (id, cls = "") => `<svg class="icon ${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
-const statusbar = `<div class="statusbar"><span>9:41</span><span class="inline" style="gap: 6px">${"<i style='width:16px;height:10px;border-radius:2px;background:currentColor;display:inline-block'></i>"}</span></div>`;
+const statusbar = `<div class="statusbar"><span>9:41</span><span class="inline" style="gap: var(--space-xxs)">${"<i style='width:16px;height:10px;border-radius:2px;background:currentColor;display:inline-block'></i>"}</span></div>`;
 
 function tabbar(active, lang) {
   return `<nav class="tabbar">${tabs[lang].map(([key, label, id]) =>
@@ -467,7 +476,7 @@ for (const id of ["reading", "search", "scan", "detail", "library", "progress", 
   mockRow(document.getElementById("screens"), document.getElementById(id));
 }
 for (const id of ["reading-de", "search-de", "signin-de"]) {
-  mockRow(document.getElementById("screens-de"), document.getElementById(id));
+  mockRow(document.getElementById("screens-de-list"), document.getElementById(id));
 }
 
 for (const theme of ["light", "dark"]) {
@@ -478,10 +487,10 @@ for (const theme of ["light", "dark"]) {
   wrap.append(document.getElementById("landing").content.cloneNode(true));
   wrap.append(document.getElementById("sharepage").content.cloneNode(true));
   wrap.append(document.getElementById("og").content.cloneNode(true));
-  document.getElementById("web").append(wrap);
+  document.getElementById("web-list").append(wrap);
   const components = document.getElementById("components-tpl").content.cloneNode(true);
   components.firstElementChild.dataset.theme = theme;
-  document.getElementById("components").append(components);
+  document.getElementById("component-gallery").append(components);
 }
 for (const slot of document.querySelectorAll("[data-clone]")) {
   const template = document.getElementById(slot.dataset.clone);
