@@ -63,6 +63,10 @@
   --size-target-primary: 44px;
   --size-control: 48px;
   --size-progress: 4px;
+  --size-cover-thumb: 48px;
+  --size-cover-row: 64px;
+  --size-cover-shelf: 104px;
+  --size-cover-detail: 160px;
   --measure-min: 45ch;
   --measure-max: 75ch;
   --duration-feedback: 100ms;
@@ -86,8 +90,10 @@
   --color-text-error: #9B2F24;
   --color-fill-accent: #2B5A4A;
   --color-fill-error: #9B2F24;
+  --color-fill-inverse: #221D18;
   --color-onFill-accent: #FBF8F1;
   --color-onFill-error: #FBF8F1;
+  --color-onFill-inverse: #F6F1E7;
   --color-line-control: #877C6D;
   --color-line-focus: #2B5A4A;
   --color-line-divider: #DED5C5;
@@ -113,8 +119,10 @@
     --color-text-error: #F29A8E;
     --color-fill-accent: #8FC2AE;
     --color-fill-error: #F29A8E;
+    --color-fill-inverse: #EEE6D8;
     --color-onFill-accent: #10211A;
     --color-onFill-error: #2A0F0B;
+    --color-onFill-inverse: #16130F;
     --color-line-control: #857B6D;
     --color-line-focus: #9ACBB8;
     --color-line-divider: #3A342D;
@@ -140,8 +148,10 @@
   --color-text-error: #9B2F24;
   --color-fill-accent: #2B5A4A;
   --color-fill-error: #9B2F24;
+  --color-fill-inverse: #221D18;
   --color-onFill-accent: #FBF8F1;
   --color-onFill-error: #FBF8F1;
+  --color-onFill-inverse: #F6F1E7;
   --color-line-control: #877C6D;
   --color-line-focus: #2B5A4A;
   --color-line-divider: #DED5C5;
@@ -166,8 +176,10 @@
   --color-text-error: #F29A8E;
   --color-fill-accent: #8FC2AE;
   --color-fill-error: #F29A8E;
+  --color-fill-inverse: #EEE6D8;
   --color-onFill-accent: #10211A;
   --color-onFill-error: #2A0F0B;
+  --color-onFill-inverse: #16130F;
   --color-line-control: #857B6D;
   --color-line-focus: #9ACBB8;
   --color-line-divider: #3A342D;

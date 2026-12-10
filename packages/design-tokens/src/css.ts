@@ -47,6 +47,7 @@ function sharedProperties(): [string, string][] {
     ["--size-target-primary", `${size.target.webPrimary}px`],
     ["--size-control", `${size.control}px`],
     ["--size-progress", `${size.progress}px`],
+    ...Object.entries(size.cover).map(([name, { width }]): [string, string] => [`--size-cover-${name}`, `${width}px`]),
     ["--measure-min", `${size.readingMeasure.min}ch`],
     ["--measure-max", `${size.readingMeasure.max}ch`],
     ...Object.entries(motion.duration).map(([name, value]): [string, string] => [`--duration-${name}`, `${value}ms`]),

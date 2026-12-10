@@ -62,6 +62,7 @@ describe("toCss", () => {
   it("writes spacing, radii, durations and easing curves with units", () => {
     expect(light["--space-md"]).toBe("16px");
     expect(light["--radius-sheet"]).toBe("24px");
+    expect(light["--size-cover-detail"]).toBe("160px");
     expect(light["--duration-feedback"]).toBe("100ms");
     expect(light["--easing-standard"]).toBe("cubic-bezier(0.2, 0, 0, 1)");
   });

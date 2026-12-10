@@ -3,8 +3,8 @@ export type Mode = "light" | "dark";
 export type ColorScheme = {
   background: { canvas: string; surface: string; raised: string; sunken: string; selected: string; error: string };
   text: { primary: string; secondary: string; accent: string; error: string };
-  fill: { accent: string; error: string };
-  onFill: { accent: string; error: string };
+  fill: { accent: string; error: string; inverse: string };
+  onFill: { accent: string; error: string; inverse: string };
   line: { control: string; focus: string; divider: string };
   cover: { placeholder: string; title: string };
   overlay: { scrim: string };
@@ -21,8 +21,8 @@ export const color: Record<Mode, ColorScheme> = {
       error: "#F7E3DE",
     },
     text: { primary: "#221D18", secondary: "#5A5146", accent: "#2B5A4A", error: "#9B2F24" },
-    fill: { accent: "#2B5A4A", error: "#9B2F24" },
-    onFill: { accent: "#FBF8F1", error: "#FBF8F1" },
+    fill: { accent: "#2B5A4A", error: "#9B2F24", inverse: "#221D18" },
+    onFill: { accent: "#FBF8F1", error: "#FBF8F1", inverse: "#F6F1E7" },
     line: { control: "#877C6D", focus: "#2B5A4A", divider: "#DED5C5" },
     cover: { placeholder: "#5A4334", title: "#F3E9D6" },
     overlay: { scrim: "#22180F66" },
@@ -37,8 +37,8 @@ export const color: Record<Mode, ColorScheme> = {
       error: "#3B201C",
     },
     text: { primary: "#EEE6D8", secondary: "#B5AB9C", accent: "#8FC2AE", error: "#F29A8E" },
-    fill: { accent: "#8FC2AE", error: "#F29A8E" },
-    onFill: { accent: "#10211A", error: "#2A0F0B" },
+    fill: { accent: "#8FC2AE", error: "#F29A8E", inverse: "#EEE6D8" },
+    onFill: { accent: "#10211A", error: "#2A0F0B", inverse: "#16130F" },
     line: { control: "#857B6D", focus: "#9ACBB8", divider: "#3A342D" },
     cover: { placeholder: "#4A3A2E", title: "#E9DDC7" },
     overlay: { scrim: "#000000A3" },
