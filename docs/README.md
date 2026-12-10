@@ -12,6 +12,7 @@ Start with the [glossary](../GLOSSARY.md) for the domain vocabulary and the [arc
 | [Search reindex](search.md#reindexing) | Rebuilding the search index from Postgres |
 | [Covers](covers.md#fetching) | Running the cover job and taking a cover down |
 | [Open Library attribution](attribution.md) | How Dogear credits Open Library |
+| [API contract](api-contract.md) | The committed OpenAPI spec, its checks, regenerating it and the typed client |
 
 ## Features
 
