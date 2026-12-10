@@ -1,5 +1,6 @@
 package com.alexkuchar.dogear.catalog;
 
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import java.util.UUID;
@@ -29,6 +30,7 @@ class EditionController {
         this.editions = editions;
     }
 
+    @SecurityRequirements
     @GetMapping
     @Transactional(readOnly = true)
     PagedModel<EditionResponse> editions(

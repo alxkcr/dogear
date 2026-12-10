@@ -1,5 +1,6 @@
 package com.alexkuchar.dogear.catalog;
 
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import java.util.UUID;
@@ -31,6 +32,7 @@ class AuthorController {
         this.bookCovers = bookCovers;
     }
 
+    @SecurityRequirements
     @GetMapping("/{id}")
     @Transactional(readOnly = true)
     AuthorResponse author(@PathVariable UUID id) {
@@ -39,6 +41,7 @@ class AuthorController {
                 author.birthDate(), author.deathDate());
     }
 
+    @SecurityRequirements
     @GetMapping("/{id}/books")
     @Transactional(readOnly = true)
     PagedModel<BookSummary> books(

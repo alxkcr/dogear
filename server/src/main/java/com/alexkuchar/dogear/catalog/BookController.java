@@ -3,6 +3,7 @@ package com.alexkuchar.dogear.catalog;
 import com.alexkuchar.dogear.catalog.BookAuthors.AuthorSummary;
 import com.alexkuchar.dogear.catalog.BookCovers.Cover;
 import com.alexkuchar.dogear.catalog.importing.OnDemandImport;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import jakarta.validation.constraints.Pattern;
 import java.util.List;
 import java.util.Optional;
@@ -40,6 +41,7 @@ class BookController {
         this.readOnly.setReadOnly(true);
     }
 
+    @SecurityRequirements
     @GetMapping("/{id}")
     @Transactional(readOnly = true)
     BookResponse book(@PathVariable UUID id) {
@@ -48,6 +50,7 @@ class BookController {
         return bookResponse(book);
     }
 
+    @SecurityRequirements
     @GetMapping("/isbn/{isbn}")
     IsbnLookupResponse byIsbn(@PathVariable String isbn) {
         var isbn13 = Isbn.toIsbn13(isbn);
@@ -59,6 +62,7 @@ class BookController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No edition with this ISBN."));
     }
 
+    @SecurityRequirements
     @GetMapping("/open-library/works/{workId}")
     BookResponse byOpenLibraryKey(@PathVariable @Pattern(regexp = OpenLibrarySearch.WORK_ID) String workId) {
         var key = "/works/" + workId;

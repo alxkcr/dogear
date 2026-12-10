@@ -1948,6 +1948,7 @@
             "description": "OK"
           }
         },
+        "security": [ ],
         "tags": [
           "author-controller"
         ]
@@ -2002,6 +2003,7 @@
             "description": "OK"
           }
         },
+        "security": [ ],
         "tags": [
           "author-controller"
         ]
@@ -2032,6 +2034,7 @@
             "description": "OK"
           }
         },
+        "security": [ ],
         "tags": [
           "book-controller"
         ]
@@ -2063,6 +2066,7 @@
             "description": "OK"
           }
         },
+        "security": [ ],
         "tags": [
           "book-controller"
         ]
@@ -2161,6 +2165,7 @@
             "description": "OK"
           }
         },
+        "security": [ ],
         "tags": [
           "search-controller"
         ]
@@ -2215,6 +2220,7 @@
             "description": "OK"
           }
         },
+        "security": [ ],
         "tags": [
           "edition-controller"
         ]
@@ -2339,6 +2345,7 @@
             "description": "OK"
           }
         },
+        "security": [ ],
         "tags": [
           "book-controller"
         ]
@@ -2362,6 +2369,7 @@
             "description": "OK"
           }
         },
+        "security": [ ],
         "tags": [
           "genre-controller"
         ]
@@ -2415,6 +2423,7 @@
             "description": "OK"
           }
         },
+        "security": [ ],
         "tags": [
           "genre-controller"
         ]
