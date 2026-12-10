@@ -1,0 +1,286 @@
+---
+import Base from "../layouts/Base.astro";
+import { copy } from "../i18n/copy";
+import { homePath, type Language } from "../i18n/language";
+import { landingCovers } from "../lib/api";
+import { repositoryUrl, storeUrls } from "../lib/config";
+
+interface Props {
+  language: Language;
+}
+
+const { language } = Astro.props;
+const text = copy[language];
+const stores = storeUrls();
+const covers = await landingCovers();
+---
+
+<Base
+  language={language}
+  paths={{ en: homePath("en"), de: homePath("de") }}
+  title={text.title}
+  description={text.description}
+  socialImage={`/og/landing-${language}.png`}
+  socialImageAlt={text.socialImageAlt}
+>
+  <section class="wrap hero" class:list={{ "with-covers": covers.length > 0 }} aria-labelledby="headline">
+    <div class="pitch">
+      <h1 id="headline">{text.headline}</h1>
+      <p class="lead">{text.lead}</p>
+      <ul class="stores" aria-label={text.storesLabel}>
+        <li>
+          <a class="store" href={stores.appStore}><small>{text.appStore.prefix}</small> {text.appStore.name}</a>
+        </li>
+        <li>
+          <a class="store" href={stores.playStore}><small>{text.playStore.prefix}</small> {text.playStore.name}</a>
+        </li>
+      </ul>
+    </div>
+    {
+      covers.length > 0 && (
+        <figure class="covers">
+          <ul>
+            {covers.map((book) => (
+              <li>
+                <img src={book.cover} alt={text.coverAlt(book.title, book.authors)} width="160" height="240" />
+              </li>
+            ))}
+          </ul>
+          <figcaption>{text.coversLabel}</figcaption>
+        </figure>
+      )
+    }
+  </section>
+
+  <section class="band" aria-labelledby="scan">
+    <div class="wrap scan">
+      <svg class="scan-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path
+          d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16M8 8.5v7M11 8.5v7M13.5 8.5v7M16 8.5v7"
+        ></path>
+      </svg>
+      <div>
+        <h2 id="scan">{text.scan.heading}</h2>
+        <p>{text.scan.body}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap tabs" aria-labelledby="tabs">
+    <h2 id="tabs">{text.tabs.heading}</h2>
+    <dl>
+      {
+        text.tabs.items.map((tab) => (
+          <div>
+            <dt>{tab.name}</dt>
+            <dd>{tab.body}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  <section class="wrap source" aria-labelledby="source">
+    <h2 id="source">{text.source.heading}</h2>
+    <p>{text.source.body}</p>
+    <a href={repositoryUrl}>{text.source.link}</a>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    display: grid;
+    gap: var(--space-xxl);
+    padding-block: var(--space-xl) var(--space-xxl);
+    align-items: center;
+  }
+
+  @media (min-width: 60em) {
+    .hero.with-covers {
+      grid-template-columns: 1.1fr 0.9fr;
+    }
+  }
+
+  h1 {
+    max-width: 16ch;
+    font-family: var(--type-display-font);
+    font-size: var(--type-display-size);
+    line-height: var(--type-display-line-height);
+    font-weight: var(--type-display-weight);
+  }
+
+  @media (min-width: 48em) {
+    h1 {
+      font-family: var(--type-hero-font);
+      font-size: var(--type-hero-size);
+      line-height: var(--type-hero-line-height);
+      font-weight: var(--type-hero-weight);
+    }
+  }
+
+  .lead {
+    max-width: var(--measure-max);
+    margin-top: var(--space-md);
+    color: var(--color-text-secondary);
+  }
+
+  .stores {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    margin-top: var(--space-lg);
+    padding: 0;
+    list-style: none;
+  }
+
+  .store {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: var(--size-control);
+    padding: var(--space-xs) var(--space-md);
+    border-radius: var(--radius-control);
+    background: var(--color-fill-inverse);
+    color: var(--color-onFill-inverse);
+    text-decoration: none;
+    font-size: var(--type-label-size);
+    line-height: var(--type-label-line-height);
+    font-weight: var(--type-label-weight);
+  }
+
+  .store small {
+    font-size: var(--type-caption-size);
+    line-height: var(--type-caption-line-height);
+    font-weight: var(--type-body-weight);
+  }
+
+  .covers ul {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-md) var(--space-sm);
+    padding: 0;
+    list-style: none;
+  }
+
+  .covers li:nth-child(3n + 2) {
+    translate: 0 var(--space-lg);
+  }
+
+  .covers img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    border-radius: var(--radius-cover);
+    background: var(--color-cover-placeholder);
+    box-shadow: var(--shadow-raised);
+    opacity: var(--cover-opacity);
+  }
+
+  .covers figcaption {
+    margin-top: var(--space-xl);
+    color: var(--color-text-secondary);
+    font-size: var(--type-footnote-size);
+    line-height: var(--type-footnote-line-height);
+  }
+
+  .band {
+    background: var(--color-background-surface);
+    border-block: 1px solid var(--color-line-divider);
+  }
+
+  .scan {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-lg);
+    align-items: start;
+    padding-block: var(--space-xxl);
+  }
+
+  .scan-icon {
+    width: var(--size-target-primary);
+    height: var(--size-target-primary);
+    fill: none;
+    stroke: var(--color-text-accent);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  h2 {
+    font-family: var(--type-display-font);
+    font-size: var(--type-title1-size);
+    line-height: var(--type-title1-line-height);
+    font-weight: var(--type-title1-weight);
+  }
+
+  @media (min-width: 48em) {
+    .scan h2 {
+      font-size: var(--type-display-size);
+      line-height: var(--type-display-line-height);
+      font-weight: var(--type-display-weight);
+    }
+  }
+
+  .scan p {
+    max-width: var(--measure-max);
+    margin-top: var(--space-sm);
+    color: var(--color-text-secondary);
+  }
+
+  .tabs {
+    padding-block: var(--space-xxl) var(--space-xl);
+  }
+
+  .tabs dl {
+    display: grid;
+    gap: var(--space-md) var(--space-xl);
+    margin-top: var(--space-lg);
+  }
+
+  @media (min-width: 48em) {
+    .tabs dl {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .tabs dl > div {
+    padding-top: var(--space-sm);
+    border-top: 1px solid var(--color-line-divider);
+  }
+
+  dt {
+    font-family: var(--type-title3-font);
+    font-size: var(--type-title3-size);
+    line-height: var(--type-title3-line-height);
+    font-weight: var(--type-title3-weight);
+  }
+
+  dd {
+    max-width: var(--measure-max);
+    margin-top: var(--space-xxs);
+    color: var(--color-text-secondary);
+  }
+
+  .source {
+    padding-block: var(--space-xl) var(--space-xxxl);
+  }
+
+  .source h2 {
+    font-size: var(--type-title2-size);
+    line-height: var(--type-title2-line-height);
+    font-weight: var(--type-title2-weight);
+  }
+
+  .source p {
+    max-width: var(--measure-max);
+    margin-top: var(--space-xs);
+  }
+
+  .source a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--size-target-primary);
+    font-weight: var(--type-label-weight);
+  }
+</style>

@@ -1,0 +1,27 @@
+export const languages = ["en", "de"] as const;
+
+export type Language = (typeof languages)[number];
+
+export const LANGUAGE_COOKIE = "lang";
+
+export function isLanguage(value: string | null | undefined): value is Language {
+  return languages.some((language) => language === value);
+}
+
+export function homePath(language: Language) {
+  return language === "en" ? "/" : `/${language}/`;
+}
+
+export function preferredLanguage(acceptLanguage: string | null): Language {
+  const ranked = (acceptLanguage ?? "")
+    .split(",")
+    .map((entry, index) => {
+      const [range = "", ...parameters] = entry.trim().split(";");
+      const quality = parameters.map((parameter) => parameter.trim()).find((parameter) => parameter.startsWith("q="));
+      return { language: range.split("-")[0]?.toLowerCase(), quality: quality ? Number(quality.slice(2)) : 1, index };
+    })
+    .filter((entry) => entry.quality > 0 && isLanguage(entry.language))
+    .sort((a, b) => b.quality - a.quality || a.index - b.index);
+  const first = ranked[0]?.language;
+  return isLanguage(first) ? first : "en";
+}

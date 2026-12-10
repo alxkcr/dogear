@@ -1,0 +1,30 @@
+{
+  "name": "web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "start": "node dist/server/entry.mjs",
+    "typecheck": "astro check",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@astrojs/node": "11.2.0",
+    "@dogear/api-client": "*",
+    "@dogear/design-tokens": "*",
+    "@fontsource/atkinson-hyperlegible-next": "5.3.1",
+    "@fontsource/newsreader": "5.3.1",
+    "astro": "7.5.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "eslint": "10.16.0",
+    "eslint-plugin-astro": "3.2.3",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.75.0",
+    "vitest": "5.1.2"
+  }
+}

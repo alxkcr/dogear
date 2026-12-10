@@ -1,0 +1,41 @@
+import { defineMiddleware } from "astro:middleware";
+import { LANGUAGE_COOKIE, homePath, isLanguage, preferredLanguage } from "./i18n/language";
+
+const ONE_YEAR_IN_SECONDS = 60 * 60 * 24 * 365;
+
+export const onRequest = defineMiddleware(async (context, next) => {
+  const { url, cookies, request, redirect } = context;
+
+  const chosen = url.searchParams.get("lang");
+  if (isLanguage(chosen)) {
+    cookies.set(LANGUAGE_COOKIE, chosen, {
+      path: "/",
+      maxAge: ONE_YEAR_IN_SECONDS,
+      sameSite: "lax",
+      httpOnly: true,
+      secure: url.protocol === "https:",
+    });
+    url.searchParams.delete("lang");
+    return redirect(url.pathname + url.search, 302);
+  }
+
+  if (url.pathname !== "/") {
+    return next();
+  }
+
+  const remembered = cookies.get(LANGUAGE_COOKIE)?.value;
+  const language = isLanguage(remembered) ? remembered : preferredLanguage(request.headers.get("accept-language"));
+  if (language !== "en") {
+    const response = redirect(homePath(language), 302);
+    varyByLanguage(response);
+    return response;
+  }
+  const response = await next();
+  varyByLanguage(response);
+  return response;
+});
+
+function varyByLanguage(response: Response) {
+  response.headers.append("Vary", "Accept-Language, Cookie");
+  response.headers.set("Cache-Control", "private, no-cache");
+}

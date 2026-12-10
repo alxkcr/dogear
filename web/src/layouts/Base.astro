@@ -1,0 +1,55 @@
+---
+import SiteFooter from "../components/SiteFooter.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import { copy } from "../i18n/copy";
+import type { Language } from "../i18n/language";
+import "../styles/global.css";
+
+interface Props {
+  language: Language;
+  paths: Record<Language, string>;
+  title: string;
+  description: string;
+  socialImage: string;
+  socialImageAlt: string;
+}
+
+const { language, paths, title, description, socialImage, socialImageAlt } = Astro.props;
+const absolute = (path: string) => new URL(path, Astro.site).href;
+const alternateLanguage: Language = language === "en" ? "de" : "en";
+---
+
+<!doctype html>
+<html lang={language}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href={absolute(paths[language])} />
+    <link rel="alternate" hreflang="en" href={absolute(paths.en)} />
+    <link rel="alternate" hreflang="de" href={absolute(paths.de)} />
+    <link rel="alternate" hreflang="x-default" href={absolute(paths.en)} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Dogear" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={absolute(paths[language])} />
+    <meta property="og:image" content={absolute(socialImage)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={socialImageAlt} />
+    <meta property="og:locale" content={language === "en" ? "en_US" : "de_DE"} />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <a class="skip-link" href="#content">{copy[language].skipToContent}</a>
+    <SiteHeader language={language} alternate={paths[alternateLanguage]} />
+    <main id="content">
+      <slot />
+    </main>
+    <SiteFooter language={language} />
+  </body>
+</html>
