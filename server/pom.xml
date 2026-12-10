@@ -252,7 +252,7 @@
                         </goals>
                     </execution>
                     <execution>
-                        <id>merge-jobs</id>
+                        <id>merge-ci-coverage</id>
                         <phase>none</phase>
                         <goals>
                             <goal>merge</goal>

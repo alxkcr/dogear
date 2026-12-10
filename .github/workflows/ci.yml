@@ -175,7 +175,7 @@ jobs:
         run: mv target/coverage/coverage-unit/classes target/classes
 
       - name: Merge coverage
-        run: ./mvnw --batch-mode --no-transfer-progress jacoco:merge@merge-jobs jacoco:report
+        run: ./mvnw --batch-mode --no-transfer-progress jacoco:merge@merge-ci-coverage jacoco:report
 
       - name: Upload coverage report
         uses: actions/upload-artifact@v7
