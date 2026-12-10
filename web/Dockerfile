@@ -18,5 +18,5 @@ USER node
 ENV HOST=0.0.0.0 PORT=4321 NODE_ENV=production
 EXPOSE 4321
 HEALTHCHECK --interval=10s --timeout=3s --start-period=10s --retries=5 \
-    CMD wget -qO- http://localhost:4321/favicon.svg > /dev/null || exit 1
+    CMD wget -qO- http://127.0.0.1:4321/favicon.svg > /dev/null || exit 1
 CMD ["node", "dist/server/entry.mjs"]
