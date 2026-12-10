@@ -133,7 +133,7 @@ class CatalogImportApiTest extends CatalogApiTest {
                 .when().post("/api/v1/admin/catalog-import")
                 .then().statusCode(409)
                 .contentType("application/problem+json")
-                .body("type", equalTo("https://dogear.alexkuchar.com/problems/catalog-import-running"));
+                .body("type", equalTo("https://api.usedogear.com/problems/catalog-import-running"));
 
         assertThat(awaitJob(admin, running).getString("status")).isEqualTo("COMPLETED");
     }

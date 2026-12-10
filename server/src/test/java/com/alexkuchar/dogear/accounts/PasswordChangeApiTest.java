@@ -119,7 +119,7 @@ class PasswordChangeApiTest extends ApiTest {
 
         PasswordResetApiTest.confirm(resetToken, "another fine passphrase")
                 .then().statusCode(400)
-                .body("type", equalTo("https://dogear.alexkuchar.com/problems/invalid-reset-link"));
+                .body("type", equalTo("https://api.usedogear.com/problems/invalid-reset-link"));
         login(email, NEW_PASSWORD).then().statusCode(200);
     }
 

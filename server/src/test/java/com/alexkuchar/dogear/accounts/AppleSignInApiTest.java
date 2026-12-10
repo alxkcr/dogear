@@ -108,7 +108,7 @@ class AppleSignInApiTest extends ApiTest {
         var unverified = idToken().emailVerified("false");
         var unverifiedGrant = grantFor(unverified);
         signIn(unverified.sign(), unverifiedGrant.code()).then().statusCode(403)
-                .body("type", equalTo("https://dogear.alexkuchar.com/problems/unverified-provider-email"));
+                .body("type", equalTo("https://api.usedogear.com/problems/unverified-provider-email"));
         var withoutEmail = idToken().email(null);
         var withoutEmailGrant = grantFor(withoutEmail);
         signIn(withoutEmail.sign(), withoutEmailGrant.code()).then().statusCode(403);
@@ -130,7 +130,7 @@ class AppleSignInApiTest extends ApiTest {
     @Test
     void rejectsAuthorizationCodeAppleDoesNotAccept() {
         signIn(idToken().sign(), "unknown-code").then().statusCode(401)
-                .body("type", equalTo("https://dogear.alexkuchar.com/problems/invalid-authorization-code"));
+                .body("type", equalTo("https://api.usedogear.com/problems/invalid-authorization-code"));
     }
 
     @Test
@@ -138,7 +138,7 @@ class AppleSignInApiTest extends ApiTest {
         var someoneElse = grantFor(idToken());
 
         signIn(idToken().sign(), someoneElse.code()).then().statusCode(401)
-                .body("type", equalTo("https://dogear.alexkuchar.com/problems/invalid-authorization-code"));
+                .body("type", equalTo("https://api.usedogear.com/problems/invalid-authorization-code"));
     }
 
     @Test
@@ -147,7 +147,7 @@ class AppleSignInApiTest extends ApiTest {
         var forged = grantFor(idToken().subject(token.subject()).signedBy(GoogleJwksServer.generateKey()));
 
         signIn(token.sign(), forged.code()).then().statusCode(401)
-                .body("type", equalTo("https://dogear.alexkuchar.com/problems/invalid-authorization-code"));
+                .body("type", equalTo("https://api.usedogear.com/problems/invalid-authorization-code"));
     }
 
     @Test
@@ -156,7 +156,7 @@ class AppleSignInApiTest extends ApiTest {
         var token = idToken();
 
         signIn(token.sign(), grantFor(token).code()).then().statusCode(503)
-                .body("type", equalTo("https://dogear.alexkuchar.com/problems/provider-unavailable"));
+                .body("type", equalTo("https://api.usedogear.com/problems/provider-unavailable"));
     }
 
     @Test
@@ -165,7 +165,7 @@ class AppleSignInApiTest extends ApiTest {
         var token = idToken();
 
         signIn(token.sign(), grantFor(token).code()).then().statusCode(503)
-                .body("type", equalTo("https://dogear.alexkuchar.com/problems/provider-unavailable"));
+                .body("type", equalTo("https://api.usedogear.com/problems/provider-unavailable"));
     }
 
     @Test

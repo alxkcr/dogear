@@ -13,7 +13,7 @@ class SearchReindexAlreadyRunningException extends ErrorResponseException {
 
     private static ProblemDetail problem() {
         var problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "A search reindex is already running.");
-        problem.setType(URI.create("https://dogear.alexkuchar.com/problems/search-reindex-running"));
+        problem.setType(URI.create("https://api.usedogear.com/problems/search-reindex-running"));
         problem.setTitle("Search reindex already running");
         return problem;
     }

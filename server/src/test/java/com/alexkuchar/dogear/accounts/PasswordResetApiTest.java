@@ -40,7 +40,7 @@ class PasswordResetApiTest extends ApiTest {
         requestReset(email).then().statusCode(202);
         var message = resetMailTo(email);
 
-        assertThat(message.from()).isEqualTo("noreply@alexkuchar.com");
+        assertThat(message.from()).isEqualTo("noreply@usedogear.com");
         assertThat(message.subject()).isEqualTo("Reset your Dogear password");
 
         confirm(tokenIn(message), NEW_PASSWORD).then().statusCode(200);
@@ -186,7 +186,7 @@ class PasswordResetApiTest extends ApiTest {
     private static void assertInvalidLink(Response response) {
         response.then().statusCode(400)
                 .contentType("application/problem+json")
-                .body("type", equalTo("https://dogear.alexkuchar.com/problems/invalid-reset-link"));
+                .body("type", equalTo("https://api.usedogear.com/problems/invalid-reset-link"));
     }
 
     private static String refreshTokenFor(String email, String password) {

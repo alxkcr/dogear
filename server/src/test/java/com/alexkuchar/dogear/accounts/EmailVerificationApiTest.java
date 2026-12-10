@@ -130,7 +130,7 @@ class EmailVerificationApiTest extends ApiTest {
     static void assertInvalidLink(Response response) {
         response.then().statusCode(400)
                 .contentType("application/problem+json")
-                .body("type", equalTo("https://dogear.alexkuchar.com/problems/invalid-verification-link"));
+                .body("type", equalTo("https://api.usedogear.com/problems/invalid-verification-link"));
     }
 
     private boolean isVerified(String email) {

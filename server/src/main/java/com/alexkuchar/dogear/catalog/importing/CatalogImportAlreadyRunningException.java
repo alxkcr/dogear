@@ -13,7 +13,7 @@ class CatalogImportAlreadyRunningException extends ErrorResponseException {
 
     private static ProblemDetail problem() {
         var problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "A catalog import is already running.");
-        problem.setType(URI.create("https://dogear.alexkuchar.com/problems/catalog-import-running"));
+        problem.setType(URI.create("https://api.usedogear.com/problems/catalog-import-running"));
         problem.setTitle("Catalog import already running");
         return problem;
     }

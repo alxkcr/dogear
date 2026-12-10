@@ -223,7 +223,7 @@ class SearchFallbackApiTest extends ApiTest {
                 .auth().oauth2(reader)
                 .when().get("/api/v1/books/open-library/works/OL9997001W")
                 .then().statusCode(503)
-                .body("type", is("https://dogear.alexkuchar.com/problems/open-library-unavailable"));
+                .body("type", is("https://api.usedogear.com/problems/open-library-unavailable"));
     }
 
     @Test

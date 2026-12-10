@@ -29,7 +29,7 @@ class RateLimitingApiTest extends ApiTest {
 
         var retryAfter = login(uniqueIp(), email, PASSWORD).then().statusCode(429)
                 .contentType("application/problem+json")
-                .body("type", equalTo("https://dogear.alexkuchar.com/problems/too-many-requests"))
+                .body("type", equalTo("https://api.usedogear.com/problems/too-many-requests"))
                 .body("status", equalTo(429))
                 .extract().header("Retry-After");
 
@@ -116,7 +116,7 @@ class RateLimitingApiTest extends ApiTest {
 
         var retryAfter = resendVerification(uniqueIp(), email.toUpperCase(Locale.ROOT)).then().statusCode(429)
                 .contentType("application/problem+json")
-                .body("type", equalTo("https://dogear.alexkuchar.com/problems/too-many-requests"))
+                .body("type", equalTo("https://api.usedogear.com/problems/too-many-requests"))
                 .extract().header("Retry-After");
 
         assertThat(Long.parseLong(retryAfter))
@@ -149,7 +149,7 @@ class RateLimitingApiTest extends ApiTest {
 
         requestPasswordReset(uniqueIp(), email.toUpperCase(Locale.ROOT)).then().statusCode(429)
                 .contentType("application/problem+json")
-                .body("type", equalTo("https://dogear.alexkuchar.com/problems/too-many-requests"))
+                .body("type", equalTo("https://api.usedogear.com/problems/too-many-requests"))
                 .header("Retry-After", notNullValue());
 
         clock.advance(AuthRateLimits.PASSWORD_RESET_PER_EMAIL.window());

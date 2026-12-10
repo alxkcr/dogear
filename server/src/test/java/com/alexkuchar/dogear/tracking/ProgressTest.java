@@ -21,7 +21,7 @@ class ProgressTest {
         assertThatThrownBy(() -> new Progress(413, 412))
                 .isInstanceOf(ErrorResponseException.class)
                 .extracting(e -> ((ErrorResponseException) e).getBody().getType().toString())
-                .isEqualTo("https://dogear.alexkuchar.com/problems/page-beyond-total");
+                .isEqualTo("https://api.usedogear.com/problems/page-beyond-total");
         assertThatThrownBy(() -> new Progress(-1, 412)).isInstanceOf(ErrorResponseException.class);
     }
 

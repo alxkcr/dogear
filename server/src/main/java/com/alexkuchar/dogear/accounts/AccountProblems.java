@@ -6,7 +6,7 @@ import org.springframework.http.ProblemDetail;
 
 final class AccountProblems {
 
-    private static final String TYPE_BASE = "https://dogear.alexkuchar.com/problems/";
+    private static final String TYPE_BASE = "https://api.usedogear.com/problems/";
 
     private AccountProblems() {
     }

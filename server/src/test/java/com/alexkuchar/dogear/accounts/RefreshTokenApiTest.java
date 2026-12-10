@@ -55,7 +55,7 @@ class RefreshTokenApiTest extends ApiTest {
 
         refresh(refreshToken).then().statusCode(401)
                 .contentType("application/problem+json")
-                .body("type", equalTo("https://dogear.alexkuchar.com/problems/invalid-refresh-token"));
+                .body("type", equalTo("https://api.usedogear.com/problems/invalid-refresh-token"));
     }
 
     @Test
@@ -107,7 +107,7 @@ class RefreshTokenApiTest extends ApiTest {
         clock.advance(Duration.ofDays(30));
 
         refresh(refreshToken).then().statusCode(401)
-                .body("type", equalTo("https://dogear.alexkuchar.com/problems/invalid-refresh-token"));
+                .body("type", equalTo("https://api.usedogear.com/problems/invalid-refresh-token"));
     }
 
     @Test

@@ -24,7 +24,7 @@ import static org.hamcrest.Matchers.equalTo;
 
 class IsbnFallbackApiTest extends CatalogApiTest {
 
-    private static final String UNAVAILABLE = "https://dogear.alexkuchar.com/problems/open-library-unavailable";
+    private static final String UNAVAILABLE = "https://api.usedogear.com/problems/open-library-unavailable";
     private static final String USER_AGENT = "dogear/1.0 (dogear@usedogear.com)";
 
     @Autowired
