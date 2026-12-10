@@ -1,7 +1,7 @@
 import * as Sentry from "@sentry/react-native";
-import { sentryDsn } from "./config";
+import { isProductionBuild, sentryDsn } from "./config";
 
-const enabled = !__DEV__ && Boolean(sentryDsn);
+const enabled = isProductionBuild && Boolean(sentryDsn);
 
 export function initCrashReporting() {
   if (!enabled) {

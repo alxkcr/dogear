@@ -24,6 +24,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ? { url: `https://u.expo.dev/${process.env.EAS_PROJECT_ID}` }
     : undefined,
   extra: {
+    variant,
     eas: process.env.EAS_PROJECT_ID ? { projectId: process.env.EAS_PROJECT_ID } : undefined,
   },
   plugins: [
