@@ -169,6 +169,13 @@ describe("the language redirect", () => {
     expect(home.headers.get("location")).toBe("/de/");
   });
 
+  it("keeps the switch redirect on this site", async () => {
+    const response = await site.get("//evil.example/?lang=en");
+
+    expect(response.status).toBe(302);
+    expect(response.headers.get("location")).toBe("/evil.example/");
+  });
+
   it("does not redirect any page other than the landing page", async () => {
     const response = await site.get("/de/", { "Accept-Language": "en" });
 
