@@ -1,0 +1,93 @@
+{
+  "tabs": {
+    "reading": "Reading",
+    "search": "Search",
+    "shelf": "Shelf",
+    "discover": "Discover",
+    "profile": "Profile"
+  },
+  "reading": {
+    "emptyTitle": "Nothing on the go",
+    "emptyBody": "Books you start show up here with the page you reached.",
+    "searchBooks": "Search books"
+  },
+  "shelf": {
+    "emptyTitle": "Your shelf is empty",
+    "emptyBody": "Books you want to read, are reading and have finished go on your shelf.",
+    "searchBooks": "Search books"
+  },
+  "discover": {
+    "emptyTitle": "No suggestions yet",
+    "emptyBody": "Rate a few books, and suggestions based on them show up here."
+  },
+  "profile": {
+    "emptyTitle": "No profile yet",
+    "emptyBody": "Your account, settings and the legal pages will live here."
+  },
+  "search": {
+    "label": "Search books",
+    "placeholder": "Title or author",
+    "clear": "Clear search",
+    "idleTitle": "Find a book",
+    "idleBody": "Type a title or an author’s name. Results show up as you type.",
+    "loading": "Searching books",
+    "results_one": "{{count}} book found",
+    "results_other": "{{count}} books found",
+    "emptyTitle": "No books match “{{query}}”",
+    "emptyBody": "Check the spelling or search for the author’s name.",
+    "emptyFilteredTitle": "No books match these filters",
+    "emptyFilteredBody": "Try another genre or language.",
+    "clearFilters": "Clear filters",
+    "errorTitle": "Couldn’t search books",
+    "errorBody": "Check your connection and try again.",
+    "loadMoreError": "Couldn’t load more books.",
+    "retry": "Try again",
+    "openLibrary": "From Open Library",
+    "rating_one": "Rated {{rating}} from {{count}} review",
+    "rating_other": "Rated {{rating}} from {{count}} reviews",
+    "genre": "Genre",
+    "language": "Language",
+    "anyGenre": "Any genre",
+    "anyLanguage": "Any language",
+    "filterHint": "Opens a list to choose from",
+    "close": "Close"
+  },
+  "genres": {
+    "FANTASY": "Fantasy",
+    "SCIENCE_FICTION": "Science fiction",
+    "MYSTERY": "Mystery",
+    "THRILLER": "Thriller",
+    "HORROR": "Horror",
+    "ROMANCE": "Romance",
+    "HISTORICAL_FICTION": "Historical fiction",
+    "ADVENTURE": "Adventure",
+    "HUMOR": "Humor",
+    "CLASSICS": "Classics",
+    "POETRY": "Poetry",
+    "DRAMA": "Drama",
+    "COMICS": "Comics and graphic novels",
+    "YOUNG_ADULT": "Young adult",
+    "CHILDREN": "Children",
+    "BIOGRAPHY": "Biography and memoir",
+    "HISTORY": "History",
+    "SCIENCE": "Science",
+    "PSYCHOLOGY": "Psychology",
+    "PHILOSOPHY": "Philosophy",
+    "RELIGION": "Religion and spirituality",
+    "SELF_HELP": "Self-help",
+    "BUSINESS": "Business and economics",
+    "POLITICS": "Politics and society",
+    "TRAVEL": "Travel",
+    "COOKING": "Cooking"
+  },
+  "languages": {
+    "eng": "English",
+    "ger": "German",
+    "fre": "French",
+    "spa": "Spanish",
+    "ita": "Italian",
+    "por": "Portuguese",
+    "dut": "Dutch",
+    "rus": "Russian"
+  }
+}

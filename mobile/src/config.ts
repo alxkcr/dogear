@@ -1,0 +1,17 @@
+import { Platform } from "react-native";
+
+const LOCAL_API_URL = "http://localhost:8080";
+const PRODUCTION_API_URL = "https://api.usedogear.com";
+const ANDROID_EMULATOR_HOST = "10.0.2.2";
+
+export function resolveApiUrl(configured: string | undefined, isDevelopment: boolean, os: string): string {
+  const url = configured || (isDevelopment ? LOCAL_API_URL : PRODUCTION_API_URL);
+  if (os !== "android") {
+    return url;
+  }
+  return url.replace(/^(https?:\/\/)(localhost|127\.0\.0\.1)(?=[:/]|$)/, `$1${ANDROID_EMULATOR_HOST}`);
+}
+
+export const apiUrl = resolveApiUrl(process.env.EXPO_PUBLIC_API_URL, __DEV__, Platform.OS);
+
+export const sentryDsn = process.env.EXPO_PUBLIC_SENTRY_DSN;
