@@ -288,11 +288,16 @@ jobs:
       - name: Lint
         run: npm run lint --workspace web
 
-      - name: Test
-        run: npm run test --workspace web
-
       - name: Build
         run: npm run build --workspace web
+
+      - name: Test
+        run: npm run test --workspace web
+        env:
+          WEB_TEST_SKIP_BUILD: "true"
+
+      - name: Build the container image
+        run: docker build --file web/Dockerfile --tag dogear-web .
 
   ci-ok:
     needs: [changes, server-unit, server-api, server-coverage, api-client, design-tokens, mobile, web]
