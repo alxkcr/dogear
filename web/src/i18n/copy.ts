@@ -1,7 +1,7 @@
 import type { Language } from "./language";
 
 interface Copy {
-  languageName: string;
+  locale: string;
   switchTo: { language: Language; label: string };
   homeLabel: string;
   skipToContent: string;
@@ -22,7 +22,7 @@ interface Copy {
 }
 
 const en: Copy = {
-  languageName: "English",
+  locale: "en_US",
   switchTo: { language: "de", label: "Deutsch" },
   homeLabel: "Dogear home",
   skipToContent: "Skip to content",
@@ -44,7 +44,7 @@ const en: Copy = {
   tabs: {
     heading: "In the app",
     items: [
-      { name: "Reading", body: "The books you’re reading now, with the page you reached. Updating it takes one tap." },
+      { name: "Reading", body: "The books you’re currently reading, with the page you reached. Updating it takes one tap." },
       { name: "Search", body: "Results as you type, filters for genre and language, and the barcode scanner." },
       { name: "Shelf", body: "Every book you want to read, are reading, have read or put down unfinished." },
       { name: "Discover", body: "Recommendations based on the books you rated well and the genres you like." },
@@ -60,7 +60,7 @@ const en: Copy = {
 };
 
 const de: Copy = {
-  languageName: "Deutsch",
+  locale: "de_DE",
   switchTo: { language: "en", label: "English" },
   homeLabel: "Dogear Startseite",
   skipToContent: "Zum Inhalt springen",
@@ -82,7 +82,7 @@ const de: Copy = {
   tabs: {
     heading: "In der App",
     items: [
-      { name: "Lesen", body: "Die Bücher, die du gerade liest, mit der Seite, auf der du bist. Ein Tipp, und sie ist aktuell." },
+      { name: "Lesen", body: "Die Bücher, die du gerade liest, mit der Seite, auf der du bist. Einmal tippen, und sie ist aktuell." },
       { name: "Suche", body: "Treffer schon beim Tippen, Filter für Genre und Sprache und der Barcode-Scanner." },
       { name: "Regal", body: "Alles, was du lesen willst, gerade liest, gelesen oder abgebrochen hast." },
       { name: "Entdecken", body: "Empfehlungen nach den Büchern, die du gut bewertet hast, und deinen Lieblingsgenres." },

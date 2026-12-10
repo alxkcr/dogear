@@ -1,7 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import { copy } from "../i18n/copy";
-import { homePath, type Language } from "../i18n/language";
+import { homePaths, type Language } from "../i18n/language";
 import { landingCovers } from "../lib/api";
 import { repositoryUrl, storeUrls } from "../lib/config";
 
@@ -17,7 +17,7 @@ const covers = await landingCovers();
 
 <Base
   language={language}
-  paths={{ en: homePath("en"), de: homePath("de") }}
+  paths={homePaths()}
   title={text.title}
   description={text.description}
   socialImage={`/og/landing-${language}.png`}
@@ -201,8 +201,8 @@ const covers = await landingCovers();
     width: var(--size-target-primary);
     height: var(--size-target-primary);
     fill: none;
-    stroke: var(--color-text-accent);
-    stroke-width: 1.75;
+    stroke: var(--color-text-secondary);
+    stroke-width: var(--icon-stroke);
     stroke-linecap: round;
     stroke-linejoin: round;
   }

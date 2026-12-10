@@ -12,6 +12,10 @@ export function homePath(language: Language) {
   return language === "en" ? "/" : `/${language}/`;
 }
 
+export function homePaths(): Record<Language, string> {
+  return { en: homePath("en"), de: homePath("de") };
+}
+
 export function preferredLanguage(acceptLanguage: string | null): Language {
   const ranked = (acceptLanguage ?? "")
     .split(",")
