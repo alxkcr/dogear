@@ -69,6 +69,7 @@
   --size-cover-detail: 160px;
   --measure-min: 45ch;
   --measure-max: 75ch;
+  --size-page: 1200px;
   --duration-feedback: 100ms;
   --duration-exit: 200ms;
   --duration-enter: 250ms;
