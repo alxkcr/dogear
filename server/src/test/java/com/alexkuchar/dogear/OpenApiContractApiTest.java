@@ -19,9 +19,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class OpenApiContractApiTest extends ApiTest {
 
-    static final Path CONTRACT = Path.of("..", "openapi.json");
-    static final String UPDATE_PROPERTY = "dogear.openapi.update";
-    static final String UPDATE_COMMAND = "./mvnw test -Dtest=OpenApiContractApiTest -D" + UPDATE_PROPERTY + "=true";
+    private static final Path CONTRACT = Path.of("..", "openapi.json");
+    private static final String UPDATE_PROPERTY = "dogear.openapi.update";
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
     private static final DefaultIndenter INDENTER = new DefaultIndenter("  ", "\n");
@@ -44,10 +43,10 @@ class OpenApiContractApiTest extends ApiTest {
         assertThat(diff)
                 .withFailMessage(() -> """
                         The live OpenAPI spec differs from the committed contract openapi.json.
-                        If the change is intended, regenerate it from server/ with:
-                          %s
+                        If the change is intended, regenerate it and the client types at the repository root with:
+                          npm run contract:update
 
-                        %s""".formatted(UPDATE_COMMAND, String.join("\n", diff)))
+                        %s""".formatted(String.join("\n", diff)))
                 .isEmpty();
     }
 

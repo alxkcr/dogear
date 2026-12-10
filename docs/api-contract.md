@@ -13,14 +13,13 @@ The committed file is normalized: keys are sorted and the generated `servers` en
 
 ## Changing the API
 
-After a deliberate API change, regenerate both files and commit them with the change:
+After a deliberate API change, regenerate `openapi.json` and the client types at the repository root and commit them with the change:
 
 ```sh
-cd server && ./mvnw test -Dtest=OpenApiContractApiTest -Ddogear.openapi.update=true
-cd .. && npm run generate
+npm run contract:update
 ```
 
-The first command needs Java 25 and Docker, the second Node from `.nvmrc` and `npm ci` at the root.
+It runs the contract test in update mode (Java 25 and Docker) and then `npm run generate` (Node from `.nvmrc`, after `npm ci`).
 
 ## Using the client
 
