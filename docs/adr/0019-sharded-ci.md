@@ -6,9 +6,9 @@
 - **One workflow, `ci.yml`.** A `changes` job (`dorny/paths-filter`) decides which of the `server`, `mobile` and `web` job groups run. A change to `openapi.json` runs all of them.
 - **One required check:** an always-running `ci-ok` gate that fails when any job that ran failed. Skipped job groups never leave a required check pending.
 - **Server jobs in parallel:**
-  - `unit`: unit tests (Surefire, everything not named `*ApiTest`)
-  - `api`: Testcontainers API tests (Failsafe) in a 4-shard matrix by module: `accounts` · `catalog`, `search`, `covers` · `tracking`, `reviews`, `recommendations` · root tests (module structure, migrations, Vault, docs, OpenAPI contract)
-  - `coverage`: merges the JaCoCo data of all jobs into one report
+  - `server-unit`: unit tests (Surefire, everything not named `*ApiTest`, no Docker)
+  - `server-api`: tests that need Docker, all named `*ApiTest` (Failsafe), in a 4-shard matrix by module: `accounts` · `catalog`, `search`, `covers` · `tracking`, `reviews`, `recommendations` · cross-cutting tests (every other `*ApiTest`: migrations, Vault, S3, docs, OpenAPI contract)
+  - `server-coverage`: merges the JaCoCo data of all jobs into one report
 
   Target: about 2 to 2.5 minutes, down from about 6.
 - **Mobile on pull requests:** typecheck, lint, Jest and `expo-doctor`. Maestro on an Android emulator against the Compose stack runs on pushes to `main` and nightly, not on pull requests.
