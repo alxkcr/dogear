@@ -35,7 +35,7 @@ class EmailVerificationApiTest extends ApiTest {
 
         var message = mailpit.awaitMessageTo(email);
 
-        assertThat(message.from()).isEqualTo("noreply@alexkuchar.com");
+        assertThat(message.from()).isEqualTo("noreply@usedogear.com");
         assertThat(message.to()).containsExactly(email);
         assertThat(isVerified(email)).isFalse();
 

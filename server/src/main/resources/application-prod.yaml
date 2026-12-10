@@ -17,9 +17,9 @@ spring:
 
 dogear:
   mail:
-    link-base-url: https://dogear.alexkuchar.com
+    link-base-url: https://usedogear.com
   covers:
-    public-base-url: https://dogear-covers.alexkuchar.com
+    public-base-url: https://covers.usedogear.com
 
 management:
   endpoint:
