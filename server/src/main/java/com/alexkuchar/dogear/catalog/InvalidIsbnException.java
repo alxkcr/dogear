@@ -1,6 +1,6 @@
 package com.alexkuchar.dogear.catalog;
 
-import java.net.URI;
+import com.alexkuchar.dogear.shared.ProblemTypes;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.ErrorResponseException;
@@ -14,7 +14,7 @@ class InvalidIsbnException extends ErrorResponseException {
     private static ProblemDetail problem() {
         var problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,
                 "Not a valid ISBN-10 or ISBN-13. Check the length and the check digit.");
-        problem.setType(URI.create("https://api.usedogear.com/problems/invalid-isbn"));
+        problem.setType(ProblemTypes.of("invalid-isbn"));
         problem.setTitle("Invalid ISBN");
         return problem;
     }

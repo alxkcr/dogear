@@ -1,19 +1,17 @@
 package com.alexkuchar.dogear.accounts;
 
-import java.net.URI;
+import com.alexkuchar.dogear.shared.ProblemTypes;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 
 final class AccountProblems {
-
-    private static final String TYPE_BASE = "https://api.usedogear.com/problems/";
 
     private AccountProblems() {
     }
 
     static ProblemDetail of(HttpStatus status, String type, String title, String detail) {
         var problem = ProblemDetail.forStatusAndDetail(status, detail);
-        problem.setType(URI.create(TYPE_BASE + type));
+        problem.setType(ProblemTypes.of(type));
         problem.setTitle(title);
         return problem;
     }
