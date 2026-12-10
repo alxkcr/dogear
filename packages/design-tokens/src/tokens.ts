@@ -60,6 +60,7 @@ export type TextStyle = {
 };
 
 export const type = {
+  hero: { font: "serif", size: 48, lineHeight: 58, weight: 500 },
   display: { font: "serif", size: 34, lineHeight: 42, weight: 500 },
   title1: { font: "serif", size: 28, lineHeight: 34, weight: 500 },
   title2: { font: "serif", size: 22, lineHeight: 28, weight: 600 },

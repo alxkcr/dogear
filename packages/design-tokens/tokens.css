@@ -4,6 +4,10 @@
   color-scheme: light dark;
   --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
   --font-sans: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --type-hero-font: var(--font-serif);
+  --type-hero-size: 3rem;
+  --type-hero-line-height: 3.625rem;
+  --type-hero-weight: 500;
   --type-display-font: var(--font-serif);
   --type-display-size: 2.125rem;
   --type-display-line-height: 2.625rem;
