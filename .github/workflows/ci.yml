@@ -22,6 +22,7 @@ jobs:
     outputs:
       server: ${{ github.event_name != 'pull_request' || steps.filter.outputs.server == 'true' }}
       api-client: ${{ github.event_name != 'pull_request' || steps.filter.outputs.api-client == 'true' }}
+      design-tokens: ${{ github.event_name != 'pull_request' || steps.filter.outputs.design-tokens == 'true' }}
       mobile: ${{ steps.projects.outputs.mobile == 'true' && (github.event_name != 'pull_request' || steps.filter.outputs.mobile == 'true') }}
       web: ${{ steps.projects.outputs.web == 'true' && (github.event_name != 'pull_request' || steps.filter.outputs.web == 'true') }}
     steps:
@@ -52,6 +53,9 @@ jobs:
             api-client:
               - *node
               - packages/api-client/**
+            design-tokens:
+              - *node
+              - packages/design-tokens/**
             mobile:
               - *node
               - packages/**
@@ -208,6 +212,31 @@ jobs:
       - name: Test
         run: npm run test --workspace @dogear/api-client
 
+  design-tokens:
+    needs: changes
+    if: needs.changes.outputs.design-tokens == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Check tokens.css matches the tokens
+        run: npm run check:generated --workspace @dogear/design-tokens
+
+      - name: Typecheck
+        run: npm run typecheck --workspace @dogear/design-tokens
+
+      - name: Test
+        run: npm run test --workspace @dogear/design-tokens
+
   mobile:
     needs: changes
     if: needs.changes.outputs.mobile == 'true'
@@ -266,7 +295,7 @@ jobs:
         run: npm run build --workspace web
 
   ci-ok:
-    needs: [changes, server-unit, server-api, server-coverage, api-client, mobile, web]
+    needs: [changes, server-unit, server-api, server-coverage, api-client, design-tokens, mobile, web]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
