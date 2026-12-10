@@ -16,7 +16,7 @@ import java.net.URI;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @Testcontainers
-class SiloCompatibilityTest {
+class SiloCompatibilityApiTest {
 
     @Container
     private static final MinIOContainer SILO = new MinIOContainer(

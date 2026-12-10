@@ -13,9 +13,59 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  build:
+  changes:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      server: ${{ github.event_name != 'pull_request' || steps.filter.outputs.server == 'true' }}
+      api-client: ${{ github.event_name != 'pull_request' || steps.filter.outputs.api-client == 'true' }}
+      mobile: ${{ steps.projects.outputs.mobile == 'true' && (github.event_name != 'pull_request' || steps.filter.outputs.mobile == 'true') }}
+      web: ${{ steps.projects.outputs.web == 'true' && (github.event_name != 'pull_request' || steps.filter.outputs.web == 'true') }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Find the projects that exist
+        id: projects
+        run: |
+          echo "mobile=$([ -f mobile/package.json ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          echo "web=$([ -f web/package.json ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+      - uses: dorny/paths-filter@v4
+        id: filter
+        if: github.event_name == 'pull_request'
+        with:
+          filters: |
+            contract: &contract
+              - openapi.json
+              - .github/workflows/ci.yml
+            node: &node
+              - *contract
+              - package.json
+              - package-lock.json
+              - .nvmrc
+            server:
+              - *contract
+              - server/**
+            api-client:
+              - *node
+              - packages/api-client/**
+            mobile:
+              - *node
+              - packages/**
+              - mobile/**
+            web:
+              - *node
+              - packages/**
+              - web/**
+
+  server-unit:
+    needs: changes
+    if: needs.changes.outputs.server == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: server
@@ -29,8 +79,103 @@ jobs:
           cache: maven
           cache-dependency-path: server/pom.xml
 
-      - name: Build and test
-        run: ./mvnw --batch-mode --no-transfer-progress verify
+      - name: Unit tests
+        run: ./mvnw --batch-mode --no-transfer-progress test
+
+      - name: Upload coverage data
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-unit
+          path: |
+            server/target/jacoco.exec
+            server/target/classes/
+          if-no-files-found: error
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-reports-unit
+          path: server/target/surefire-reports/
+
+  server-api:
+    needs: changes
+    if: needs.changes.outputs.server == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shard: accounts
+            tests: com/alexkuchar/dogear/accounts/**/*ApiTest
+          - shard: catalog-search-covers
+            tests: com/alexkuchar/dogear/catalog/**/*ApiTest, com/alexkuchar/dogear/search/**/*ApiTest, com/alexkuchar/dogear/covers/**/*ApiTest
+          - shard: tracking-reviews-recommendations
+            tests: com/alexkuchar/dogear/tracking/**/*ApiTest, com/alexkuchar/dogear/reviews/**/*ApiTest, com/alexkuchar/dogear/recommendations/**/*ApiTest
+          - shard: cross-cutting
+            tests: '**/*ApiTest, !com/alexkuchar/dogear/accounts/**, !com/alexkuchar/dogear/catalog/**, !com/alexkuchar/dogear/search/**, !com/alexkuchar/dogear/covers/**, !com/alexkuchar/dogear/tracking/**, !com/alexkuchar/dogear/reviews/**, !com/alexkuchar/dogear/recommendations/**'
+    name: server-api (${{ matrix.shard }})
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+          cache-dependency-path: server/pom.xml
+
+      - name: API tests
+        env:
+          SHARD_TESTS: ${{ matrix.tests }}
+        run: ./mvnw --batch-mode --no-transfer-progress verify -DskipUnitTests "-Dit.test=$SHARD_TESTS"
+
+      - name: Upload coverage data
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-api-${{ matrix.shard }}
+          path: server/target/jacoco.exec
+          if-no-files-found: error
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-reports-api-${{ matrix.shard }}
+          path: server/target/failsafe-reports/
+
+  server-coverage:
+    needs: [server-unit, server-api]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+          cache-dependency-path: server/pom.xml
+
+      - name: Download coverage data
+        uses: actions/download-artifact@v8
+        with:
+          pattern: coverage-*
+          path: server/target/coverage/
+
+      - name: Restore the unit job's classes
+        run: mv target/coverage/coverage-unit/classes target/classes
+
+      - name: Merge coverage
+        run: ./mvnw --batch-mode --no-transfer-progress jacoco:merge@merge-ci-coverage jacoco:report
 
       - name: Upload coverage report
         uses: actions/upload-artifact@v7
@@ -38,14 +183,9 @@ jobs:
           name: jacoco-report
           path: server/target/site/jacoco/
 
-      - name: Upload test reports
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: test-reports
-          path: server/target/surefire-reports/
-
   api-client:
+    needs: changes
+    if: needs.changes.outputs.api-client == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -67,3 +207,70 @@ jobs:
 
       - name: Test
         run: npm run test --workspace @dogear/api-client
+
+  mobile:
+    needs: changes
+    if: needs.changes.outputs.mobile == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck --workspace mobile
+
+      - name: Lint
+        run: npm run lint --workspace mobile
+
+      - name: Test
+        run: npm run test --workspace mobile
+
+      - name: Expo doctor
+        working-directory: mobile
+        run: npx expo-doctor
+
+  web:
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck --workspace web
+
+      - name: Lint
+        run: npm run lint --workspace web
+
+      - name: Test
+        run: npm run test --workspace web
+
+      - name: Build
+        run: npm run build --workspace web
+
+  ci-ok:
+    needs: [changes, server-unit, server-api, server-coverage, api-client, mobile, web]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fail when a job that ran failed
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1

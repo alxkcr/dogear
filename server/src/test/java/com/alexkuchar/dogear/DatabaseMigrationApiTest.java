@@ -6,7 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-class DatabaseMigrationTest extends ApiTest {
+class DatabaseMigrationApiTest extends ApiTest {
 
     @Autowired
     private Flyway flyway;
