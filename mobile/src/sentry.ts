@@ -1,8 +1,10 @@
 import * as Sentry from "@sentry/react-native";
 import { sentryDsn } from "./config";
 
+const enabled = !__DEV__ && Boolean(sentryDsn);
+
 export function initCrashReporting() {
-  if (__DEV__ || !sentryDsn) {
+  if (!enabled) {
     return;
   }
   Sentry.init({
@@ -23,4 +25,6 @@ export function initCrashReporting() {
   });
 }
 
-export const withCrashReporting = Sentry.wrap;
+export function withCrashReporting(component: Parameters<typeof Sentry.wrap>[0]) {
+  return enabled ? Sentry.wrap(component) : component;
+}

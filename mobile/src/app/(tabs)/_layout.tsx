@@ -6,7 +6,7 @@ import { Icon, type IconName } from "../../ui/Icon";
 
 const TABS = ["reading", "search", "shelf", "discover", "profile"] as const satisfies readonly IconName[];
 
-export const unstable_settings = { initialRouteName: "search" };
+export const unstable_settings = { anchor: "search" };
 
 export default function TabsLayout() {
   const { t } = useTranslation();
@@ -14,6 +14,7 @@ export default function TabsLayout() {
 
   return (
     <Tabs
+      backBehavior="initialRoute"
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: theme.colors.text.accent,
