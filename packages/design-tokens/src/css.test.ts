@@ -64,6 +64,8 @@ describe("toCss", () => {
     expect(light["--radius-sheet"]).toBe("24px");
     expect(light["--size-cover-detail"]).toBe("160px");
     expect(light["--size-page"]).toBe("1200px");
+    expect(light["--size-icon-regular"]).toBe("24px");
+    expect(light["--icon-stroke"]).toBe("1.75");
     expect(light["--duration-feedback"]).toBe("100ms");
     expect(light["--easing-standard"]).toBe("cubic-bezier(0.2, 0, 0, 1)");
   });

@@ -50,7 +50,9 @@ function sharedProperties(): [string, string][] {
     ...Object.entries(size.cover).map(([name, { width }]): [string, string] => [`--size-cover-${name}`, `${width}px`]),
     ["--measure-min", `${size.readingMeasure.min}ch`],
     ["--measure-max", `${size.readingMeasure.max}ch`],
-    ["--size-page", `${size.webPage}px`],
+    ["--size-page", `${size.page}px`],
+    ...Object.entries(size.icon).map(([name, value]): [string, string] => [`--size-icon-${name}`, `${value}px`]),
+    ["--icon-stroke", String(size.iconStroke)],
     ...Object.entries(motion.duration).map(([name, value]): [string, string] => [`--duration-${name}`, `${value}ms`]),
     ...Object.entries(motion.easing).map(([name, curve]): [string, string] => [
       `--easing-${name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`,
