@@ -13,7 +13,7 @@ import org.springframework.validation.annotation.Validated;
 record CatalogImportProperties(
         @DefaultValue("https://openlibrary.org/data/") URI dumpBaseUrl,
         @DefaultValue("20000") @Positive int topWorks,
-        @DefaultValue("dogear/1.0 (dogear@alexkuchar.com)") @NotBlank String userAgent,
+        @DefaultValue("dogear/1.0 (dogear@usedogear.com)") @NotBlank String userAgent,
         @DefaultValue("30s") Duration connectTimeout) {
 
     URI dumpUrl(String fileName) {

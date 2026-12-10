@@ -119,7 +119,7 @@ class CatalogImportApiTest extends CatalogApiTest {
     void identifiesItselfToOpenLibrary() {
         importCatalog(admin());
 
-        assertThat(OpenLibraryDumpServer.userAgents(SERVER)).containsOnly("dogear/1.0 (dogear@alexkuchar.com)");
+        assertThat(OpenLibraryDumpServer.userAgents(SERVER)).containsOnly("dogear/1.0 (dogear@usedogear.com)");
     }
 
     @Test

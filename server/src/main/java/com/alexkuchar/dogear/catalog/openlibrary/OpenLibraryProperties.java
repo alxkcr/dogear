@@ -14,7 +14,7 @@ import org.springframework.validation.annotation.Validated;
 @ConfigurationProperties("dogear.open-library")
 record OpenLibraryProperties(
         @DefaultValue("https://openlibrary.org") @NotNull URI baseUrl,
-        @DefaultValue("dogear/1.0 (dogear@alexkuchar.com)") @NotBlank String userAgent,
+        @DefaultValue("dogear/1.0 (dogear@usedogear.com)") @NotBlank String userAgent,
         @DefaultValue("2s") @NotNull Duration connectTimeout,
         @DefaultValue("5s") @NotNull Duration readTimeout,
         @DefaultValue CircuitBreaker circuitBreaker) {
