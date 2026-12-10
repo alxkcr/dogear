@@ -17,3 +17,11 @@ Default vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-
 ### Domain docs
 
 Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+
+### UI work
+
+Every UI task in `mobile/`, `web/` or email templates loads the `design-quality` skill first. UI pull requests include screenshots in light and dark mode, in English and German.
+
+### Code review
+
+Reviews of changes touching `mobile/`, `web/` or email templates add a third axis, Design, checked against `.claude/skills/design-quality`, next to Standards and Spec. See `docs/agents/code-review.md`.
