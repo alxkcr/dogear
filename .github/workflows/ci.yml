@@ -87,7 +87,7 @@ jobs:
 
       - name: Compute the Maven cache key
         id: key
-        run: echo "key=maven-${{ runner.os }}-${{ hashFiles('server/pom.xml', 'server/.mvn/wrapper/maven-wrapper.properties') }}" >> "$GITHUB_OUTPUT"
+        run: echo "key=maven-${{ runner.os }}-${{ hashFiles('server/pom.xml', 'server/.mvn/wrapper/maven-wrapper.properties', '.github/workflows/ci.yml') }}" >> "$GITHUB_OUTPUT"
 
       - uses: actions/cache/restore@v6
         id: cache
