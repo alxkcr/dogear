@@ -1,6 +1,6 @@
 # Documentation
 
-Start with the [glossary](../GLOSSARY.md) for the domain vocabulary and the [architecture decisions](adr/README.md) for why the system looks the way it does. The live API reference is Swagger UI at `/swagger-ui/index.html`.
+Start with the [glossary](../GLOSSARY.md) for the domain vocabulary and the [architecture decisions](adr/README.md) for why the system looks the way it does. The live API reference is Swagger UI at [api.usedogear.com/swagger-ui](https://api.usedogear.com/swagger-ui/index.html); locally it runs at `/swagger-ui/index.html`.
 
 ## Runbooks
 

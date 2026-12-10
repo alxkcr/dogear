@@ -29,7 +29,7 @@ The token must be an RS256 JWT signed by a key from the provider's JWKS, with an
 | | Google | Apple |
 |---|---|---|
 | Issuer | `https://accounts.google.com` or `accounts.google.com` | `https://appleid.apple.com` |
-| Audience | one of the configured client IDs | the configured client ID, `com.alexkuchar.dogear` |
+| Audience | one of the configured client IDs | the configured client ID, `com.usedogear.app` |
 | Nonce | not checked | the token carries one exactly when the request has a `nonce`, and it is the lowercase hex SHA-256 of it |
 
 Apple sends `email_verified` as a boolean or the string `"true"`; both count.
@@ -91,7 +91,7 @@ Relied on without confirmation: that Apple expects a 2xx answer and retries othe
 |---|---|---|
 | `dogear.google.client-ids` | empty | OAuth client IDs of the Android and iOS apps; tokens for any other audience are rejected, so an empty list rejects every token |
 | `dogear.google.jwk-set-uri` | `https://www.googleapis.com/oauth2/v3/certs` | Where Google publishes its signing keys |
-| `dogear.apple.client-id` | `com.alexkuchar.dogear` | The iOS app's bundle ID, the audience of its identity tokens |
+| `dogear.apple.client-id` | `com.usedogear.app` | The iOS app's bundle ID, the audience of its identity tokens |
 | `dogear.apple.team-id` | none | Apple Developer team ID |
 | `dogear.apple.key-id` | none | ID of the Sign in with Apple key |
 | `dogear.apple.private-key` | none | The key's `.p8` file (PKCS#8 PEM, EC P-256); secret, from Vault |
@@ -105,10 +105,10 @@ Client IDs, the team ID and the key ID are not secret, so they come from environ
 
 In the [Apple Developer portal](https://developer.apple.com/account/resources):
 
-1. **App ID:** enable the *Sign in with Apple* capability on `com.alexkuchar.dogear`. Native iOS tokens carry this bundle ID as audience, so no Services ID is needed; one becomes necessary only for a web or Android flow, whose tokens carry the Services ID instead.
+1. **App ID:** enable the *Sign in with Apple* capability on `com.usedogear.app`. Native iOS tokens carry this bundle ID as audience, so no Services ID is needed; one becomes necessary only for a web or Android flow, whose tokens carry the Services ID instead.
 2. **Key:** create a key with *Sign in with Apple* enabled and bound to that App ID. Download the `.p8` file (possible only once) and note the key ID.
 3. **Team ID:** shown under *Membership details*.
-4. **Server-to-server notifications:** set the endpoint URL `https://dogear.alexkuchar.com/api/v1/auth/apple/notifications` on the App ID's Sign in with Apple configuration.
+4. **Server-to-server notifications:** set the endpoint URL `https://api.usedogear.com/api/v1/auth/apple/notifications` on the App ID's Sign in with Apple configuration.
 
 Store the key in Vault and set the other values in the server's environment:
 

@@ -59,7 +59,7 @@ The client sends the configured User-Agent and doesn't call Open Library inside 
 | Property | Default | Purpose |
 |---|---|---|
 | `dogear.open-library.base-url` | `https://openlibrary.org` | Open Library API |
-| `dogear.open-library.user-agent` | `dogear/1.0 (dogear@alexkuchar.com)` | Sent with every request |
+| `dogear.open-library.user-agent` | `dogear/1.0 (dogear@usedogear.com)` | Sent with every request |
 | `dogear.open-library.connect-timeout` | `2s` | Connect timeout |
 | `dogear.open-library.read-timeout` | `5s` | Read timeout |
 | `dogear.open-library.circuit-breaker.sliding-window-size` | `10` | Calls the failure rate is computed over |
@@ -73,7 +73,7 @@ The client sends the configured User-Agent and doesn't call Open Library inside 
 |---|---|---|
 | `dogear.catalog.import.dump-base-url` | `https://openlibrary.org/data/` | Where the dump files live. Open Library redirects to archive.org; redirects are followed. |
 | `dogear.catalog.import.top-works` | `20000` | How many works to import |
-| `dogear.catalog.import.user-agent` | `dogear/1.0 (dogear@alexkuchar.com)` | Sent with every download |
+| `dogear.catalog.import.user-agent` | `dogear/1.0 (dogear@usedogear.com)` | Sent with every download |
 | `dogear.catalog.import.connect-timeout` | `30s` | Connect timeout for downloads |
 
 ## Dump formats

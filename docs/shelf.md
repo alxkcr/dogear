@@ -86,7 +86,7 @@ The list is not paged: a reader has at most one open session per Book and only a
 | `422` | `total-pages-required` | Starting or changing a session without any known total pages |
 | `422` | `page-beyond-total` | A `currentPage` above the session's total pages, or a total below the current page |
 
-Problem types are relative to `https://dogear.alexkuchar.com/problems/`.
+Problem types are relative to `https://api.usedogear.com/problems/`.
 
 ## Storage
 

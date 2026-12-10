@@ -47,6 +47,14 @@ class ApiDocumentationApiTest extends ApiTest {
     }
 
     @Test
+    void namesTheProductionApiHost() {
+        given()
+                .when().get("/v3/api-docs")
+                .then().statusCode(200)
+                .body("info.description", containsString("https://api.usedogear.com/api/v1"));
+    }
+
+    @Test
     void servesSwaggerUi() {
         given()
                 .when().get("/swagger-ui/index.html")

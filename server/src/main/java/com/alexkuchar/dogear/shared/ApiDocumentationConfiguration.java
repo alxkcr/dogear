@@ -22,6 +22,8 @@ class ApiDocumentationConfiguration {
                         .description("""
                                 Open-source book tracking, discovery and review API.
 
+                                In production it is served at `https://api.usedogear.com/api/v1`.
+
                                 Book data and cover images come from [Open Library](https://openlibrary.org). \
                                 Each Book carries its `openLibraryKey`, so clients can link back to its Open Library page.""")
                         .version("v1")

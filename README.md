@@ -5,7 +5,7 @@
 
 An open-source REST API for readers: find any book even with a typo in the title, track where you are in it, review it, and get recommendations based on what you actually enjoyed. Built as a production-grade backend, from design decisions to tests to deployment.
 
-- **Live API:** [dogear.alexkuchar.com/swagger-ui](https://dogear.alexkuchar.com/swagger-ui/index.html)
+- **Live API:** [api.usedogear.com/swagger-ui](https://api.usedogear.com/swagger-ui/index.html)
 - **Status:** v1 nearly done, see the [roadmap](https://github.com/alxkcr/dogear/issues/1)
 
 ## Highlights
