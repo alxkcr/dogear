@@ -35,7 +35,7 @@ class EmailVerificationApiTest extends ApiTest {
 
         var message = mailpit.awaitMessageTo(email);
 
-        assertThat(message.from()).isEqualTo("noreply@alexkuchar.com");
+        assertThat(message.from()).isEqualTo("noreply@usedogear.com");
         assertThat(message.to()).containsExactly(email);
         assertThat(isVerified(email)).isFalse();
 
@@ -130,7 +130,7 @@ class EmailVerificationApiTest extends ApiTest {
     static void assertInvalidLink(Response response) {
         response.then().statusCode(400)
                 .contentType("application/problem+json")
-                .body("type", equalTo("https://dogear.alexkuchar.com/problems/invalid-verification-link"));
+                .body("type", equalTo("https://api.usedogear.com/problems/invalid-verification-link"));
     }
 
     private boolean isVerified(String email) {

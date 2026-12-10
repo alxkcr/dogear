@@ -152,7 +152,7 @@ class PublicProfileApiTest extends CatalogApiTest {
         var privateProfile = profile(viewer, userId(privateOwner)).then()
                 .statusCode(404)
                 .contentType("application/problem+json")
-                .body("type", equalTo("https://dogear.alexkuchar.com/problems/profile-not-found"))
+                .body("type", equalTo("https://api.usedogear.com/problems/profile-not-found"))
                 .extract().jsonPath();
         var missingProfile = profile(viewer, UUID.randomUUID()).then()
                 .statusCode(404)

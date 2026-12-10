@@ -40,7 +40,7 @@ import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options
 public class AppleIdServer {
 
     static final String ISSUER = "https://appleid.apple.com";
-    static final String CLIENT_ID = "com.alexkuchar.dogear";
+    static final String CLIENT_ID = "com.usedogear.app";
     static final String TEAM_ID = "TEAM123456";
     static final String KEY_ID = "KEY1234567";
 

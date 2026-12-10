@@ -13,7 +13,7 @@
   | `noreply@usedogear.com` | Account mail, with SPF, DKIM and DMARC |
   | `dogear@usedogear.com` | Open Library contact in the User-Agent, forwarded by Cloudflare Email Routing |
 
-  `alexkuchar.com` is no longer used by Dogear.
+  The previous personal domain is no longer used by Dogear.
 - **Universal Links and Android App Links:** `usedogear.com` serves `/.well-known/apple-app-site-association` and `/.well-known/assetlinks.json` for `com.usedogear.app`. Verify, reset, book and profile links open the app; without the app they land on the website.
 - **Email verification by POST:** the verification link points to the website. The app (or the website's fallback page, after a click) posts the token to the API. Link scanners that follow GET links can no longer use up the token.
 - **The mail link base** (`dogear.mail.link-base-url`) is `https://usedogear.com`.

@@ -62,7 +62,7 @@ class LoginApiTest extends ApiTest {
 
         var wrongPassword = login(email, "wrong password!!").then().statusCode(401)
                 .contentType("application/problem+json")
-                .body("type", equalTo("https://dogear.alexkuchar.com/problems/invalid-credentials"))
+                .body("type", equalTo("https://api.usedogear.com/problems/invalid-credentials"))
                 .extract().jsonPath();
         var unknownEmail = login(uniqueEmail(), PASSWORD).then().statusCode(401)
                 .contentType("application/problem+json")
@@ -80,7 +80,7 @@ class LoginApiTest extends ApiTest {
 
         login(email, "x".repeat(100)).then().statusCode(401)
                 .contentType("application/problem+json")
-                .body("type", equalTo("https://dogear.alexkuchar.com/problems/invalid-credentials"));
+                .body("type", equalTo("https://api.usedogear.com/problems/invalid-credentials"));
     }
 
     @Test

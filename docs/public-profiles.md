@@ -28,7 +28,7 @@ A Book counts as read in the year it was moved to `READ`, in UTC, the zone of th
 | `401` | | No access token |
 | `404` | `profile-not-found` | The user doesn't exist or their profile is private. Both cases give the same response. |
 
-Problem types are relative to `https://dogear.alexkuchar.com/problems/`.
+Problem types are relative to `https://api.usedogear.com/problems/`.
 
 ## Design
 

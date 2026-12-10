@@ -72,7 +72,7 @@ class ShelfApiTest extends CatalogApiTest {
         add(reader, dune, "READING")
                 .then().statusCode(409)
                 .contentType("application/problem+json")
-                .body("type", equalTo("https://dogear.alexkuchar.com/problems/book-already-shelved"));
+                .body("type", equalTo("https://api.usedogear.com/problems/book-already-shelved"));
 
         shelf(reader, Map.of())
                 .then().statusCode(200)
@@ -84,7 +84,7 @@ class ShelfApiTest extends CatalogApiTest {
         add(userAccessToken(), UUID.randomUUID(), "READ")
                 .then().statusCode(404)
                 .contentType("application/problem+json")
-                .body("type", equalTo("https://dogear.alexkuchar.com/problems/book-not-found"));
+                .body("type", equalTo("https://api.usedogear.com/problems/book-not-found"));
     }
 
     @Test
@@ -115,7 +115,7 @@ class ShelfApiTest extends CatalogApiTest {
         changeStatus(userAccessToken(), bookId(DUNE), "READ")
                 .then().statusCode(404)
                 .contentType("application/problem+json")
-                .body("type", equalTo("https://dogear.alexkuchar.com/problems/shelf-entry-not-found"));
+                .body("type", equalTo("https://api.usedogear.com/problems/shelf-entry-not-found"));
     }
 
     @Test
@@ -136,7 +136,7 @@ class ShelfApiTest extends CatalogApiTest {
         remove(userAccessToken(), bookId(DUNE))
                 .then().statusCode(404)
                 .contentType("application/problem+json")
-                .body("type", equalTo("https://dogear.alexkuchar.com/problems/shelf-entry-not-found"));
+                .body("type", equalTo("https://api.usedogear.com/problems/shelf-entry-not-found"));
     }
 
     @Test

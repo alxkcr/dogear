@@ -1366,7 +1366,7 @@
     }
   },
   "info": {
-    "description": "Open-source book tracking, discovery and review API.\n\nBook data and cover images come from [Open Library](https://openlibrary.org). Each Book carries its `openLibraryKey`, so clients can link back to its Open Library page.",
+    "description": "Open-source book tracking, discovery and review API.\n\nIn production it is served at `https://api.usedogear.com/api/v1`.\n\nBook data and cover images come from [Open Library](https://openlibrary.org). Each Book carries its `openLibraryKey`, so clients can link back to its Open Library page.",
     "license": {
       "name": "Apache-2.0",
       "url": "https://www.apache.org/licenses/LICENSE-2.0"

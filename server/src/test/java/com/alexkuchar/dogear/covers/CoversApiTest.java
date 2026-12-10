@@ -73,7 +73,7 @@ class CoversApiTest extends CatalogApiTest {
             assertThat(download(mediumUrl)).isEqualTo(CoversApiServer.image(candidate.coverId(), "M"));
             assertThat(download(largeUrl)).isEqualTo(CoversApiServer.image(candidate.coverId(), "L"));
         }
-        assertThat(CoversApiServer.userAgents()).containsExactly("dogear/1.0 (dogear@alexkuchar.com)");
+        assertThat(CoversApiServer.userAgents()).containsExactly("dogear/1.0 (dogear@usedogear.com)");
     }
 
     @Test

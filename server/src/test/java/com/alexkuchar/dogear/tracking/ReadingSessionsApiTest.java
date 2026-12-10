@@ -25,7 +25,7 @@ import static org.hamcrest.Matchers.nullValue;
 
 class ReadingSessionsApiTest extends CatalogApiTest {
 
-    private static final String PROBLEMS = "https://dogear.alexkuchar.com/problems/";
+    private static final String PROBLEMS = "https://api.usedogear.com/problems/";
     private static final String DUNE = "/works/OL893414W";
     private static final String THE_SHINING = "/works/OL81633W";
 

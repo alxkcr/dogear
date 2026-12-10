@@ -8,8 +8,8 @@ Books carry medium and large cover images, stored in an S3-compatible bucket and
 
 ```json
 "cover": {
-  "medium": "https://dogear-covers.alexkuchar.com/8231856-M.jpg",
-  "large": "https://dogear-covers.alexkuchar.com/8231856-L.jpg"
+  "medium": "https://covers.usedogear.com/8231856-M.jpg",
+  "large": "https://covers.usedogear.com/8231856-L.jpg"
 }
 ```
 
@@ -19,7 +19,7 @@ Books carry medium and large cover images, stored in an S3-compatible bucket and
 
 A Book's cover is the first cover ID of its Open Library work. Both sizes are fetched by ID from `{source-base-url}/b/id/{coverId}-M.jpg?default=false` and `-L.jpg`, and stored under the deterministic keys `{coverId}-M.jpg` and `{coverId}-L.jpg` with `Cache-Control: public, max-age=31536000, immutable`.
 
-All requests to the Covers API, from the job and from on-demand imports, share one throttle: at most one request per `fetch-interval` (default 1 s). They send the User-Agent `dogear/1.0 (dogear@alexkuchar.com)`.
+All requests to the Covers API, from the job and from on-demand imports, share one throttle: at most one request per `fetch-interval` (default 1 s). They send the User-Agent `dogear/1.0 (dogear@usedogear.com)`.
 
 Each Book's cover state is kept in the `covers` table, owned by the `covers` module (no foreign key into the catalog):
 
@@ -65,7 +65,7 @@ Answers `204`, deletes both images from the bucket and marks the cover `REMOVED`
 
 | Property | Default | Notes |
 |---|---|---|
-| `dogear.covers.public-base-url` | `http://localhost:9000/dogear-covers` | `https://dogear-covers.alexkuchar.com` in the `prod` profile |
+| `dogear.covers.public-base-url` | `http://localhost:9000/dogear-covers` | `https://covers.usedogear.com` in the `prod` profile |
 | `dogear.covers.storage.endpoint` | `http://localhost:9000` | S3 endpoint; `http://silo:9000` in Compose, `https://<account-id>.r2.cloudflarestorage.com` for R2 |
 | `dogear.covers.storage.bucket` | `dogear-covers` | |
 | `dogear.covers.storage.region` | `auto` | R2 expects `auto` |
@@ -78,7 +78,7 @@ Answers `204`, deletes both images from the bucket and marks the cover `REMOVED`
 
 ### Production (Cloudflare R2)
 
-1. Create the bucket `dogear-covers` and connect the custom domain `dogear-covers.alexkuchar.com` to it, which makes it publicly readable.
+1. Create the bucket `dogear-covers` and connect the custom domain `covers.usedogear.com` to it, which makes it publicly readable.
 2. Create an R2 API token with *Object Read & Write* on that bucket only.
 3. Write its keys to Vault: `vault kv patch secret/dogear/app dogear.covers.storage.access-key=... dogear.covers.storage.secret-key=...`
 4. Set `DOGEAR_COVERS_STORAGE_ENDPOINT=https://<account-id>.r2.cloudflarestorage.com` for the app.

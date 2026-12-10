@@ -106,7 +106,7 @@ class LinkedIdentitiesApiTest extends ApiTest {
 
         linkGoogle(userAccessToken(), google.sign()).then().statusCode(409)
                 .contentType("application/problem+json")
-                .body("type", equalTo("https://dogear.alexkuchar.com/problems/identity-already-linked"));
+                .body("type", equalTo("https://api.usedogear.com/problems/identity-already-linked"));
     }
 
     @Test
@@ -171,7 +171,7 @@ class LinkedIdentitiesApiTest extends ApiTest {
         unlink(accessToken, googleId).then().statusCode(204);
         unlink(accessToken, appleId).then().statusCode(409)
                 .contentType("application/problem+json")
-                .body("type", equalTo("https://dogear.alexkuchar.com/problems/last-login-method"));
+                .body("type", equalTo("https://api.usedogear.com/problems/last-login-method"));
 
         identities(accessToken).then().body("provider", contains("APPLE"));
     }

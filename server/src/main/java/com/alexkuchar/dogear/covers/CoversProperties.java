@@ -14,7 +14,7 @@ import org.springframework.validation.annotation.Validated;
 record CoversProperties(
         @NotNull URI publicBaseUrl,
         @DefaultValue("https://covers.openlibrary.org") @NotNull URI sourceBaseUrl,
-        @DefaultValue("dogear/1.0 (dogear@alexkuchar.com)") @NotBlank String userAgent,
+        @DefaultValue("dogear/1.0 (dogear@usedogear.com)") @NotBlank String userAgent,
         @DefaultValue("1s") @NotNull Duration fetchInterval,
         @DefaultValue("5s") @NotNull Duration connectTimeout,
         @DefaultValue("30s") @NotNull Duration readTimeout,

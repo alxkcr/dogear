@@ -65,7 +65,7 @@ class ReviewsApiTest extends ReviewApiTest {
         post(reader, dune, review(5, null, false))
                 .then().statusCode(403)
                 .contentType("application/problem+json")
-                .body("type", equalTo("https://dogear.alexkuchar.com/problems/email-not-verified"));
+                .body("type", equalTo("https://api.usedogear.com/problems/email-not-verified"));
     }
 
     @ParameterizedTest
@@ -89,14 +89,14 @@ class ReviewsApiTest extends ReviewApiTest {
         post(reader, dune, review(5, "Haven't read it.", false))
                 .then().statusCode(409)
                 .contentType("application/problem+json")
-                .body("type", equalTo("https://dogear.alexkuchar.com/problems/book-not-started"));
+                .body("type", equalTo("https://api.usedogear.com/problems/book-not-started"));
 
         shelve(reader, dune, "WANT_TO_READ");
 
         post(reader, dune, review(5, "Haven't read it.", false))
                 .then().statusCode(409)
                 .contentType("application/problem+json")
-                .body("type", equalTo("https://dogear.alexkuchar.com/problems/book-not-started"));
+                .body("type", equalTo("https://api.usedogear.com/problems/book-not-started"));
     }
 
     @Test
@@ -109,7 +109,7 @@ class ReviewsApiTest extends ReviewApiTest {
         post(reader, book, review(2, "Second take.", false))
                 .then().statusCode(409)
                 .contentType("application/problem+json")
-                .body("type", equalTo("https://dogear.alexkuchar.com/problems/review-already-exists"));
+                .body("type", equalTo("https://api.usedogear.com/problems/review-already-exists"));
 
         reviewsOf(reader, book, Map.of())
                 .then().statusCode(200)
@@ -169,7 +169,7 @@ class ReviewsApiTest extends ReviewApiTest {
                 delete(other, book))) {
             response.then().statusCode(404)
                     .contentType("application/problem+json")
-                    .body("type", equalTo("https://dogear.alexkuchar.com/problems/review-not-found"));
+                    .body("type", equalTo("https://api.usedogear.com/problems/review-not-found"));
         }
         own(author, book).then().statusCode(200).body("text", equalTo("Mine."));
     }
@@ -234,7 +234,7 @@ class ReviewsApiTest extends ReviewApiTest {
         reviewsOf(userAccessToken(), UUID.randomUUID(), Map.of())
                 .then().statusCode(404)
                 .contentType("application/problem+json")
-                .body("type", equalTo("https://dogear.alexkuchar.com/problems/book-not-found"));
+                .body("type", equalTo("https://api.usedogear.com/problems/book-not-found"));
     }
 
     @Test

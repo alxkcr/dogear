@@ -16,7 +16,7 @@ import static org.hamcrest.Matchers.not;
 
 class ReviewModerationApiTest extends ReviewApiTest {
 
-    private static final String TYPE_BASE = "https://dogear.alexkuchar.com/problems/";
+    private static final String TYPE_BASE = "https://api.usedogear.com/problems/";
     private static final String REPORTED_ONCE = "/works/OL100903W";
     private static final String OWN_REPORT = "/works/OL1026256W";
     private static final String AUTO_HIDDEN = "/works/OL10263W";

@@ -121,7 +121,7 @@ class ProfileApiTest extends ApiTest {
         update(token, Map.of("displayName", "Grace", "visibility", "PUBLIC"))
                 .then().statusCode(403)
                 .contentType("application/problem+json")
-                .body("type", equalTo("https://dogear.alexkuchar.com/problems/email-not-verified"));
+                .body("type", equalTo("https://api.usedogear.com/problems/email-not-verified"));
 
         profile(token)
                 .then().statusCode(200)

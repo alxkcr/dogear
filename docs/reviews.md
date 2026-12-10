@@ -40,7 +40,7 @@ The Book's list puts the newest review first and leaves out hidden reviews. `pag
 | `409` | `book-not-started` | Posting or updating a review of a Book that isn't on the caller's shelf as `READING`, `READ` or `DID_NOT_FINISH` |
 | `409` | `review-already-exists` | Posting a second review of the same Book. Update the existing one instead. |
 
-Problem types are relative to `https://dogear.alexkuchar.com/problems/`.
+Problem types are relative to `https://api.usedogear.com/problems/`.
 
 ## Moderation
 

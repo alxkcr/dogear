@@ -67,7 +67,7 @@ class IsbnLookupApiTest extends CatalogApiTest {
                     .when().get("/api/v1/books/isbn/{isbn}", isbn)
                     .then().statusCode(400)
                     .contentType("application/problem+json")
-                    .body("type", equalTo("https://dogear.alexkuchar.com/problems/invalid-isbn"))
+                    .body("type", equalTo("https://api.usedogear.com/problems/invalid-isbn"))
                     .body("title", equalTo("Invalid ISBN"))
                     .body("status", equalTo(400));
         }

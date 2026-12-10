@@ -157,13 +157,13 @@ class GoogleSignInApiTest extends ApiTest {
     private static void assertUnverifiedProviderEmail(Response response) {
         response.then().statusCode(403)
                 .contentType("application/problem+json")
-                .body("type", equalTo("https://dogear.alexkuchar.com/problems/unverified-provider-email"));
+                .body("type", equalTo("https://api.usedogear.com/problems/unverified-provider-email"));
     }
 
     static void assertInvalidIdToken(Response response) {
         response.then().statusCode(401)
                 .contentType("application/problem+json")
-                .body("type", equalTo("https://dogear.alexkuchar.com/problems/invalid-id-token"));
+                .body("type", equalTo("https://api.usedogear.com/problems/invalid-id-token"));
     }
 
     static String accessTokenFor(String idToken) {

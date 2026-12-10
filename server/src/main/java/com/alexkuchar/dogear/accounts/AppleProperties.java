@@ -10,7 +10,7 @@ import org.springframework.validation.annotation.Validated;
 @Validated
 @ConfigurationProperties("dogear.apple")
 record AppleProperties(
-        @NotBlank @DefaultValue("com.alexkuchar.dogear") String clientId,
+        @NotBlank @DefaultValue("com.usedogear.app") String clientId,
         String teamId,
         String keyId,
         String privateKey,

@@ -7,7 +7,7 @@ Dogear credits Open Library in:
 - the OpenAPI description shown in Swagger UI
 - the README
 
-Book responses and search results carry no credit of their own, but each carries its `openLibraryKey` (for example `/works/OL27448W`), so clients can link it to `https://openlibrary.org{openLibraryKey}`. Requests to Open Library send the User-Agent `dogear/1.0 (dogear@alexkuchar.com)`.
+Book responses and search results carry no credit of their own, but each carries its `openLibraryKey` (for example `/works/OL27448W`), so clients can link it to `https://openlibrary.org{openLibraryKey}`. Requests to Open Library send the User-Agent `dogear/1.0 (dogear@usedogear.com)`.
 
 Covers are removed on request: an admin takes a cover down with `DELETE /api/v1/admin/books/{bookId}/cover` (see [covers.md](covers.md#removing-a-cover)), and it is never fetched again.
 

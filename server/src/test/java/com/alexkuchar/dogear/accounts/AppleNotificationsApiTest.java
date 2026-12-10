@@ -112,7 +112,7 @@ class AppleNotificationsApiTest extends ApiTest {
     private static void assertInvalid(String payload) {
         notify(payload).then().statusCode(400)
                 .contentType("application/problem+json")
-                .body("type", equalTo("https://dogear.alexkuchar.com/problems/invalid-apple-notification"));
+                .body("type", equalTo("https://api.usedogear.com/problems/invalid-apple-notification"));
     }
 
     private static JsonPath signIn(AppleIdServer.IdToken apple) {
