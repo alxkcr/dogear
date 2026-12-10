@@ -80,4 +80,4 @@ These steps run once, on the server, with an admin token. The two files they use
 
 ## Tests
 
-Only `VaultSecretsTest` uses Vault. It starts a Testcontainers Vault, runs `setup-approle.sh` and the policy from `server/deploy/vault/`, and starts the app with the `prod` profile. It checks that secrets resolve through AppRole, that readiness follows Vault's seal state, and that startup waits for an unseal and gives up after the timeout.
+Only `VaultSecretsApiTest` uses Vault. It starts a Testcontainers Vault, runs `setup-approle.sh` and the policy from `server/deploy/vault/`, and starts the app with the `prod` profile. It checks that secrets resolve through AppRole, that readiness follows Vault's seal state, and that startup waits for an unseal and gives up after the timeout.

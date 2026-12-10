@@ -20,7 +20,15 @@ Requires Java 25 and Docker; the tests start their own containers with Testconta
 
 ```sh
 ./mvnw verify                       # build, unit and API tests, coverage report in target/site/jacoco/
+./mvnw test                         # unit tests only, no Docker needed
+./mvnw verify -DskipUnitTests       # API tests only
 ./mvnw spring-boot:test-run         # run the API against a throwaway Postgres, without Compose
+```
+
+Classes named `*ApiTest` are API tests: they need Docker and run in Failsafe. Everything else is a unit test and runs in Surefire. CI runs the API tests in four shards by module ([ADR 0019](../docs/adr/0019-sharded-ci.md)); to run one shard alone, pass its pattern from `.github/workflows/ci.yml`:
+
+```sh
+./mvnw verify -DskipUnitTests "-Dit.test=com/alexkuchar/dogear/accounts/**/*ApiTest"
 ```
 
 The build fails when the live OpenAPI spec differs from the committed `../openapi.json`: [API contract](../docs/api-contract.md).
