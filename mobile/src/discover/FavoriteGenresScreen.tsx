@@ -4,13 +4,13 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Platform, Pressable, ScrollView, View } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
+import { profileKey, saveFavoriteGenres } from "../auth/account";
 import type { Genre } from "../books/queries";
 import { GENRES } from "../search/filters";
 import { Button } from "../ui/Button";
 import { Icon } from "../ui/Icon";
 import { Notice } from "../ui/Notice";
 import { Text } from "../ui/Text";
-import { saveFavoriteGenres } from "./queries";
 
 export function FavoriteGenresScreen({ returnAfterSaving }: { returnAfterSaving: boolean }) {
   const { t } = useTranslation();
@@ -30,7 +30,7 @@ export function FavoriteGenresScreen({ returnAfterSaving }: { returnAfterSaving:
   const save = useMutation({
     mutationFn: () => saveFavoriteGenres(GENRES.filter((genre) => picked.has(genre))),
     onSuccess: (profile) => {
-      queryClient.setQueryData(["me", "profile"], profile);
+      queryClient.setQueryData(profileKey, profile);
       queryClient.invalidateQueries({ queryKey: ["me", "recommendations"] });
       if (!router.canGoBack()) {
         router.replace("/discover");
@@ -130,7 +130,7 @@ const styles = StyleSheet.create((theme, runtime) => ({
   genres: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: theme.space.xs,
+    gap: theme.space.sm,
   },
   chip: {
     flexDirection: "row",

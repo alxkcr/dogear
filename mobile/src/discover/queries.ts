@@ -13,7 +13,3 @@ export function useRecommendations(genre: Genre | undefined, enabled: boolean) {
     ),
   );
 }
-
-export async function saveFavoriteGenres(favoriteGenres: Genre[]) {
-  return unwrap(await api.PATCH("/api/v1/me", { body: { favoriteGenres } }));
-}

@@ -41,10 +41,16 @@ export async function resendVerification(email: string) {
   accepted(await api.POST("/api/v1/auth/verify-email/resend", { body: { email } }));
 }
 
+export const profileKey = ["me", "profile"] as const;
+
+export async function saveFavoriteGenres(favoriteGenres: NonNullable<Profile["favoriteGenres"]>) {
+  return accepted(await api.PATCH("/api/v1/me", { body: { favoriteGenres } }));
+}
+
 export function useProfile() {
   const status = useSessionStatus();
   return useQuery({
-    queryKey: ["me", "profile"],
+    queryKey: profileKey,
     enabled: status === "signedIn",
     queryFn: async ({ signal }) => {
       const { data, response } = await api.GET("/api/v1/me", { signal });

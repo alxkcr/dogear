@@ -91,6 +91,28 @@ describe("favorite genres after sign-up", () => {
     expect(saved).toEqual([]);
   });
 
+  it("saves the genres and returns to the book the reader signed up for", async () => {
+    const saved = serveAccount();
+    server.use(
+      http.get(`${API}/books/${DUNE_ID}`, () => HttpResponse.json(dune)),
+      http.get(`${API}/books/${DUNE_ID}/editions`, () => HttpResponse.json(noPage)),
+      http.get(`${API}/me/shelf/${DUNE_ID}`, () => HttpResponse.json({}, { status: 404 })),
+      http.post(`${API}/me/shelf`, () => HttpResponse.json({ status: "WANT_TO_READ", book: dune }, { status: 201 })),
+    );
+    await renderAt(`/book/${DUNE_ID}`);
+    await fireEvent.press(await screen.findByRole("button", { name: "Want to read" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Create account" }));
+    await createAccount();
+
+    await fireEvent.press(await screen.findByRole("checkbox", { name: "Science fiction" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Save genres" }));
+
+    expect(await screen.findByText("On your shelf: Want to read")).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Dune" })).toBeOnTheScreen();
+    expect(screen.queryByRole("header", { name: "Discover" })).not.toBeOnTheScreen();
+    expect(saved).toEqual([{ favoriteGenres: ["SCIENCE_FICTION"] }]);
+  });
+
   it("does not ask after logging in to an existing account", async () => {
     serveAccount();
     await renderAt("/profile");
