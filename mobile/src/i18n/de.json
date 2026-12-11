@@ -27,8 +27,8 @@
     "emptyBody": "Bewerte ein paar Bücher, dann findest du hier passende Vorschläge."
   },
   "profile": {
-    "emptyTitle": "Noch kein Profil",
-    "emptyBody": "Hier findest du bald dein Konto, deine Einstellungen und die rechtlichen Hinweise."
+    "impressum": "Impressum",
+    "privacy": "Datenschutzerklärung"
   },
   "search": {
     "label": "Bücher suchen",
@@ -138,6 +138,9 @@
     "por": "Portugiesisch",
     "dut": "Niederländisch",
     "rus": "Russisch"
+  },
+  "links": {
+    "opensInBrowser": "Öffnet im Browser"
   },
   "auth": {
     "logIn": "Anmelden",

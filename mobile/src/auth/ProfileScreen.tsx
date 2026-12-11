@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { ActivityIndicator, View } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { Button } from "../ui/Button";
+import { LegalLinks } from "../ui/LegalLinks";
 import { Screen } from "../ui/Screen";
 import { StateMessage } from "../ui/StateMessage";
 import { Text } from "../ui/Text";
@@ -16,7 +17,7 @@ import { VerifyEmailBanner } from "./VerifyEmailBanner";
 export function ProfileScreen() {
   const status = useSessionStatus();
   if (status === "signedOut") {
-    return <SignInInvite tab="profile" />;
+    return <SignInInvite tab="profile" footer={<LegalLinks />} />;
   }
   return <Account />;
 }
@@ -40,6 +41,7 @@ function Account() {
             </View>
           }
         />
+        <LegalLinks />
       </Screen>
     );
   }
@@ -59,6 +61,7 @@ function Account() {
       ) : (
         <Loading />
       )}
+      <LegalLinks />
     </Screen>
   );
 }

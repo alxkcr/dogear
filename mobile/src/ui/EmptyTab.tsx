@@ -5,7 +5,7 @@ import { Screen } from "./Screen";
 import { StateMessage } from "./StateMessage";
 
 type Props = {
-  tab: "reading" | "shelf" | "discover" | "profile";
+  tab: "reading" | "shelf" | "discover";
   searchAction?: string;
 };
 

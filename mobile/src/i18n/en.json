@@ -27,8 +27,8 @@
     "emptyBody": "Rate a few books, and suggestions based on them show up here."
   },
   "profile": {
-    "emptyTitle": "No profile yet",
-    "emptyBody": "Your account, settings and the legal pages will live here."
+    "impressum": "Legal notice",
+    "privacy": "Privacy policy"
   },
   "search": {
     "label": "Search books",
@@ -138,6 +138,9 @@
     "por": "Portuguese",
     "dut": "Dutch",
     "rus": "Russian"
+  },
+  "links": {
+    "opensInBrowser": "Opens in the browser"
   },
   "auth": {
     "logIn": "Log in",

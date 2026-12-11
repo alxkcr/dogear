@@ -1,0 +1,30 @@
+---
+import { copy } from "../../i18n/copy";
+import type { Language } from "../../i18n/language";
+import { contactEmail, operator } from "../../lib/config";
+
+interface Props {
+  language: Language;
+}
+
+const { language } = Astro.props;
+const details = operator(language);
+const labels = copy[language].legal;
+---
+
+<address>
+  {details.name}<br />
+  {details.street}<br />
+  {details.postalCode} {details.city}<br />
+  {details.country}<br />
+  <br />
+  {labels.email}: <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
+  {
+    details.phone && (
+      <>
+        <br />
+        {labels.phone}: <a href={`tel:${details.phone.replace(/[^+\d]/g, "")}`}>{details.phone}</a>
+      </>
+    )
+  }
+</address>

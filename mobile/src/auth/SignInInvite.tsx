@@ -1,4 +1,5 @@
 import { useRouter } from "expo-router";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "../ui/Button";
 import { Screen } from "../ui/Screen";
@@ -6,9 +7,10 @@ import { StateMessage } from "../ui/StateMessage";
 
 type Props = {
   tab: "shelf" | "profile";
+  footer?: ReactNode;
 };
 
-export function SignInInvite({ tab }: Props) {
+export function SignInInvite({ tab, footer }: Props) {
   const { t } = useTranslation();
   const router = useRouter();
   const copy = tab === "shelf" ? "shelfGuest" : "guest";
@@ -19,6 +21,7 @@ export function SignInInvite({ tab }: Props) {
         body={t(`account.${copy}Body`)}
         action={<Button label={t("auth.logIn")} onPress={() => router.push("/sign-in")} />}
       />
+      {footer}
     </Screen>
   );
 }

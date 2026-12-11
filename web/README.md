@@ -18,6 +18,8 @@ The site reads the API at `DOGEAR_API_URL`. To use the local stack instead of pr
 DOGEAR_API_URL=http://localhost:8080 npm run dev
 ```
 
+The operator's details for the Impressum and privacy policy are configuration, never committed. Without them the pages show bracketed placeholders such as `[OPERATOR_NAME]`, so set them before a deployment goes live. The privacy policy's stable URL for store listings is `https://usedogear.com/privacy` (German: `/de/privacy`). The German legal texts are binding; the English pages say so.
+
 The landing page shows covers from the Classics genre. When the API fails, refuses the request or takes longer than two seconds, the page renders without them.
 
 ## Configuration
@@ -27,6 +29,9 @@ The landing page shows covers from the Classics genre. When the API fails, refus
 | `DOGEAR_API_URL` | `https://api.usedogear.com` | API origin, without `/api/v1` |
 | `APP_STORE_URL` | App Store search for Dogear | App Store badge link |
 | `PLAY_STORE_URL` | Play Store page of `com.usedogear.app` | Google Play badge link |
+| `OPERATOR_NAME`, `OPERATOR_STREET`, `OPERATOR_POSTAL_CODE`, `OPERATOR_CITY` | `[OPERATOR_NAME]` and so on | Operator in the Impressum and privacy policy; must be an address where legal documents can be served |
+| `OPERATOR_COUNTRY` | `[OPERATOR_COUNTRY]` | Operator's country as an ISO code such as `DE`, shown in the page's language |
+| `OPERATOR_PHONE` | none | Optional phone number in the Impressum |
 | `HOST`, `PORT` | `localhost`, `4321` | Address the Node server listens on |
 
 ## Check and test
@@ -52,8 +57,8 @@ docker run --rm -p 4321:4321 -e DOGEAR_API_URL=http://host.docker.internal:8080 
 
 | Path | What |
 |---|---|
-| `src/pages/` | Routes: `index.astro` in English, `de/` in German |
-| `src/components/`, `src/layouts/` | Landing page, header, footer and the shared page shell |
+| `src/pages/` | Routes: landing, `impressum` and `privacy` in English, the same under `de/` in German |
+| `src/components/`, `src/layouts/` | Landing page, legal pages, header, footer and the shared page shell |
 | `src/i18n/` | English and German copy, language detection |
 | `src/lib/` | API reads and environment configuration |
 | `src/middleware.ts` | Language redirect and the remembered choice |
