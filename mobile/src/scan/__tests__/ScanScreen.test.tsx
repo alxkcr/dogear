@@ -19,7 +19,7 @@ const dune = {
   authors: [{ name: "Frank Herbert" }],
 };
 
-function serveLookup(isbn: string, respond: () => Response) {
+function serveLookup(isbn: string, respond: () => Response | Promise<Response>) {
   const lookups: string[] = [];
   server.use(
     http.get(`${API}/books/isbn/:isbn`, ({ params }) => {
@@ -62,13 +62,10 @@ describe("ScanScreen", () => {
   it("says it is looking up while the book is fetched from Open Library, then opens it", async () => {
     let imported: () => void = () => {};
     const importing = new Promise<void>((resolve) => (imported = resolve));
-    serveLookup(DUNE_ISBN, () => HttpResponse.json({}));
-    server.use(
-      http.get(`${API}/books/isbn/:isbn`, async () => {
-        await importing;
-        return HttpResponse.json({ isbn: DUNE_ISBN, book: dune, edition: { isbn13: DUNE_ISBN } });
-      }),
-    );
+    serveLookup(DUNE_ISBN, async () => {
+      await importing;
+      return HttpResponse.json({ isbn: DUNE_ISBN, book: dune, edition: { isbn13: DUNE_ISBN } });
+    });
     await renderAt("/scan");
 
     await scan(DUNE_ISBN);
