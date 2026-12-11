@@ -1,0 +1,115 @@
+import type { TFunction } from "i18next";
+
+export type Field = "email" | "password" | "displayName";
+
+type FieldMessage =
+  | "emailRequired"
+  | "emailInvalid"
+  | "emailTooLong"
+  | "passwordRequired"
+  | "nameRequired"
+  | "nameTooLong"
+  | "passwordTooShort"
+  | "passwordTooLong"
+  | "passwordRepeated"
+  | "passwordCommon"
+  | "passwordContext"
+  | "invalid";
+
+type FormMessage =
+  | { key: "invalidCredentials" | "existingAccount" | "tooManyAttemptsLater" | "offline" | "unexpected" }
+  | { key: "tooManyAttempts"; minutes: number };
+
+export type Problem = {
+  fields: Partial<Record<Field, FieldMessage>>;
+  form?: FormMessage;
+};
+
+type ProblemBody = { type?: string; errors?: { field?: string; message?: string }[] };
+
+const SECONDS_PER_MINUTE = 60;
+const FIELDS: readonly string[] = ["email", "password", "displayName"] satisfies Field[];
+
+const EMAIL = /^[^\s@]+@[^\s@]+$/;
+
+export function emailProblem(email: string): FieldMessage | undefined {
+  if (!email) {
+    return "emailRequired";
+  }
+  return EMAIL.test(email) ? undefined : "emailInvalid";
+}
+
+export class ProblemError extends Error {
+  constructor(readonly problem: Problem) {
+    super("The request was rejected");
+  }
+}
+
+function isField(field: string | undefined): field is Field {
+  return field !== undefined && FIELDS.includes(field);
+}
+
+function fieldMessage(field: Field, message: string): FieldMessage {
+  const blank = message.includes("blank");
+  const tooLong = message.startsWith("size") || message.includes("at most");
+  if (field === "email") {
+    return blank ? "emailRequired" : tooLong ? "emailTooLong" : message.includes("email") ? "emailInvalid" : "invalid";
+  }
+  if (field === "displayName") {
+    return blank ? "nameRequired" : tooLong ? "nameTooLong" : "invalid";
+  }
+  if (blank) return "passwordRequired";
+  if (message.includes("at least")) return "passwordTooShort";
+  if (tooLong) return "passwordTooLong";
+  if (message.includes("repeat")) return "passwordRepeated";
+  if (message.includes("common")) return "passwordCommon";
+  if (message.includes("must not contain")) return "passwordContext";
+  return "invalid";
+}
+
+export function problemFromResponse(response: Response, body: unknown): Problem {
+  const { errors = [], type = "" } = (body ?? {}) as ProblemBody;
+  if (response.status === 429) {
+    const seconds = Number(response.headers.get("Retry-After"));
+    return {
+      fields: {},
+      form:
+        seconds > 0
+          ? { key: "tooManyAttempts", minutes: Math.ceil(seconds / SECONDS_PER_MINUTE) }
+          : { key: "tooManyAttemptsLater" },
+    };
+  }
+  if (type.endsWith("/invalid-credentials")) {
+    return { fields: {}, form: { key: "invalidCredentials" } };
+  }
+  const fields: Problem["fields"] = {};
+  for (const error of errors) {
+    if (isField(error.field) && !fields[error.field]) {
+      fields[error.field] = fieldMessage(error.field, error.message ?? "");
+    }
+  }
+  if (response.status === 400 && Object.keys(fields).length > 0) {
+    return { fields };
+  }
+  return { fields: {}, form: { key: "unexpected" } };
+}
+
+export function problemFromError(error: unknown): Problem {
+  if (error instanceof ProblemError) {
+    return error.problem;
+  }
+  return { fields: {}, form: { key: error instanceof TypeError ? "offline" : "unexpected" } };
+}
+
+export function fieldText(t: TFunction, message: FieldMessage | undefined) {
+  return message ? t(`auth.field.${message}`) : undefined;
+}
+
+export function formText(t: TFunction, message: FormMessage | undefined) {
+  if (!message) {
+    return undefined;
+  }
+  return message.key === "tooManyAttempts"
+    ? t("auth.problem.tooManyAttempts", { count: message.minutes })
+    : t(`auth.problem.${message.key}`);
+}

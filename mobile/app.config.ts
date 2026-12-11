@@ -37,6 +37,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     "expo-router",
     "expo-localization",
     "expo-font",
+    ["expo-secure-store", { faceIDPermission: false }],
     [
       "expo-splash-screen",
       {
