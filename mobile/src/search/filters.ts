@@ -30,3 +30,5 @@ export const GENRES = [
 ] as const satisfies readonly Genre[];
 
 export const LANGUAGES = ["eng", "ger", "fre", "spa", "ita", "por", "dut", "rus"] as const;
+
+export type BookLanguage = (typeof LANGUAGES)[number];

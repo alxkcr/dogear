@@ -8,7 +8,7 @@ import { Screen } from "../ui/Screen";
 import { StateMessage } from "../ui/StateMessage";
 import { Text } from "../ui/Text";
 import { FilterChip } from "./FilterChip";
-import { GENRES, LANGUAGES } from "./filters";
+import { GENRES, LANGUAGES, type BookLanguage } from "./filters";
 import { ResultRow } from "./ResultRow";
 import { SearchSkeleton } from "./SearchSkeleton";
 import { useBookSearch, type Genre } from "./useBookSearch";
@@ -18,7 +18,7 @@ export function SearchScreen() {
   const { theme } = useUnistyles();
   const [query, setQuery] = useState("");
   const [genre, setGenre] = useState<Genre>();
-  const [language, setLanguage] = useState<string>();
+  const [language, setLanguage] = useState<BookLanguage>();
   const search = useBookSearch({ query, genre, language });
   const filtered = genre !== undefined || language !== undefined;
   const settled = search.enabled && search.isSuccess && !search.isPlaceholderData;
@@ -137,7 +137,7 @@ function Results({ search, filtered, onClearFilters }: ResultsProps) {
       ListFooterComponent={
         search.isFetchingNextPage ? (
           <View style={styles.footer}>
-            <ActivityIndicator color={theme.colors.fill.accent} accessibilityLabel={t("search.loading")} />
+            <ActivityIndicator color={theme.colors.text.secondary} accessibilityLabel={t("search.loading")} />
           </View>
         ) : search.isFetchNextPageError ? (
           <View style={styles.footer}>

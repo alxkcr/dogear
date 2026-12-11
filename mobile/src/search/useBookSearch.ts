@@ -2,6 +2,7 @@ import type { components } from "@dogear/api-client";
 import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { api } from "../api";
+import type { BookLanguage } from "./filters";
 
 export type SearchResult = components["schemas"]["SearchResult"];
 export type Genre = NonNullable<SearchResult["genres"]>[number];
@@ -9,7 +10,7 @@ export type Genre = NonNullable<SearchResult["genres"]>[number];
 export type SearchCriteria = {
   query: string;
   genre?: Genre;
-  language?: string;
+  language?: BookLanguage;
 };
 
 const PAGE_SIZE = 20;
