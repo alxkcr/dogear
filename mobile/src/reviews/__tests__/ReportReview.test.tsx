@@ -80,9 +80,10 @@ describe("reporting a review", () => {
   });
 
   it("asks a guest to log in first", async () => {
-    await openReport();
+    await renderAt("/report-review?reviewId=r-ben");
 
-    expect(await screen.findByText("Log in or create an account to report a review of “Dune”.")).toBeOnTheScreen();
+    expect(await screen.findByText("Report the review by Unnamed reader")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Log in" })).toBeOnTheScreen();
   });
 
   it("speaks German", async () => {

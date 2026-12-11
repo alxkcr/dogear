@@ -102,6 +102,7 @@
     "loading": "Rezensionen werden geladen",
     "error": "Die Rezensionen konnten nicht geladen werden.",
     "empty": "Dieses Buch hat noch niemand rezensiert.",
+    "guest": "Melde dich an, um zu lesen, was andere über dieses Buch denken.",
     "showMore": "Mehr Rezensionen anzeigen",
     "write": "Rezension schreiben",
     "yours": "Deine Rezension",
@@ -141,7 +142,8 @@
       "title": "Bestätige erst deine E-Mail-Adresse",
       "review": "Rezensionen schreiben kann nur, wer seine E-Mail-Adresse bestätigt hat. Öffne den Link in der E-Mail an {{email}}.",
       "report": "Rezensionen melden kann nur, wer seine E-Mail-Adresse bestätigt hat. Öffne den Link in der E-Mail an {{email}}.",
-      "check": "Ich habe sie bestätigt"
+      "check": "Ich habe sie bestätigt",
+      "unconfirmed": "Diese E-Mail-Adresse ist noch nicht bestätigt. Öffne den Link in der E-Mail und versuch es dann noch einmal."
     },
     "reporting": {
       "title": "Rezension von {{name}} melden",

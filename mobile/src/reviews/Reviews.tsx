@@ -1,12 +1,13 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, View } from "react-native";
-import { StyleSheet, useUnistyles } from "react-native-unistyles";
+import { View } from "react-native";
+import { StyleSheet } from "react-native-unistyles";
+import { useSessionStatus } from "../auth/SessionProvider";
 import { useRequireSignIn } from "../auth/useRequireSignIn";
 import { Button } from "../ui/Button";
 import { Text } from "../ui/Text";
-import { useShowAfterDelay } from "../ui/useShowAfterDelay";
+import { Loading } from "./feedback";
 import { Stars } from "./Stars";
 import { useBookReviews, useOwnReview, type Review } from "./queries";
 
@@ -19,6 +20,7 @@ export function Reviews({ bookId, title }: Props) {
   const { t } = useTranslation();
   const router = useRouter();
   const requireSignIn = useRequireSignIn();
+  const guest = useSessionStatus() !== "signedIn";
   const own = useOwnReview(bookId);
   const reviews = useBookReviews(bookId);
   const others = reviews.items.filter((review) => review.id !== own.data?.id);
@@ -29,38 +31,46 @@ export function Reviews({ bookId, title }: Props) {
       <Text variant="title3" accessibilityRole="header">
         {t("reviews.title")}
       </Text>
-      {own.data ? (
-        <OwnReview review={own.data} onEdit={edit} />
+      {own.isLoading ? (
+        <Loading label={t("reviews.loading")} />
       ) : (
-        <Button kind="secondary" label={t("reviews.write")} onPress={() => requireSignIn("review", title, edit)} />
-      )}
-      {reviews.isPending ? (
-        <ReviewsLoading />
-      ) : reviews.isError && reviews.items.length === 0 ? (
-        <View style={styles.inlineError} accessibilityRole="alert">
-          <Text tone="secondary">{t("reviews.error")}</Text>
-          <Button kind="secondary" label={t("common.retry")} onPress={() => reviews.refetch()} />
-        </View>
-      ) : reviews.items.length === 0 && !own.data ? (
-        <Text tone="secondary">{t("reviews.empty")}</Text>
-      ) : (
-        <View>
-          {others.map((review, index) => (
-            <ReviewRow key={review.id ?? index} review={review} title={title} />
-          ))}
-          {reviews.isFetchingNextPage ? (
-            <ReviewsLoading />
-          ) : reviews.isFetchNextPageError ? (
-            <View style={styles.inlineError} accessibilityRole="alert">
-              <Text tone="secondary">{t("reviews.error")}</Text>
-              <Button kind="secondary" label={t("common.retry")} onPress={() => reviews.fetchNextPage()} />
-            </View>
-          ) : reviews.hasNextPage ? (
-            <View style={styles.more}>
-              <Button kind="secondary" label={t("reviews.showMore")} onPress={reviews.loadMore} />
-            </View>
-          ) : null}
-        </View>
+        <>
+        {own.data ? (
+          <OwnReview review={own.data} onEdit={edit} />
+        ) : (
+          <Button kind="secondary" label={t("reviews.write")} onPress={() => requireSignIn("review", title, edit)} />
+        )}
+        {guest ? (
+          <Text tone="secondary">{t("reviews.guest")}</Text>
+        ) : reviews.isPending ? (
+          <Loading label={t("reviews.loading")} />
+        ) : reviews.isError && reviews.items.length === 0 ? (
+          <View style={styles.inlineError} accessibilityRole="alert">
+            <Text tone="secondary">{t("reviews.error")}</Text>
+            <Button kind="secondary" label={t("common.retry")} onPress={() => reviews.refetch()} />
+          </View>
+        ) : reviews.items.length === 0 && !own.data ? (
+          <Text tone="secondary">{t("reviews.empty")}</Text>
+        ) : (
+          <View>
+            {others.map((review, index) => (
+              <ReviewRow key={review.id ?? index} review={review} title={title} />
+            ))}
+            {reviews.isFetchingNextPage ? (
+              <Loading label={t("reviews.loading")} />
+            ) : reviews.isFetchNextPageError ? (
+              <View style={styles.inlineError} accessibilityRole="alert">
+                <Text tone="secondary">{t("reviews.error")}</Text>
+                <Button kind="secondary" label={t("common.retry")} onPress={() => reviews.fetchNextPage()} />
+              </View>
+            ) : reviews.hasNextPage ? (
+              <View style={styles.more}>
+                <Button kind="secondary" label={t("reviews.showMore")} onPress={reviews.loadMore} />
+              </View>
+            ) : null}
+          </View>
+        )}
+        </>
       )}
     </View>
   );
@@ -129,15 +139,6 @@ function ReviewRow({ review, title }: { review: Review; title: string }) {
       />
     </View>
   );
-}
-
-function ReviewsLoading() {
-  const { t } = useTranslation();
-  const { theme } = useUnistyles();
-  const visible = useShowAfterDelay();
-  return visible ? (
-    <ActivityIndicator color={theme.colors.text.secondary} accessibilityLabel={t("reviews.loading")} />
-  ) : null;
 }
 
 const styles = StyleSheet.create((theme) => ({

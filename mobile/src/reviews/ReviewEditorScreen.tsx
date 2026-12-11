@@ -1,7 +1,7 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AccessibilityInfo, Alert, Switch, View } from "react-native";
+import { AccessibilityInfo, Alert, Pressable, Switch, View } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { useProfile } from "../auth/account";
 import { useSessionStatus } from "../auth/SessionProvider";
@@ -15,7 +15,8 @@ import { StateMessage } from "../ui/StateMessage";
 import { Text } from "../ui/Text";
 import { TextField } from "../ui/TextField";
 import { StarInput } from "./Stars";
-import { Loading, VerifyEmailFirst, problemText } from "./VerifyEmailFirst";
+import { Loading, problemText } from "./feedback";
+import { VerifyEmailFirst } from "./VerifyEmailFirst";
 import { reviewProblem, useDeleteReview, useOwnReview, useSaveReview, type Review } from "./queries";
 
 const MAX_TEXT_LENGTH = 10_000;
@@ -85,11 +86,15 @@ export function ReviewEditorScreen({ bookId }: { bookId: string }) {
   if (!own.data && !(shelfStatus && STARTED.includes(shelfStatus))) {
     return (
       <Page>
-        <StateMessage title={t("reviews.editor.notStartedTitle")} body={t("reviews.editor.notStartedBody")} />
+        <StateMessage
+          title={t("reviews.editor.notStartedTitle")}
+          body={t("reviews.editor.notStartedBody")}
+          action={<Button kind="secondary" label={t("reviews.reporting.back")} onPress={() => router.back()} />}
+        />
       </Page>
     );
   }
-  return <ReviewForm bookId={bookId} title={book.data.title ?? ""} own={own.data} />;
+  return <ReviewForm key={own.data?.id ?? "new"} bookId={bookId} title={book.data.title ?? ""} own={own.data} />;
 }
 
 function ReviewForm({ bookId, title, own }: { bookId: string; title: string; own: Review | null }) {
@@ -164,22 +169,28 @@ function ReviewForm({ bookId, title, own }: { bookId: string; title: string; own
           textAlignVertical="top"
           maxLength={MAX_TEXT_LENGTH}
         />
-        <View style={styles.toggle}>
-          <View style={styles.grow} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <Pressable
+          accessibilityRole="switch"
+          accessibilityLabel={t("reviews.editor.spoiler")}
+          accessibilityHint={t("reviews.editor.spoilerHint")}
+          accessibilityState={{ checked: spoiler }}
+          onPress={() => setSpoiler(!spoiler)}
+          style={styles.toggle}
+        >
+          <View style={styles.grow}>
             <Text variant="label">{t("reviews.editor.spoiler")}</Text>
             <Text variant="callout" tone="secondary">
               {t("reviews.editor.spoilerHint")}
             </Text>
           </View>
-          <Switch
-            accessibilityLabel={t("reviews.editor.spoiler")}
-            accessibilityHint={t("reviews.editor.spoilerHint")}
-            value={spoiler}
-            onValueChange={setSpoiler}
-            trackColor={{ false: theme.colors.line.control, true: theme.colors.fill.accent }}
-            thumbColor={theme.colors.background.raised}
-          />
-        </View>
+          <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            <Switch
+              value={spoiler}
+              trackColor={{ false: theme.colors.line.control, true: theme.colors.fill.accent }}
+              thumbColor={theme.colors.background.raised}
+            />
+          </View>
+        </Pressable>
       </View>
       <View style={styles.actions}>
         {failure ? <Notice tone="error" message={problemText(t, reviewProblem(failure))} /> : null}

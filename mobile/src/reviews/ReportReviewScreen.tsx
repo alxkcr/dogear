@@ -11,13 +11,15 @@ import { Page, ScrollPage } from "../ui/Page";
 import { StateMessage } from "../ui/StateMessage";
 import { Text } from "../ui/Text";
 import { TextField } from "../ui/TextField";
-import { Loading, VerifyEmailFirst, problemText } from "./VerifyEmailFirst";
+import { Loading, problemText } from "./feedback";
+import { VerifyEmailFirst } from "./VerifyEmailFirst";
 import { reviewProblem, useReportReview } from "./queries";
 
 const MAX_REASON_LENGTH = 1_000;
 
-export function ReportReviewScreen({ reviewId, reviewer }: { reviewId: string; reviewer: string }) {
+export function ReportReviewScreen({ reviewId, reviewer: named }: { reviewId: string; reviewer: string }) {
   const { t } = useTranslation();
+  const reviewer = named || t("reviews.unnamed");
   const router = useRouter();
   const status = useSessionStatus();
   const profile = useProfile();

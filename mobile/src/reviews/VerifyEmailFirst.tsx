@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
-import type { TFunction } from "i18next";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AccessibilityInfo, ActivityIndicator, View } from "react-native";
+import { AccessibilityInfo, View } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { resendVerification } from "../auth/account";
 import { formText, problemFromError } from "../auth/problems";
@@ -9,8 +9,6 @@ import { Button } from "../ui/Button";
 import { Icon } from "../ui/Icon";
 import { Notice } from "../ui/Notice";
 import { Text } from "../ui/Text";
-import { useShowAfterDelay } from "../ui/useShowAfterDelay";
-import type { ReviewProblem } from "./queries";
 
 type Props = {
   purpose: "review" | "report";
@@ -27,6 +25,14 @@ export function VerifyEmailFirst({ purpose, email, checking, onCheck }: Props) {
     mutationFn: () => resendVerification(email),
     onSuccess: () => AccessibilityInfo.announceForAccessibility(sent),
   });
+  const [asked, setAsked] = useState(false);
+  const stillUnconfirmed = asked && !checking;
+  const unconfirmed = t("reviews.verify.unconfirmed");
+  useEffect(() => {
+    if (stillUnconfirmed) {
+      AccessibilityInfo.announceForAccessibility(unconfirmed);
+    }
+  }, [stillUnconfirmed, unconfirmed]);
   const failure = resend.error ? formText(t, problemFromError(resend.error).form) : undefined;
 
   return (
@@ -47,30 +53,18 @@ export function VerifyEmailFirst({ purpose, email, checking, onCheck }: Props) {
         <Button label={t("verifyBanner.resend")} busy={resend.isPending} onPress={() => resend.mutate()} />
       )}
       {failure ? <Notice tone="error" message={failure} /> : null}
-      <Button kind="secondary" label={t("reviews.verify.check")} busy={checking} onPress={onCheck} />
+      {stillUnconfirmed ? <Notice message={unconfirmed} /> : null}
+      <Button
+        kind="secondary"
+        label={t("reviews.verify.check")}
+        busy={checking}
+        onPress={() => {
+          setAsked(true);
+          onCheck();
+        }}
+      />
     </View>
   );
-}
-
-export function Loading({ label }: { label: string }) {
-  const { theme } = useUnistyles();
-  const visible = useShowAfterDelay();
-  return visible ? <ActivityIndicator color={theme.colors.text.secondary} accessibilityLabel={label} /> : null;
-}
-
-export function problemText(t: TFunction, problem: ReviewProblem) {
-  switch (problem) {
-    case "bookNotStarted":
-      return t("reviews.editor.notStartedBody");
-    case "alreadyReported":
-      return t("reviews.reporting.alreadyReported");
-    case "gone":
-      return t("reviews.reporting.gone");
-    case "offline":
-      return t("auth.problem.offline");
-    default:
-      return t("auth.problem.unexpected");
-  }
 }
 
 const styles = StyleSheet.create((theme) => ({

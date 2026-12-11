@@ -102,6 +102,7 @@
     "loading": "Loading reviews",
     "error": "Couldn’t load the reviews.",
     "empty": "No one has reviewed this book yet.",
+    "guest": "Log in to read what other readers thought of this book.",
     "showMore": "Show more reviews",
     "write": "Write a review",
     "yours": "Your review",
@@ -141,7 +142,8 @@
       "title": "Confirm your email first",
       "review": "Only readers with a confirmed email can write reviews. Open the link in the email sent to {{email}}.",
       "report": "Only readers with a confirmed email can report reviews. Open the link in the email sent to {{email}}.",
-      "check": "I’ve confirmed it"
+      "check": "I’ve confirmed it",
+      "unconfirmed": "That email isn’t confirmed yet. Open the link in the email, then try again."
     },
     "reporting": {
       "title": "Report the review by {{name}}",

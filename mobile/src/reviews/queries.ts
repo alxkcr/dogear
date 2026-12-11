@@ -51,7 +51,8 @@ const ownKey = (bookId: string) => ["me", "reviews", bookId] as const;
 const listKey = (bookId: string) => ["books", bookId, "reviews"] as const;
 
 export function useBookReviews(bookId: string) {
-  return usePaged(listKey(bookId), true, async (page, signal) =>
+  const status = useSessionStatus();
+  return usePaged(listKey(bookId), status === "signedIn", async (page, signal) =>
     unwrap(
       await api.GET("/api/v1/books/{bookId}/reviews", {
         params: { path: { bookId }, query: { page, size: PAGE_SIZE } },
@@ -78,7 +79,10 @@ function useReviewChanged(bookId: string) {
   return (review: Review | null) => {
     queryClient.setQueryData(ownKey(bookId), review);
     queryClient.invalidateQueries({ queryKey: listKey(bookId) });
-    queryClient.invalidateQueries({ queryKey: ["books", bookId], exact: true });
+    queryClient.invalidateQueries({
+      predicate: ({ queryKey, state }) =>
+        queryKey.length === 2 && queryKey[0] === "books" && (state.data as { id?: string } | undefined)?.id === bookId,
+    });
   };
 }
 
@@ -112,7 +116,9 @@ export function useSaveReview(bookId: string, existing: boolean) {
 
 export function useDeleteReview(bookId: string) {
   const changed = useReviewChanged(bookId);
+  const recheck = useRecheckOnRejection(bookId);
   return useMutation({
+    onError: recheck,
     mutationFn: async () => accepted(await api.DELETE("/api/v1/me/reviews/{bookId}", { params: { path: { bookId } } })),
     onSuccess: () => changed(null),
   });

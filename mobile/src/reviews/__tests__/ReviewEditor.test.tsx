@@ -4,7 +4,7 @@ import { Alert, type AlertButton } from "react-native";
 import i18n from "../../i18n";
 import { renderAt } from "../../../test/render";
 import { server } from "../../../test/server";
-import { API, DUNE_ID, adasReview, bensReview, problem, reader, serveDune, signInAs } from "../../../test/reviews";
+import { API, DUNE_ID, adasReview, dune, bensReview, problem, reader, serveDune, signInAs } from "../../../test/reviews";
 
 async function openEditor(button = "Write a review") {
   await renderAt(`/book/${DUNE_ID}`);
@@ -33,7 +33,7 @@ describe("writing a review", () => {
 
     await fireEvent.press(await screen.findByRole("radio", { name: "4 stars" }));
     await fireEvent.changeText(screen.getByLabelText("Review"), "Spice and sand.");
-    await fireEvent(screen.getByRole("switch", { name: "Contains spoilers" }), "valueChange", true);
+    await fireEvent.press(screen.getByRole("switch", { name: "Contains spoilers" }));
     await fireEvent.press(screen.getByRole("button", { name: "Post review" }));
 
     expect(await screen.findByText("Your review")).toBeOnTheScreen();
@@ -67,6 +67,68 @@ describe("writing a review", () => {
     expect(await screen.findByText("Can’t reach Dogear. Check your connection and try again.")).toBeOnTheScreen();
     expect(screen.getByLabelText("Review").props.value).toBe("Too much sand.");
     expect(screen.getByRole("radio", { name: "2 stars" })).toBeChecked();
+  });
+
+  it("updates the rating summary of a book that was opened by its Open Library ID", async () => {
+    serveDune();
+    await signInAs();
+    const sent = acceptReviews("post");
+    server.use(
+      http.get(`${API}/books/open-library/works/OL893415W`, () =>
+        HttpResponse.json({ ...dune, averageRating: 4, reviewCount: 1 + sent.length }),
+      ),
+    );
+    await renderAt("/book/OL893415W");
+    expect(await screen.findByText("1 review")).toBeOnTheScreen();
+    await fireEvent.press(await screen.findByRole("button", { name: "Write a review" }));
+
+    await fireEvent.press(await screen.findByRole("radio", { name: "4 stars" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Post review" }));
+
+    expect(await screen.findByText("2 reviews")).toBeOnTheScreen();
+  });
+
+  it("loads the reader's review when the book turns out to be reviewed already", async () => {
+    let existing: object | undefined;
+    serveDune();
+    await signInAs();
+    server.use(
+      http.get(`${API}/me/reviews/${DUNE_ID}`, () => (existing ? HttpResponse.json(existing) : problem("review-not-found", 404))),
+      http.post(`${API}/books/${DUNE_ID}/reviews`, () => {
+        existing = adasReview;
+        return problem("review-already-exists", 409);
+      }),
+    );
+    await openEditor();
+
+    await fireEvent.press(await screen.findByRole("radio", { name: "2 stars" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Post review" }));
+
+    expect(await screen.findByRole("button", { name: "Save review" })).toBeOnTheScreen();
+    expect(screen.getByRole("radio", { name: "5 stars" })).toBeChecked();
+    expect(screen.getByLabelText("Review").props.value).toBe("Read it twice.");
+  });
+
+  it("offers a new review when the one being deleted is already gone", async () => {
+    const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+    let gone = false;
+    serveDune([adasReview]);
+    await signInAs();
+    server.use(
+      http.get(`${API}/me/reviews/${DUNE_ID}`, () => (gone ? problem("review-not-found", 404) : HttpResponse.json(adasReview))),
+      http.delete(`${API}/me/reviews/${DUNE_ID}`, () => {
+        gone = true;
+        return problem("review-not-found", 404);
+      }),
+    );
+    await openEditor("Edit review");
+
+    await fireEvent.press(await screen.findByRole("button", { name: "Delete review" }));
+    const buttons = alert.mock.calls[0]?.[2] as AlertButton[];
+    await act(async () => buttons[1]?.onPress?.());
+
+    expect(await screen.findByRole("button", { name: "Post review" })).toBeOnTheScreen();
+    alert.mockRestore();
   });
 
   it("edits the reader's own review", async () => {
@@ -138,13 +200,18 @@ describe("writing a review", () => {
     expect(resent).toEqual([{ email: "ada@example.com" }]);
   });
 
-  it("shows the form once the reader has confirmed their email", async () => {
+  it("says when the email is still unconfirmed, and shows the form once it is confirmed", async () => {
     let verified = false;
     serveDune();
     await signInAs();
     server.use(http.get(`${API}/me`, () => HttpResponse.json({ ...reader, emailVerified: verified })));
     await openEditor();
     await screen.findByRole("header", { name: "Confirm your email first" });
+
+    await fireEvent.press(screen.getByRole("button", { name: "I’ve confirmed it" }));
+    expect(
+      await screen.findByText("That email isn’t confirmed yet. Open the link in the email, then try again."),
+    ).toBeOnTheScreen();
 
     verified = true;
     await fireEvent.press(screen.getByRole("button", { name: "I’ve confirmed it" }));
