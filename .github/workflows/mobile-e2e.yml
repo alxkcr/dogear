@@ -3,13 +3,6 @@ name: Mobile end-to-end
 on:
   push:
     branches: [main]
-    paths:
-      - mobile/**
-      - packages/**
-      - server/**
-      - openapi.json
-      - package-lock.json
-      - .github/workflows/mobile-e2e.yml
   schedule:
     - cron: "17 3 * * *"
   workflow_dispatch:
@@ -36,7 +29,8 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
 
-      - uses: actions/setup-java@v6
+      - name: Set up Java 17 for the Android Gradle build
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "17"
@@ -51,7 +45,7 @@ jobs:
       - name: Import the sample catalog
         run: mobile/e2e/seed-local-stack.sh
 
-      - name: Build the Android app
+      - name: Build a release APK of the development variant, which allows plain HTTP to the local stack
         working-directory: mobile
         run: |
           npx expo prebuild --platform android --no-install
