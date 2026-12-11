@@ -1,6 +1,6 @@
 import { useRouter, type Href } from "expo-router";
 import { Pressable, type PressableProps } from "react-native";
-import { StyleSheet } from "react-native-unistyles";
+import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { Text } from "./Text";
 
 export function LinkPressable({ href, ...props }: PressableProps & { href: Href }) {
@@ -14,8 +14,14 @@ type Props = {
 };
 
 export function TextLink({ label, href }: Props) {
+  const { theme } = useUnistyles();
   return (
-    <LinkPressable href={href} accessibilityLabel={label} style={styles.textLink}>
+    <LinkPressable
+      href={href}
+      accessibilityLabel={label}
+      hitSlop={{ top: theme.space.sm, bottom: theme.space.sm }}
+      style={styles.textLink}
+    >
       {({ pressed }) => (
         <Text variant="callout" style={[styles.textLabel, pressed && styles.pressed]}>
           {label}
@@ -39,8 +45,7 @@ export function ChipLink({ label, href }: Props) {
 
 const styles = StyleSheet.create((theme) => ({
   textLink: {
-    minHeight: theme.size.control,
-    justifyContent: "center",
+    paddingVertical: theme.space.xxs,
   },
   textLabel: {
     textDecorationLine: "underline",
