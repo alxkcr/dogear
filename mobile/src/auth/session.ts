@@ -14,6 +14,7 @@ const authApi = createDogearClient({ baseUrl: apiUrl, fetch: (input, init) => gl
 let status: SessionStatus = "restoring";
 let tokens: Tokens | null = null;
 let renewal: Promise<string | null> | null = null;
+let restoring: Promise<void> | null = null;
 const listeners = new Set<() => void>();
 
 function update(nextTokens: Tokens | null) {
@@ -43,6 +44,9 @@ async function forget() {
 
 async function renew(refreshToken: string): Promise<string | null> {
   const { data, response } = await authApi.POST("/api/v1/auth/refresh", { body: { refreshToken } });
+  if (tokens?.refreshToken !== refreshToken) {
+    return tokens?.accessToken ?? null;
+  }
   if (data?.accessToken && data.refreshToken) {
     await session.signIn(data);
     return data.accessToken;
@@ -65,10 +69,13 @@ export const session = {
 
   accessToken: () => tokens?.accessToken ?? null,
 
-  async restore() {
+  restore() {
     renewal = null;
-    update(parse(await SecureStore.getItemAsync(STORAGE_KEY)));
+    restoring = SecureStore.getItemAsync(STORAGE_KEY).then((raw) => update(parse(raw)));
+    return restoring;
   },
+
+  restored: () => restoring ?? Promise.resolve(),
 
   async signIn({ accessToken, refreshToken }: TokenResponse) {
     if (!accessToken || !refreshToken) {

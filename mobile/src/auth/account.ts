@@ -1,7 +1,7 @@
 import type { components } from "@dogear/api-client";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../api";
-import { ProblemError, problemOf } from "./problems";
+import { ProblemError, problemFromResponse } from "./problems";
 import { session } from "./session";
 import { useSessionStatus } from "./SessionProvider";
 
@@ -11,7 +11,7 @@ type Result<T> = { data?: T; error?: unknown; response: Response };
 
 function accepted<T>({ data, error, response }: Result<T>): T {
   if (!response.ok) {
-    throw new ProblemError(problemOf(response, error));
+    throw new ProblemError(problemFromResponse(response, error));
   }
   return data as T;
 }

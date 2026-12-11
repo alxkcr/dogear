@@ -156,8 +156,6 @@
     "forgotPassword": "Passwort vergessen?",
     "newHere": "Neu bei Dogear?",
     "haveAccount": "Du hast schon ein Konto?",
-    "loggingIn": "Du wirst angemeldet",
-    "creatingAccount": "Dein Konto wird erstellt",
     "field": {
       "emailRequired": "Gib deine E-Mail-Adresse ein.",
       "emailInvalid": "Gib eine E-Mail-Adresse wie name@beispiel.de ein.",
@@ -185,7 +183,6 @@
       "title": "Passwort zurücksetzen",
       "body": "Gib die E-Mail-Adresse ein, mit der du dich registriert hast. Gibt es dazu ein Konto, bekommst du dort einen Link für ein neues Passwort.",
       "send": "Link senden",
-      "sending": "Der Link wird gesendet",
       "sent": "Schau in dein Postfach. Gehört {{email}} zu einem Konto, ist ein Link zum Zurücksetzen unterwegs. Er gilt 24 Stunden.",
       "backToLogIn": "Zurück zur Anmeldung"
     }
@@ -197,7 +194,6 @@
   },
   "shelving": {
     "wantToRead": "Will ich lesen",
-    "adding": "Das Buch kommt in dein Regal",
     "onShelf": "In deinem Regal: {{status}}",
     "error": "Das Buch konnte nicht ins Regal. Versuch es noch einmal.",
     "status": {

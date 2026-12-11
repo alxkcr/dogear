@@ -50,7 +50,7 @@ function Account() {
         <View style={styles.content}>
           {data.emailVerified === false && data.email ? <VerifyEmailBanner email={data.email} /> : null}
           <View style={styles.identity}>
-            <Text variant="title2">{data.displayName}</Text>
+            <Text variant="title2" accessibilityRole="header">{data.displayName}</Text>
             <Text tone="secondary">{data.email}</Text>
           </View>
           {logOut}

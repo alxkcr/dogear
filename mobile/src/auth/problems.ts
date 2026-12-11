@@ -30,7 +30,14 @@ type ProblemBody = { type?: string; errors?: { field?: string; message?: string 
 const SECONDS_PER_MINUTE = 60;
 const FIELDS: readonly string[] = ["email", "password", "displayName"] satisfies Field[];
 
-export const EMAIL = /^[^\s@]+@[^\s@]+$/;
+const EMAIL = /^[^\s@]+@[^\s@]+$/;
+
+export function emailProblem(email: string): FieldMessage | undefined {
+  if (!email) {
+    return "emailRequired";
+  }
+  return EMAIL.test(email) ? undefined : "emailInvalid";
+}
 
 export class ProblemError extends Error {
   constructor(readonly problem: Problem) {
@@ -60,7 +67,7 @@ function fieldMessage(field: Field, message: string): FieldMessage {
   return "invalid";
 }
 
-export function problemOf(response: Response, body: unknown): Problem {
+export function problemFromResponse(response: Response, body: unknown): Problem {
   const { errors = [], type = "" } = (body ?? {}) as ProblemBody;
   if (response.status === 429) {
     const seconds = Number(response.headers.get("Retry-After"));
@@ -87,7 +94,7 @@ export function problemOf(response: Response, body: unknown): Problem {
   return { fields: {}, form: { key: "unexpected" } };
 }
 
-export function problemFrom(error: unknown): Problem {
+export function problemFromError(error: unknown): Problem {
   if (error instanceof ProblemError) {
     return error.problem;
   }

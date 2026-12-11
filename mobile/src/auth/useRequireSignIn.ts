@@ -19,7 +19,8 @@ export function dropPendingAction() {
 export function useRequireSignIn() {
   const router = useRouter();
   return useCallback(
-    (reason: SignInReason, title: string, action: () => void) => {
+    async (reason: SignInReason, title: string, action: () => void) => {
+      await session.restored();
       if (session.status() === "signedIn") {
         action();
         return;

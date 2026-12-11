@@ -156,8 +156,6 @@
     "forgotPassword": "Forgot password?",
     "newHere": "New to Dogear?",
     "haveAccount": "Already have an account?",
-    "loggingIn": "Logging in",
-    "creatingAccount": "Creating your account",
     "field": {
       "emailRequired": "Enter your email address.",
       "emailInvalid": "Enter an email address like name@example.com.",
@@ -185,7 +183,6 @@
       "title": "Reset password",
       "body": "Enter the email you signed up with. If there’s an account for it, a link to choose a new password goes there.",
       "send": "Send reset link",
-      "sending": "Sending the reset link",
       "sent": "Check your inbox. If {{email}} belongs to an account, a reset link is on its way. It works for 24 hours.",
       "backToLogIn": "Back to log in"
     }
@@ -197,7 +194,6 @@
   },
   "shelving": {
     "wantToRead": "Want to read",
-    "adding": "Putting the book on your shelf",
     "onShelf": "On your shelf: {{status}}",
     "error": "Couldn’t put the book on your shelf. Try again.",
     "status": {

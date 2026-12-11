@@ -63,4 +63,32 @@ describe("access token refresh", () => {
     expect(session.status()).toBe("signedOut");
     expect(peekSecureStore("dogear.session")).toBeNull();
   });
+
+  it("keeps the reader signed out when they log out while a refresh is under way", async () => {
+    await signedInWith("access-1", "refresh-1");
+    serveProtected();
+    let answerRefresh = () => {};
+    const refreshStarted = new Promise<void>((started) => {
+      server.use(
+        http.post(`${API}/auth/logout`, () => new HttpResponse(null, { status: 204 })),
+        http.post(`${API}/auth/refresh`, async () => {
+          await new Promise<void>((resolve) => {
+            answerRefresh = resolve;
+            started();
+          });
+          return HttpResponse.json({ accessToken: "access-2", refreshToken: "refresh-2", tokenType: "Bearer" });
+        }),
+      );
+    });
+
+    const request = api.GET("/api/v1/me");
+    await refreshStarted;
+    await session.signOut();
+    answerRefresh();
+    const { response } = await request;
+
+    expect(response.status).toBe(401);
+    expect(session.status()).toBe("signedOut");
+    expect(peekSecureStore("dogear.session")).toBeNull();
+  });
 });

@@ -10,7 +10,7 @@ import { Notice } from "../ui/Notice";
 import { Text } from "../ui/Text";
 import { TextField } from "../ui/TextField";
 import { logIn, signUp } from "./account";
-import { EMAIL, fieldText, formText, problemFrom, type Field } from "./problems";
+import { emailProblem, fieldText, formText, problemFromError, type Field } from "./problems";
 import { dropPendingAction, takePendingAction, type SignInReason } from "./useRequireSignIn";
 
 export type SignInMode = "logIn" | "signUp";
@@ -45,11 +45,11 @@ export function SignInScreen({ mode: initialMode, reason, title }: Props) {
       action?.();
     },
   });
-  const problem = submit.error ? problemFrom(submit.error) : undefined;
+  const problem = submit.error ? problemFromError(submit.error) : undefined;
 
   const localErrors: Partial<Record<Field, Parameters<typeof fieldText>[1]>> = {
     displayName: signingUp && !displayName.trim() ? "nameRequired" : undefined,
-    email: !email.trim() ? "emailRequired" : !EMAIL.test(email.trim()) ? "emailInvalid" : undefined,
+    email: emailProblem(email.trim()),
     password: !password
       ? "passwordRequired"
       : signingUp && [...password].length < MIN_PASSWORD_LENGTH
@@ -174,7 +174,7 @@ const styles = StyleSheet.create((theme, runtime) => ({
     backgroundColor: theme.colors.background.canvas,
   },
   content: {
-    paddingTop: theme.space.xs,
+    paddingTop: runtime.insets.top + theme.space.xs,
     paddingHorizontal: theme.space.md,
     paddingBottom: runtime.insets.bottom + theme.space.xl,
     gap: theme.space.lg,

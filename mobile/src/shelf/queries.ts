@@ -39,7 +39,8 @@ export function useShelve(bookId: string) {
       }
       return data;
     },
-    onSuccess: (entry) => {
+    onSuccess: async (entry) => {
+      await queryClient.cancelQueries({ queryKey: entryKey(bookId) });
       if (entry) {
         queryClient.setQueryData(entryKey(bookId), entry);
       } else {
