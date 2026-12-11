@@ -33,9 +33,10 @@ npm run typecheck
 npm run lint
 npm test          # Jest screen tests; the network is mocked with MSW
 npm run doctor    # Expo's dependency and config checks
+npm run check:generated   # the open-source license list matches the dependencies; `npm run generate` rewrites it
 ```
 
-CI runs all four on every pull request that touches the app.
+CI runs all five on every pull request that touches the app.
 
 ### End to end
 
