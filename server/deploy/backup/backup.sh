@@ -4,9 +4,13 @@ set -eu -o pipefail
 : "${VAULT_ADDR:?}" "${VAULT_ROLE_ID:?}" "${VAULT_SECRET_ID:?}"
 : "${PGHOST:?}" "${PGDATABASE:?}"
 : "${BACKUP_S3_ENDPOINT:?}" "${BACKUP_S3_BUCKET:?}"
+retention_days="${BACKUP_RETENTION_DAYS:-14}"
+case "$retention_days" in
+  '' | *[!0-9]*) echo "BACKUP_RETENTION_DAYS must be a whole number of days" >&2; exit 1 ;;
+esac
 
 log() {
-  echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) $*"
+  jq -cn --arg message "$1" '{timestamp: (now | todate), level: "INFO", logger: "backup", message: $message}'
 }
 
 vault_get() {
@@ -17,7 +21,9 @@ vault_get() {
 
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
-stamp="$(date -u +%Y-%m-%dT%H%M%SZ)"
+stamp_format=%Y-%m-%dT%H%M%SZ
+stamp="$(date -u +$stamp_format)"
+cutoff="$(date -u -d "@$(($(date +%s) - retention_days * 86400))" +$stamp_format)"
 
 vault_token="$(jq -n --arg role_id "$VAULT_ROLE_ID" --arg secret_id "$VAULT_SECRET_ID" \
     '{role_id: $role_id, secret_id: $secret_id}' \
@@ -43,22 +49,21 @@ RCLONE_CONFIG_STORE_ACCESS_KEY_ID="$(secret s3.access-key)"
 RCLONE_CONFIG_STORE_SECRET_ACCESS_KEY="$(secret s3.secret-key)"
 export RCLONE_CONFIG_STORE_ACCESS_KEY_ID RCLONE_CONFIG_STORE_SECRET_ACCESS_KEY
 
-bucket="store:$BACKUP_S3_BUCKET"
+remote="store:$BACKUP_S3_BUCKET"
 
 pg_dump --format=custom --file="$work/postgres.dump"
-rclone copyto "$work/postgres.dump" "$bucket/postgres/$stamp.dump"
+rclone copyto "$work/postgres.dump" "$remote/postgres/$stamp.dump"
 log "Uploaded postgres/$stamp.dump"
 
 vault_get sys/storage/raft/snapshot -o "$work/vault.snap"
-rclone copyto "$work/vault.snap" "$bucket/vault/$stamp.snap"
+rclone copyto "$work/vault.snap" "$remote/vault/$stamp.snap"
 log "Uploaded vault/$stamp.snap"
 
-cutoff="$(date -u -d "@$(($(date +%s) - ${BACKUP_RETENTION_DAYS:-14} * 86400))" +%Y-%m-%dT%H%M%SZ)"
 for prefix in postgres vault; do
-  rclone lsf --files-only "$bucket/$prefix/" \
+  rclone lsf --files-only "$remote/$prefix/" \
     | awk -v cutoff="$cutoff" '/^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9][0-9][0-9][0-9][0-9]Z\./ && $0 < cutoff' \
     | while read -r name; do
-        rclone deletefile "$bucket/$prefix/$name"
+        rclone deletefile "$remote/$prefix/$name"
         log "Deleted $prefix/$name"
       done
 done
