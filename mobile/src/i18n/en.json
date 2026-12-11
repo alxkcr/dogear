@@ -73,6 +73,7 @@
     "editionsEmpty": "No editions listed yet.",
     "editionsError": "Couldn’t load the editions.",
     "showMoreEditions": "Show more editions",
+    "loadingEditions": "Loading editions",
     "pages_one": "{{count}} page",
     "pages_other": "{{count}} pages",
     "isbn": "ISBN {{isbn}}",
@@ -81,14 +82,15 @@
   "author": {
     "loading": "Loading the author",
     "books": "Books",
-    "booksEmpty": "No books by {{name}} in the catalog yet.",
+    "booksEmptyTitle": "No books by {{name}} yet",
+    "booksEmptyBody": "Search for a title to find more books.",
     "booksError": "Couldn’t load the books.",
     "notFoundTitle": "Couldn’t find this author",
     "notFoundBody": "Search for one of the books by title instead.",
     "errorTitle": "Couldn’t load this author",
     "errorBody": "Check your connection and try again.",
     "born": "Born {{date}}",
-    "lived": "{{birth}}–{{death}}"
+    "lived": "{{birth}} – {{death}}"
   },
   "genre": {
     "count_one": "{{count}} book",

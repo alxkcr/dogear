@@ -55,8 +55,7 @@ describe("BookScreen", () => {
     expect(screen.getByLabelText("Rated 4.3 from 12 reviews")).toBeOnTheScreen();
     expect(screen.getByRole("link", { name: "Science fiction" })).toBeOnTheScreen();
     expect(screen.getByRole("link", { name: "Classics" })).toBeOnTheScreen();
-    expect(screen.getByText("Desert")).toBeOnTheScreen();
-    expect(screen.getByText("Ecology")).toBeOnTheScreen();
+    expect(screen.getByText("Desert · Ecology")).toBeOnTheScreen();
     expect(await screen.findByText("Ace Books, 1990")).toBeOnTheScreen();
   });
 
@@ -109,6 +108,27 @@ describe("BookScreen", () => {
     await renderAt(`/book/${DUNE_ID}`);
 
     expect(await screen.findByText("No reviews yet")).toBeOnTheScreen();
+  });
+
+  it("says when the editions are slow to load", async () => {
+    let open = () => {};
+    const gate = new Promise<void>((resolve) => {
+      open = resolve;
+    });
+    server.use(
+      http.get(`${API}/books/${DUNE_ID}`, () => HttpResponse.json(dune)),
+      http.get(`${API}/books/${DUNE_ID}/editions`, async () => {
+        await gate;
+        return HttpResponse.json(editions);
+      }),
+    );
+    await renderAt(`/book/${DUNE_ID}`);
+    await screen.findByRole("header", { name: "Dune" });
+    expect(screen.queryByLabelText("Loading editions")).not.toBeOnTheScreen();
+
+    expect(await screen.findByLabelText("Loading editions", {}, { timeout: 2000 })).toBeOnTheScreen();
+    await act(async () => open());
+    expect(await screen.findByText("Ace Books, 1990")).toBeOnTheScreen();
   });
 
   it("names an author without a page as plain text", async () => {

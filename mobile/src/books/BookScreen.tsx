@@ -100,13 +100,7 @@ function BookPage({ book }: { book: BookDetails }) {
 
       {subjects.length > 0 ? (
         <Section title={t("book.subjects")}>
-          <View style={styles.subjects}>
-            {subjects.map((subject) => (
-              <Text key={subject} variant="footnote" style={styles.subject}>
-                {subject}
-              </Text>
-            ))}
-          </View>
+          <Text tone="secondary">{subjects.join(" · ")}</Text>
         </Section>
       ) : null}
 
@@ -140,13 +134,12 @@ function Rating({ rating, reviewCount }: { rating: number | undefined; reviewCou
 
 function Editions({ bookId }: { bookId: string }) {
   const { t } = useTranslation();
-  const { theme } = useUnistyles();
   const editions = useEditions(bookId);
 
   return (
     <Section title={t("book.editions")}>
       {editions.isPending ? (
-        <ActivityIndicator color={theme.colors.text.secondary} accessibilityLabel={t("book.editions")} />
+        <EditionsLoading />
       ) : editions.isError && editions.items.length === 0 ? (
         <View style={styles.inlineError} accessibilityRole="alert">
           <Text tone="secondary">{t("book.editionsError")}</Text>
@@ -160,7 +153,7 @@ function Editions({ bookId }: { bookId: string }) {
             <EditionRow key={edition.id ?? index} edition={edition} />
           ))}
           {editions.isFetchingNextPage ? (
-            <ActivityIndicator color={theme.colors.text.secondary} accessibilityLabel={t("book.editions")} />
+            <EditionsLoading />
           ) : editions.isFetchNextPageError ? (
             <View style={styles.inlineError} accessibilityRole="alert">
               <Text tone="secondary">{t("book.editionsError")}</Text>
@@ -175,6 +168,15 @@ function Editions({ bookId }: { bookId: string }) {
       )}
     </Section>
   );
+}
+
+function EditionsLoading() {
+  const { t } = useTranslation();
+  const { theme } = useUnistyles();
+  const visible = useShowAfterDelay();
+  return visible ? (
+    <ActivityIndicator color={theme.colors.text.secondary} accessibilityLabel={t("book.loadingEditions")} />
+  ) : null;
 }
 
 function EditionRow({ edition }: { edition: Edition }) {
@@ -262,18 +264,6 @@ const styles = StyleSheet.create((theme) => ({
     flexDirection: "row",
     flexWrap: "wrap",
     gap: theme.space.xs,
-  },
-  subjects: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: theme.space.xs,
-  },
-  subject: {
-    paddingHorizontal: theme.space.xs,
-    paddingVertical: theme.space.xxs,
-    borderRadius: theme.radius.chip,
-    backgroundColor: theme.colors.background.sunken,
-    overflow: "hidden",
   },
   edition: {
     gap: theme.space.xxs,

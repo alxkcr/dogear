@@ -73,6 +73,7 @@
     "editionsEmpty": "Noch keine Ausgaben verzeichnet.",
     "editionsError": "Ausgaben konnten nicht geladen werden.",
     "showMoreEditions": "Weitere Ausgaben zeigen",
+    "loadingEditions": "Ausgaben werden geladen",
     "pages_one": "{{count}} Seite",
     "pages_other": "{{count}} Seiten",
     "isbn": "ISBN {{isbn}}",
@@ -81,7 +82,8 @@
   "author": {
     "loading": "Autorenseite wird geladen",
     "books": "Bücher",
-    "booksEmpty": "Von {{name}} sind noch keine Bücher im Katalog.",
+    "booksEmptyTitle": "Noch keine Bücher von {{name}}",
+    "booksEmptyBody": "Such nach einem Titel, um weitere Bücher zu finden.",
     "booksError": "Bücher konnten nicht geladen werden.",
     "notFoundTitle": "Autorenseite nicht gefunden",
     "notFoundBody": "Such stattdessen nach dem Titel eines Buchs.",

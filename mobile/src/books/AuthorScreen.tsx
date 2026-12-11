@@ -49,7 +49,13 @@ export function AuthorScreen({ id }: { id: string }) {
     <BookList
       books={books}
       header={<AuthorHeader author={author.data} />}
-      empty={<Text tone="secondary">{t("author.booksEmpty", { name })}</Text>}
+      empty={
+        <StateMessage
+          title={t("author.booksEmptyTitle", { name })}
+          body={t("author.booksEmptyBody")}
+          action={<Button kind="secondary" label={t("common.searchBooks")} onPress={() => router.navigate("/search")} />}
+        />
+      }
       errorText={t("author.booksError")}
     />
   );

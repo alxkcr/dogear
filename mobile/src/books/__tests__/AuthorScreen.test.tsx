@@ -44,7 +44,7 @@ describe("AuthorScreen", () => {
     await renderAt(`/author/${HERBERT_ID}`);
 
     expect(await screen.findByRole("header", { name: "Frank Herbert" })).toBeOnTheScreen();
-    expect(screen.getByText("8 October 1920–11 February 1986")).toBeOnTheScreen();
+    expect(screen.getByText("8 October 1920 – 11 February 1986")).toBeOnTheScreen();
     expect(screen.getByText(/American science fiction author/)).toBeOnTheScreen();
     expect(await screen.findByRole("link", { name: "Dune, Frank Herbert · 1965" })).toBeOnTheScreen();
     expect(screen.getByRole("link", { name: "Dune Messiah, Frank Herbert · 1965" })).toBeOnTheScreen();
@@ -64,7 +64,8 @@ describe("AuthorScreen", () => {
     serveHerbert([[]]);
     await renderAt(`/author/${HERBERT_ID}`);
 
-    expect(await screen.findByText("No books by Frank Herbert in the catalog yet.")).toBeOnTheScreen();
+    expect(await screen.findByText("No books by Frank Herbert yet")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Search books" })).toBeOnTheScreen();
   });
 
   it("says when an author doesn't exist", async () => {
