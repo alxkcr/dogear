@@ -28,7 +28,9 @@
   },
   "profile": {
     "emptyTitle": "Noch kein Profil",
-    "emptyBody": "Hier findest du bald dein Konto, deine Einstellungen und die rechtlichen Hinweise."
+    "emptyBody": "Hier findest du bald dein Konto und deine Einstellungen.",
+    "impressum": "Impressum",
+    "privacy": "Datenschutzerklärung"
   },
   "search": {
     "label": "Bücher suchen",

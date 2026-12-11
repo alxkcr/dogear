@@ -1,5 +1,5 @@
 import { useRouter, type Href } from "expo-router";
-import { Pressable, type PressableProps } from "react-native";
+import { Linking, Pressable, type PressableProps } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { Text } from "./Text";
 
@@ -31,6 +31,23 @@ export function TextLink({ label, href }: Props) {
   );
 }
 
+export function ExternalLink({ label, url }: { label: string; url: string }) {
+  return (
+    <Pressable
+      accessibilityRole="link"
+      accessibilityLabel={label}
+      onPress={() => Linking.openURL(url)}
+      style={styles.externalLink}
+    >
+      {({ pressed }) => (
+        <Text variant="callout" style={[styles.textLabel, pressed && styles.pressed]}>
+          {label}
+        </Text>
+      )}
+    </Pressable>
+  );
+}
+
 export function ChipLink({ label, href }: Props) {
   return (
     <LinkPressable
@@ -46,6 +63,10 @@ export function ChipLink({ label, href }: Props) {
 const styles = StyleSheet.create((theme) => ({
   textLink: {
     paddingVertical: theme.space.xxs,
+  },
+  externalLink: {
+    minHeight: theme.size.control,
+    justifyContent: "center",
   },
   textLabel: {
     textDecorationLine: "underline",
