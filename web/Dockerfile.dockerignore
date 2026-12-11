@@ -1,0 +1,13 @@
+**
+!package.json
+!package-lock.json
+!packages/api-client/package.json
+!packages/api-client/src/**
+!packages/design-tokens/package.json
+!packages/design-tokens/tokens.css
+!packages/design-tokens/src/**
+!web/**
+web/node_modules
+web/dist
+web/.astro
+**/*.test.ts

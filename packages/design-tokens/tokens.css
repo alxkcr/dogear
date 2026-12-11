@@ -69,6 +69,10 @@
   --size-cover-detail: 160px;
   --measure-min: 45ch;
   --measure-max: 75ch;
+  --size-page: 1200px;
+  --size-icon-small: 20px;
+  --size-icon-regular: 24px;
+  --icon-stroke: 1.75;
   --duration-feedback: 100ms;
   --duration-exit: 200ms;
   --duration-enter: 250ms;
