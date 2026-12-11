@@ -13,7 +13,8 @@ export const SHELF_STATUSES = ["WANT_TO_READ", "READING", "READ", "DID_NOT_FINIS
 
 const shelfKey = ["me", "shelf"] as const;
 const entryKey = (bookId: string) => [...shelfKey, bookId] as const;
-const listKey = (status: ShelfStatus) => [...shelfKey, "list", status] as const;
+const listsKey = [...shelfKey, "list"] as const;
+const listKey = (status: ShelfStatus) => [...listsKey, status] as const;
 const readingKey = ["me", "reading"] as const;
 
 function useShelfList(status: ShelfStatus) {
@@ -100,6 +101,7 @@ export function useShelve(bookId: string) {
       } else {
         queryClient.invalidateQueries({ queryKey: entryKey(bookId) });
       }
+      queryClient.invalidateQueries({ queryKey: listsKey });
     },
   });
 }

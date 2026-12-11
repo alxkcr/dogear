@@ -1,4 +1,5 @@
 import { act, fireEvent, screen } from "@testing-library/react-native";
+import { router } from "expo-router";
 import { http, HttpResponse } from "msw";
 import i18n from "../../i18n";
 import { renderAt } from "../../../test/render";
@@ -269,6 +270,28 @@ describe("ShelfScreen", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Search books" }));
 
     expect(await screen.findByLabelText("Search books")).toBeOnTheScreen();
+  });
+
+  it("lists a book the reader shelved from its page", async () => {
+    const shelf = serveShelf([]);
+    server.use(
+      http.get(`${API}/books/${dune.id}`, () => HttpResponse.json({ ...dune, genres: [], subjects: [] })),
+      http.get(`${API}/me/shelf/${dune.id}`, () => HttpResponse.json({}, { status: 404 })),
+      http.post(`${API}/me/shelf`, () => {
+        shelf.entries.push({ status: "WANT_TO_READ", book: dune });
+        return HttpResponse.json({ status: "WANT_TO_READ", book: dune }, { status: 201 });
+      }),
+    );
+    await openShelf();
+    expect(await screen.findByText("Your shelf is empty")).toBeOnTheScreen();
+
+    await act(async () => router.navigate(`/book/${dune.id}`));
+    await fireEvent.press(await screen.findByRole("button", { name: "Want to read" }));
+    expect(await screen.findByText("On your shelf: Want to read")).toBeOnTheScreen();
+    await act(async () => router.back());
+
+    expect(await screen.findByRole("link", { name: "Dune, Frank Herbert" })).toBeOnTheScreen();
+    expect(screen.getByRole("tab", { name: "Want to read, 1 book" })).toBeOnTheScreen();
   });
 
   it("speaks German", async () => {
