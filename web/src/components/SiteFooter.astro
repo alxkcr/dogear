@@ -1,0 +1,40 @@
+---
+import { copy } from "../i18n/copy";
+import type { Language } from "../i18n/language";
+import { openLibraryUrl, repositoryUrl } from "../lib/config";
+
+interface Props {
+  language: Language;
+}
+
+const text = copy[Astro.props.language].footer;
+---
+
+<footer class="site-footer">
+  <div class="wrap links">
+    <a href={openLibraryUrl}>{text.openLibrary}</a>
+    <a href={repositoryUrl}>{text.source}</a>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--color-line-divider);
+    padding-block: var(--space-md);
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-lg);
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--size-target);
+    color: var(--color-text-secondary);
+    font-size: var(--type-footnote-size);
+    line-height: var(--type-footnote-line-height);
+  }
+</style>

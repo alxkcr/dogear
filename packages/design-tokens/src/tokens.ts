@@ -109,6 +109,7 @@ export const size = {
   },
   coverAspect: 2 / 3,
   readingMeasure: { min: 45, max: 75 },
+  page: 1200,
 } as const;
 
 export type Shadow = { offsetY: number; blur: number; color: string };

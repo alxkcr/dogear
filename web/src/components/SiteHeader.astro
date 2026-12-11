@@ -1,0 +1,59 @@
+---
+import { copy } from "../i18n/copy";
+import { homePath, type Language } from "../i18n/language";
+import DogearMark from "./DogearMark.astro";
+
+interface Props {
+  language: Language;
+  alternate: string;
+}
+
+const { language, alternate } = Astro.props;
+const text = copy[language];
+const other = text.switchTo.language;
+---
+
+<header class="wrap site-header">
+  <a class="brand" href={homePath(language)} aria-label={text.homeLabel}>
+    <DogearMark />
+    <span>Dogear</span>
+  </a>
+  <a class="language" href={`${alternate}?lang=${other}`} lang={other} hreflang={other}>{text.switchTo.label}</a>
+</header>
+
+<style>
+  .site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    padding-block: var(--space-md);
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    min-height: var(--size-target-primary);
+    color: var(--color-text-primary);
+    text-decoration: none;
+    font-family: var(--type-title2-font);
+    font-size: var(--type-title2-size);
+    line-height: var(--type-title2-line-height);
+    font-weight: var(--type-title2-weight);
+  }
+
+  .brand :global(.mark) {
+    color: var(--color-text-accent);
+  }
+
+  .language {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--size-target-primary);
+    padding-inline: var(--space-xs);
+    color: var(--color-text-primary);
+    font-size: var(--type-callout-size);
+    line-height: var(--type-callout-line-height);
+  }
+</style>

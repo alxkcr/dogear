@@ -80,6 +80,7 @@ dogear/
 │       ├── reviews/           reviews, moderation, public profiles
 │       ├── recommendations/   content-based suggestions
 │       └── shared/            error handling, job status
+├── web/                    Astro companion website: landing page in English and German
 ├── packages/api-client/    TypeScript client generated from openapi.json
 ├── packages/design-tokens/ colors, type and spacing shared by the app and the website
 ├── openapi.json            the committed API contract
