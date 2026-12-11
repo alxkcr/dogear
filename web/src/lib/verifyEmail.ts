@@ -14,17 +14,23 @@ const CONFIRMED = "confirmed";
 
 export async function verification(request: Request, url: URL): Promise<VerificationOutcome> {
   if (request.method === "POST") {
-    const token = (await request.formData()).get("token");
-    if (typeof token !== "string" || !token) {
-      return invalid();
-    }
-    return redeem(token, url);
+    const token = await postedToken(request);
+    return token ? redeem(token, url) : invalid();
   }
   if (url.searchParams.has(CONFIRMED)) {
     return { view: { state: "confirmed" }, status: 200 };
   }
   const token = url.searchParams.get("token");
   return token ? { view: { state: "ask", token }, status: 200 } : invalid();
+}
+
+async function postedToken(request: Request) {
+  try {
+    const token = (await request.formData()).get("token");
+    return typeof token === "string" ? token : null;
+  } catch {
+    return null;
+  }
 }
 
 async function redeem(token: string, url: URL): Promise<VerificationOutcome> {
@@ -37,13 +43,10 @@ async function redeem(token: string, url: URL): Promise<VerificationOutcome> {
     if (response.ok) {
       return { redirect: `${url.pathname}?${CONFIRMED}` };
     }
-    if (response.status === 400) {
-      return invalid();
-    }
+    return response.status === 400 ? invalid() : unavailable(token);
   } catch {
     return unavailable(token);
   }
-  return unavailable(token);
 }
 
 export function keepLinkPrivate(headers: Headers) {

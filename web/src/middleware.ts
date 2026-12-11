@@ -7,6 +7,7 @@ import {
   verifyEmailPath,
   type Language,
 } from "./i18n/language";
+import { keepLinkPrivate } from "./lib/verifyEmail";
 
 const ONE_YEAR_IN_SECONDS = 60 * 60 * 24 * 365;
 
@@ -40,6 +41,9 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const language = isLanguage(remembered) ? remembered : preferredLanguage(request.headers.get("accept-language"));
   if (language !== "en") {
     const response = redirect(localized(language) + url.search, 302);
+    if (url.searchParams.has("token")) {
+      keepLinkPrivate(response.headers);
+    }
     varyByLanguage(response);
     return response;
   }

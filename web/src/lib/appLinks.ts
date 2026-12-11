@@ -25,10 +25,7 @@ export function assetLinks() {
       target: {
         namespace: "android_app",
         package_name: appId,
-        sha256_cert_fingerprints:
-          androidCertificateFingerprints.length > 0
-            ? androidCertificateFingerprints
-            : ["[ANDROID_SHA256_CERT_FINGERPRINTS]"],
+        sha256_cert_fingerprints: androidCertificateFingerprints,
       },
     },
   ];

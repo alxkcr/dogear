@@ -94,6 +94,8 @@ describe("opening the verification link without the app", () => {
 
     expect(response.status).toBe(302);
     expect(response.headers.get("location")).toBe("/de/verify-email?token=abc-123");
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(response.headers.get("referrer-policy")).toBe("no-referrer");
     expect(api.requests).toEqual([]);
   });
 
@@ -164,6 +166,16 @@ describe("confirming on the website", () => {
     expect(redeemed).toEqual([{ method: "POST", body: { token: "abc-123" } }]);
   });
 
+  it("treats a post that is not the form as a link that does not work", async () => {
+    apiVerifies();
+
+    const response = await site.post("/verify-email", "application/json", '{"token":"abc-123"}');
+
+    expect(response.status).toBe(400);
+    expect(await response.text()).toMatch(/<h1[^>]*>This link doesn’t work<\/h1>/);
+    expect(redeemed).toEqual([]);
+  });
+
   it("refuses a form posted from another site", async () => {
     apiVerifies();
 
@@ -181,7 +193,7 @@ describe("the German verification page", () => {
 
     expect(response.status).toBe(200);
     expect(html).toContain('<html lang="de"');
-    expect(html).toMatch(/<h1[^>]*>E-Mail-Adresse bestätigen<\/h1>/);
+    expect(html).toMatch(/<h1[^>]*>E-Mail bestätigen<\/h1>/);
     expect(main(html)).toMatch(/<button[^>]*>E-Mail bestätigen<\/button>/);
     expect(main(html)).toMatch(/\b(du|deine[sr]?)\b/);
     expect(main(html)).not.toMatch(/\b(Sie|Ihre?)\b/);

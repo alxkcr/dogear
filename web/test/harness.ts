@@ -52,6 +52,7 @@ export async function startFakeApi(): Promise<FakeApi> {
 export interface Site {
   get(path: string, headers?: Record<string, string>): Promise<Response>;
   submit(path: string, form: Record<string, string>, from?: string): Promise<Response>;
+  post(path: string, contentType: string, body: string): Promise<Response>;
   submitBehindProxy(publicOrigin: string, path: string, form: Record<string, string>): Promise<{ status: number }>;
   close(): Promise<void>;
 }
@@ -73,6 +74,13 @@ export async function startSite(env: Record<string, string>): Promise<Site> {
         method: "POST",
         headers: { Origin: from },
         body: new URLSearchParams(form),
+        redirect: "manual",
+      }),
+    post: (path, contentType, body) =>
+      fetch(origin + path, {
+        method: "POST",
+        headers: { Origin: `http://localhost:${port}`, "Content-Type": contentType },
+        body,
         redirect: "manual",
       }),
     submitBehindProxy: (publicOrigin, path, form) =>

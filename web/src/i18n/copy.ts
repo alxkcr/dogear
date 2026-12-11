@@ -88,7 +88,7 @@ const en: Copy = {
     description: "Confirm the email address of your Dogear account.",
     ask: {
       heading: "Confirm your email",
-      body: "One click confirms the email address of your Dogear account. After that you can write reviews and recover your account if you forget your password.",
+      body: "Confirm the email address of your Dogear account here. After that you can write reviews and recover your account if you forget your password.",
       action: "Confirm email",
     },
     confirmed: {
@@ -165,11 +165,11 @@ const de: Copy = {
     privacy: "Datenschutzerklärung",
   },
   verifyEmail: {
-    title: "E-Mail-Adresse bestätigen · Dogear",
+    title: "E-Mail bestätigen · Dogear",
     description: "Bestätige die E-Mail-Adresse deines Dogear-Kontos.",
     ask: {
-      heading: "E-Mail-Adresse bestätigen",
-      body: "Mit einem Klick bestätigst du die E-Mail-Adresse deines Dogear-Kontos. Danach kannst du Rezensionen schreiben und dein Konto wiederherstellen, falls du dein Passwort vergisst.",
+      heading: "E-Mail bestätigen",
+      body: "Bestätige hier die E-Mail-Adresse deines Dogear-Kontos. Danach kannst du Rezensionen schreiben und dein Konto wiederherstellen, falls du dein Passwort vergisst.",
       action: "E-Mail bestätigen",
     },
     confirmed: {
