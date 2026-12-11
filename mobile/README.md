@@ -1,6 +1,6 @@
 # Dogear app
 
-The iOS and Android app: Expo, Expo Router, TanStack Query and the typed client from `packages/api-client` (ADR 0016). Guests land on Search; the other tabs fill in with later tickets.
+The iOS and Android app: Expo, Expo Router, TanStack Query and the typed client from `packages/api-client` (ADR 0016). Guests land on Search and can open books, authors and genres from there; the other tabs fill in with later tickets.
 
 ## Run it
 
@@ -39,7 +39,7 @@ CI runs all four on every pull request that touches the app.
 
 ### End to end
 
-`e2e/search.yaml` is a [Maestro](https://maestro.mobile.dev) flow: a guest searches, filters by genre and clears the search. It runs on an Android emulator against the local stack on every push to `main` and nightly (`.github/workflows/mobile-e2e.yml`). To run it locally, start the stack, seed it, install a build on a running emulator or simulator and run:
+The [Maestro](https://maestro.mobile.dev) flows in `e2e/` run as a guest: `search.yaml` searches, filters by genre and clears the search; `browse.yaml` opens a book from the results and then its author. They run on an Android emulator against the local stack on every push to `main` and nightly (`.github/workflows/mobile-e2e.yml`). To run them locally, start the stack, seed it, install a build on a running emulator or simulator and run:
 
 ```sh
 maestro test e2e

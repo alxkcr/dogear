@@ -173,6 +173,85 @@
         },
         "type": "object"
       },
+      "BookDetails": {
+        "properties": {
+          "authors": {
+            "items": {
+              "$ref": "#/components/schemas/AuthorSummary"
+            },
+            "type": "array"
+          },
+          "averageRating": {
+            "format": "double",
+            "type": "number"
+          },
+          "cover": {
+            "$ref": "#/components/schemas/Cover"
+          },
+          "description": {
+            "type": "string"
+          },
+          "firstPublishYear": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "genres": {
+            "items": {
+              "enum": [
+                "FANTASY",
+                "SCIENCE_FICTION",
+                "MYSTERY",
+                "THRILLER",
+                "HORROR",
+                "ROMANCE",
+                "HISTORICAL_FICTION",
+                "ADVENTURE",
+                "HUMOR",
+                "CLASSICS",
+                "POETRY",
+                "DRAMA",
+                "COMICS",
+                "YOUNG_ADULT",
+                "CHILDREN",
+                "BIOGRAPHY",
+                "HISTORY",
+                "SCIENCE",
+                "PSYCHOLOGY",
+                "PHILOSOPHY",
+                "RELIGION",
+                "SELF_HELP",
+                "BUSINESS",
+                "POLITICS",
+                "TRAVEL",
+                "COOKING"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "openLibraryKey": {
+            "type": "string"
+          },
+          "reviewCount": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "subjects": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "BookResponse": {
         "properties": {
           "authors": {
@@ -424,7 +503,7 @@
       "IsbnLookupResponse": {
         "properties": {
           "book": {
-            "$ref": "#/components/schemas/BookResponse"
+            "$ref": "#/components/schemas/BookDetails"
           },
           "edition": {
             "$ref": "#/components/schemas/EditionResponse"
@@ -2059,7 +2138,7 @@
             "content": {
               "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/BookResponse"
+                  "$ref": "#/components/schemas/BookDetails"
                 }
               }
             },
@@ -2379,7 +2458,7 @@
             "content": {
               "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/BookResponse"
+                  "$ref": "#/components/schemas/BookDetails"
                 }
               }
             },

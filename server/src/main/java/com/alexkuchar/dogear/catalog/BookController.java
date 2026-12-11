@@ -40,8 +40,8 @@ class BookController {
 
     @SecurityRequirements
     @GetMapping("/{id}")
-    BookResponse book(@PathVariable UUID id) {
-        return bookResponse(id)
+    BookDetails book(@PathVariable UUID id) {
+        return bookDetails(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No book with this ID."));
     }
 
@@ -59,27 +59,27 @@ class BookController {
 
     @SecurityRequirements
     @GetMapping("/open-library/works/{workId}")
-    BookResponse byOpenLibraryKey(@PathVariable @Pattern(regexp = OpenLibrarySearch.WORK_ID) String workId) {
+    BookDetails byOpenLibraryKey(@PathVariable @Pattern(regexp = OpenLibrarySearch.WORK_ID) String workId) {
         var key = "/works/" + workId;
         return readOnly.execute(status -> books.findByOpenLibraryKey(key).map(Book::id))
                 .or(() -> onDemandImport.importWork(key))
-                .flatMap(this::bookResponse)
+                .flatMap(this::bookDetails)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
                         "Open Library has no work with this key."));
     }
 
     private Optional<IsbnLookupResponse> lookUp(String isbn13) {
-        return cachedBooks.byIsbn(isbn13).flatMap(found -> bookResponse(found.bookId())
+        return cachedBooks.byIsbn(isbn13).flatMap(found -> bookDetails(found.bookId())
                 .map(book -> new IsbnLookupResponse(isbn13, found.edition(), book)));
     }
 
-    private Optional<BookResponse> bookResponse(UUID id) {
-        return cachedBooks.byId(id).map(book -> new BookResponse(book.id(), book.openLibraryKey(), book.title(),
+    private Optional<BookDetails> bookDetails(UUID id) {
+        return cachedBooks.byId(id).map(book -> new BookDetails(book.id(), book.openLibraryKey(), book.title(),
                 book.authors(), book.description(), book.firstPublishYear(), book.genres(), book.subjects(),
                 bookCovers.byBookId(Set.of(id)).get(id), book.averageRating(), book.reviewCount()));
     }
 
-    record BookResponse(
+    record BookDetails(
             UUID id,
             String openLibraryKey,
             String title,
@@ -93,7 +93,7 @@ class BookController {
             int reviewCount) {
     }
 
-    record IsbnLookupResponse(String isbn, EditionResponse edition, BookResponse book) {
+    record IsbnLookupResponse(String isbn, EditionResponse edition, BookDetails book) {
     }
 
     record EditionResponse(

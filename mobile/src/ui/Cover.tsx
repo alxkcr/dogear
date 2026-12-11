@@ -1,20 +1,26 @@
-import { View } from "react-native";
+import { useState } from "react";
+import { Image, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { Text } from "./Text";
 
 type Props = {
   title: string;
-  size: "thumb" | "row";
+  size: "thumb" | "row" | "detail";
+  uri?: string;
 };
 
-export function Cover({ title, size }: Props) {
+export function Cover({ title, size, uri }: Props) {
+  const [failed, setFailed] = useState(false);
   styles.useVariants({ size });
   return (
-    <View style={styles.cover} accessible={false} importantForAccessibility="no-hide-descendants">
+    <View style={styles.cover} aria-hidden>
       <View style={styles.spine} />
-      <Text variant="caption" numberOfLines={4} allowFontScaling={false} style={styles.title}>
+      <Text variant={size === "detail" ? "title3" : "caption"} numberOfLines={4} allowFontScaling={false} style={styles.title}>
         {title}
       </Text>
+      {uri && !failed ? (
+        <Image testID="cover-image" source={{ uri }} resizeMode="cover" onError={() => setFailed(true)} style={styles.image} />
+      ) : null}
     </View>
   );
 }
@@ -26,12 +32,12 @@ const styles = StyleSheet.create((theme) => ({
     backgroundColor: theme.colors.cover.placeholder,
     opacity: theme.coverOpacity,
     overflow: "hidden",
-    padding: theme.space.xs,
     boxShadow: theme.shadow.raised,
     variants: {
       size: {
-        thumb: { width: theme.size.cover.thumb.width },
-        row: { width: theme.size.cover.row.width },
+        thumb: { width: theme.size.cover.thumb.width, padding: theme.space.xs },
+        row: { width: theme.size.cover.row.width, padding: theme.space.xs },
+        detail: { width: theme.size.cover.detail.width, padding: theme.space.md },
       },
     },
   },
@@ -46,5 +52,8 @@ const styles = StyleSheet.create((theme) => ({
   title: {
     fontFamily: theme.type.title3.fontFamily,
     color: theme.colors.cover.title,
+  },
+  image: {
+    ...StyleSheet.absoluteFillObject,
   },
 }));

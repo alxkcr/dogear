@@ -2,37 +2,44 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { Cover } from "../ui/Cover";
+import { LinkPressable } from "../ui/Links";
 import { Icon } from "../ui/Icon";
 import { Text } from "../ui/Text";
-import type { SearchResult } from "./useBookSearch";
+import { bookHref, formatByline, formatRating } from "./format";
 
-export function ResultRow({ book }: { book: SearchResult }) {
+export type RowBook = {
+  id?: string;
+  openLibraryKey?: string;
+  title?: string;
+  authors?: { name?: string }[];
+  firstPublishYear?: number;
+  averageRating?: number;
+  reviewCount?: number;
+  source?: "dogear" | "openlibrary";
+  cover?: { medium?: string };
+};
+
+export function BookRow({ book }: { book: RowBook }) {
   const { t, i18n } = useTranslation();
   const { theme } = useUnistyles();
   const title = book.title ?? "";
-  const byline = [book.authors?.map((author) => author.name).join(", "), book.firstPublishYear]
-    .filter(Boolean)
-    .join(" · ");
+  const byline = formatByline(book.authors, book.firstPublishYear);
   const reviewCount = book.reviewCount ?? 0;
-  const rating =
-    book.averageRating !== undefined && reviewCount > 0
-      ? new Intl.NumberFormat(i18n.language, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(
-          book.averageRating,
-        )
-      : undefined;
+  const rating = formatRating(book.averageRating, reviewCount, i18n.language);
   const fromOpenLibrary = book.source === "openlibrary";
   const label = [
     title,
     byline,
-    rating ? t("search.rating", { rating, count: reviewCount }) : undefined,
+    rating ? t("book.rating", { rating, count: reviewCount }) : undefined,
     fromOpenLibrary ? t("search.openLibrary") : undefined,
   ]
     .filter(Boolean)
     .join(", ");
+  const href = bookHref(book);
 
-  return (
-    <View style={styles.row} accessible accessibilityLabel={label}>
-      <Cover title={title} size="row" />
+  const content = (
+    <>
+      <Cover title={title} size="row" uri={book.cover?.medium} />
       <View style={styles.body}>
         <Text variant="title3">{title}</Text>
         {byline ? (
@@ -57,6 +64,20 @@ export function ResultRow({ book }: { book: SearchResult }) {
           </View>
         ) : null}
       </View>
+    </>
+  );
+
+  return href ? (
+    <LinkPressable
+      href={href}
+      accessibilityLabel={label}
+      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+    >
+      {content}
+    </LinkPressable>
+  ) : (
+    <View accessible accessibilityLabel={label} style={styles.row}>
+      {content}
     </View>
   );
 }
@@ -69,6 +90,9 @@ const styles = StyleSheet.create((theme) => ({
     paddingVertical: theme.space.sm,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: theme.colors.line.divider,
+  },
+  pressed: {
+    backgroundColor: theme.colors.background.sunken,
   },
   body: {
     flex: 1,
