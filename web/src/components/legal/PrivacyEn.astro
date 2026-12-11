@@ -1,0 +1,231 @@
+---
+import { legalPath } from "../../i18n/language";
+import { contactEmail } from "../../lib/config";
+import OperatorAddress from "./OperatorAddress.astro";
+---
+
+<p class="note">
+  This is a translation for your convenience. The <a href={legalPath("de", "privacy")} lang="de" hreflang="de"
+    >German privacy policy</a
+  > is the binding version.
+</p>
+<p>
+  This privacy policy covers the Dogear app for iPhone and Android and the website usedogear.com. It describes which
+  personal data is processed, for what purpose, on what legal basis, for how long and which service providers are
+  involved.
+</p>
+<p>
+  Dogear shows no ads, uses no analytics or tracking services and does not sell data. The source code of the app, the
+  website and the server is public on GitHub.
+</p>
+
+<h2>1. Controller</h2>
+<p>The controller within the meaning of the General Data Protection Regulation (GDPR) is:</p>
+<OperatorAddress language="en" />
+<p>More details are in the <a href={legalPath("en", "impressum")}>legal notice</a>.</p>
+
+<h2>2. Visiting the website</h2>
+<p>
+  When you open usedogear.com, the server processes your IP address, the requested address, the time and the details
+  your browser sends on its own (browser type, preferred language). This is needed to deliver the page to you. The legal
+  basis is Art. 6(1)(f) GDPR; the legitimate interest is running the website securely and reliably. Server logs that
+  contain IP addresses are deleted after [LOG_RETENTION_DAYS] days.
+</p>
+<p>
+  Fonts and all other files load from Dogear’s own server, not from third parties. The website sets a single cookie: when
+  you choose a language with the language switch, the cookie <code>lang</code> keeps that choice for one year. It holds
+  only “de” or “en”. The legal basis is § 25(2) no. 2 of the German TDDDG, as the cookie provides a service you
+  explicitly asked for.
+</p>
+
+<h2>3. Using the app without an account</h2>
+<p>
+  Search, book pages, authors and genres work without an account. For these, the app sends your search terms and, when
+  you scan a barcode, the recognized ISBN to the Dogear server. Your IP address is processed to deliver the response.
+  The legal basis is Art. 6(1)(b) GDPR.
+</p>
+<p>
+  The app uses the camera only when you open the barcode scanner and allow access. The camera image is analyzed on your
+  device only; just the recognized ISBN is sent.
+</p>
+
+<h2>4. Your account</h2>
+<p>For an account, we process:</p>
+<ul>
+  <li>your email address and whether you confirmed it,</li>
+  <li>your display name,</li>
+  <li>your password, stored only as a BCrypt hash, never in plain text,</li>
+  <li>your favorite genres, if you pick any,</li>
+  <li>when you registered and whether your profile is public.</li>
+</ul>
+<p>
+  After you sign in, the app receives an access token valid for 15 minutes and a refresh token that expires at the latest
+  30 days after sign-in. Both are kept in your device’s protected storage (iOS Keychain or Android Keystore). On the
+  server, we store only a hash of the refresh token, so we can end sessions when you sign out, change your password or in
+  case of misuse.
+</p>
+<p>
+  The legal basis is Art. 6(1)(b) GDPR, as we cannot provide an account without this data. An email address is required
+  for an account; without one, you can still use the app to search.
+</p>
+<p>
+  To protect against password guessing, we count sign-in, registration and reset attempts per IP address and per email
+  address. These counters live only in the server’s memory, cover short time windows and are not stored permanently. The
+  legal basis is Art. 6(1)(f) GDPR; the legitimate interest is protecting your account and the service.
+</p>
+
+<h2>5. Signing in with Google or Apple</h2>
+<p>
+  Instead of email and password, you can sign in with Google or Apple. Sign-in then takes place directly between your
+  device and Google or Apple. Afterwards we receive a signed token with an identifier of your Google or Apple account,
+  your email address, whether it is confirmed and, if available, your name. We store the provider and the identifier to
+  recognize you, use the email address for your account and the name as your display name, which you can change at any
+  time.
+</p>
+<p>
+  For Apple, we also store a token Apple issues at sign-in. We need it to revoke the connection to Apple when you unlink
+  Apple sign-in or delete your account. Apple also notifies us when you withdraw Dogear’s permission in your Apple
+  settings, delete your Apple account or change forwarding for “Hide My Email”. We then sign you out, unlink the
+  connection or stop sending email to that address.
+</p>
+<p>
+  The providers are responsible for processing on their side: Google Ireland Limited, Gordon House, Barrow Street, Dublin
+  4, Ireland, and Apple Distribution International Ltd., Hollyhill Industrial Estate, Hollyhill, Cork, Ireland. The legal
+  basis for our processing is Art. 6(1)(b) GDPR.
+</p>
+
+<h2>6. Shelf, reading progress and recommendations</h2>
+<p>
+  When you put books on your shelf, we store the book, its status (want to read, reading, read, did not finish) and when
+  it changed. When you read, we store the edition you chose, its page count, when you started and stopped reading and
+  each page you enter, with its time. This data is private; it becomes visible only as far as section 7 describes.
+</p>
+<p>
+  The Dogear server calculates recommendations from your ratings, your shelf and your favorite genres. No third parties are involved, and
+  no decisions with legal effect on you are made. The legal basis is Art. 6(1)(b) GDPR.
+</p>
+
+<h2>7. Reviews and public profile</h2>
+<p>
+  Reviews are public. Each review consists of a rating from 1 to 5, an optional text, a spoiler flag and the time. It is
+  visible to everyone with your display name, including people without an account, in the app and on the website. You
+  can write reviews only with a confirmed email address. You can edit or delete any review at any time.
+</p>
+<p>
+  Your profile starts out private. If you make it public, your display name, shelves, reviews and yearly stats are
+  visible to everyone. Individual reading sessions and your page progress are never public. You can make the profile
+  private again at any time.
+</p>
+<p>
+  When you report a review, we store the reason, the time and your account identifier, so that each person can report a
+  review only once and administrators can check the report. After three reports, a review is hidden until it is checked.
+  The legal basis is Art. 6(1)(b) GDPR for reviews and profiles and Art. 6(1)(f) GDPR for reports; the legitimate
+  interest is removing unlawful and disruptive content.
+</p>
+
+<h2>8. Email</h2>
+<p>
+  We send you email only when your account needs it: to confirm your email address, to reset your password and as a
+  notice when your password was changed. The links in them are valid for 24 hours and work once. The emails come from
+  noreply@usedogear.com through Dogear’s own mail server and contain no ads and no tracking pixels. The legal basis is
+  Art. 6(1)(b) GDPR.
+</p>
+<p>
+  When you write to {contactEmail}, your message is forwarded to the operator’s mailbox through Cloudflare Email Routing.
+  We use your details only to answer your request (Art. 6(1)(f) GDPR) and delete them when they are no longer needed for
+  that.
+</p>
+
+<h2>9. Crash reports (Sentry)</h2>
+<p>
+  If the released app crashes, it sends a crash report to Sentry. The report contains the error message, the place in
+  the program code, the app version, the operating system and its version, the device model, technical device details
+  (language setting, time zone, screen size, memory) and the time. It contains no account identifier, no email address,
+  no screen content and no history of your input or screens; performance measurement and session recording are turned
+  off. The app does not add your IP address to the report.
+</p>
+<p>
+  The provider is Functional Software, Inc. (Sentry), 45 Fremont Street, 8th Floor, San Francisco, CA 94105, USA. The data
+  is stored in Sentry’s EU region in Frankfurt am Main. A data processing agreement under Art. 28 GDPR is in place with
+  Sentry; where data may reach the USA, the transfer is covered by the EU Standard Contractual Clauses. Crash reports are
+  deleted after 90 days. The legal basis is Art. 6(1)(f) GDPR; the legitimate interest is finding and fixing errors in the
+  app.
+</p>
+
+<h2>10. Book data and covers (Open Library)</h2>
+<p>
+  Book data and covers come from Open Library, a project of the Internet Archive, 300 Funston Avenue, San Francisco, CA
+  94118, USA. If Dogear finds no good match for a search in its own catalog, or a scanned ISBN is unknown, the Dogear
+  server asks Open Library with the search term or ISBN. The server makes this request, not your device; Open Library
+  receives neither your IP address nor any details of your account. Search results from Open Library are cached for 10
+  minutes, with no link to you.
+</p>
+<p>
+  Dogear keeps copies of the covers in Cloudflare R2 and serves them from covers.usedogear.com, so your device does not
+  load covers from Open Library. When a cover loads, Cloudflare processes your IP address (see section 11).
+</p>
+
+<h2>11. Hosting and service providers</h2>
+<h3>Hetzner</h3>
+<p>
+  The Dogear server, database and website run on a server of Hetzner Online GmbH, Industriestr. 25, 91710 Gunzenhausen,
+  Germany, in a data center in the European Union. Hetzner processes the data as a processor under Art. 28 GDPR.
+</p>
+<h3>Cloudflare</h3>
+<p>
+  Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, USA, manages the domain usedogear.com, stores the covers
+  and the nightly database backups in Cloudflare R2 and forwards email sent to {contactEmail}. Cloudflare processes the
+  data as a processor under Art. 28 GDPR. Cloudflare is certified under the EU-US Data Privacy Framework; transfers to
+  the USA rely on the European Commission’s adequacy decision (Art. 45 GDPR) and additionally on the EU Standard
+  Contractual Clauses.
+</p>
+<h3>App Store and Google Play</h3>
+<p>
+  When you download Dogear from the App Store or Google Play, Apple or Google process the related data as independent
+  controllers under their own privacy policies.
+</p>
+
+<h2>12. How long data is kept</h2>
+<ul>
+  <li>Account data, shelf, reading progress and favorite genres are kept until you delete your account.</li>
+  <li>Reviews are kept until you delete them or your account.</li>
+  <li>Confirmation and reset links stop working after 24 hours, sign-in sessions after 30 days.</li>
+  <li>Server logs with IP addresses are deleted after [LOG_RETENTION_DAYS] days.</li>
+  <li>Database backups are deleted after 14 days.</li>
+  <li>Crash reports at Sentry are deleted after 90 days.</li>
+  <li>The website’s language cookie expires after one year.</li>
+</ul>
+
+<h2>13. Deleting your account</h2>
+<p>
+  You can delete your account at any time in the app under “Profile” or ask for deletion by email to {contactEmail}.
+  Deletion takes effect immediately and completely: we remove your account, linked Google and Apple sign-ins, shelf,
+  reading progress, reviews and your reports. The average ratings of the affected books are recalculated, and any
+  connection to Apple is revoked. The data remains in backups for up to 14 days and is overwritten after that.
+</p>
+
+<h2>14. Your rights</h2>
+<p>You have the following rights regarding your personal data:</p>
+<ul>
+  <li>access (Art. 15 GDPR),</li>
+  <li>rectification (Art. 16 GDPR),</li>
+  <li>erasure (Art. 17 GDPR),</li>
+  <li>restriction of processing (Art. 18 GDPR),</li>
+  <li>data portability (Art. 20 GDPR),</li>
+  <li>
+    objection to processing based on Art. 6(1)(f) GDPR, on grounds relating to your particular situation (Art. 21 GDPR).
+  </li>
+</ul>
+<p>
+  You can change or delete your display name, profile visibility, reviews and account directly in the app. For anything
+  else, write to <a href={`mailto:${contactEmail}`}>{contactEmail}</a>.
+</p>
+<p>
+  You also have the right to lodge a complaint with a data protection supervisory authority (Art. 77 GDPR), in
+  particular in the member state of your habitual residence, place of work or place of the alleged infringement.
+</p>
+
+<h2>15. Changes</h2>
+<p>
+  When Dogear or the services involved change, this privacy policy is updated. The version published here applies.
+</p>

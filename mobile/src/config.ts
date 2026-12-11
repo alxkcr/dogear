@@ -15,6 +15,12 @@ export function resolveApiUrl(configured: string | undefined, isDevelopment: boo
 
 export const apiUrl = resolveApiUrl(process.env.EXPO_PUBLIC_API_URL, __DEV__, Platform.OS);
 
+const websiteUrl = "https://usedogear.com";
+
+export function legalUrl(page: "impressum" | "privacy", language: string): string {
+  return `${websiteUrl}${language === "de" ? "/de" : ""}/${page}`;
+}
+
 export const sentryDsn = process.env.EXPO_PUBLIC_SENTRY_DSN;
 
 export const isProductionBuild = !__DEV__ && Constants.expoConfig?.extra?.variant === "production";

@@ -1,0 +1,31 @@
+---
+import { legalPath } from "../../i18n/language";
+import { contactEmail, openLibraryUrl, repositoryUrl } from "../../lib/config";
+import OperatorAddress from "./OperatorAddress.astro";
+---
+
+<p class="note">
+  This is a translation for your convenience. The <a href={legalPath("de", "impressum")} lang="de" hreflang="de"
+    >German Impressum</a
+  > is the binding version.
+</p>
+
+<h2>Information under § 5 DDG</h2>
+<OperatorAddress language="en" />
+<p>This legal notice covers the website usedogear.com and the Dogear app for iPhone and Android.</p>
+
+<h2>Book data and covers</h2>
+<p>
+  Book data and covers come from <a href={openLibraryUrl}>Open Library</a>, a project of the Internet Archive. If you
+  hold rights to a cover and want it removed, write to <a href={`mailto:${contactEmail}`}>{contactEmail}</a>. The cover
+  is then removed and not fetched again.
+</p>
+
+<h2>Source code</h2>
+<p>
+  Dogear is open source. The source code of the app, the website and the server is on{" "}
+  <a href={repositoryUrl}>GitHub</a> under the Apache 2.0 license.
+</p>
+
+<h2>Privacy</h2>
+<p>How Dogear handles your data is described in the <a href={legalPath("en", "privacy")}>privacy policy</a>.</p>

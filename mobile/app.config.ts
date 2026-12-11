@@ -54,6 +54,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ],
     "expo-localization",
     "expo-font",
+    ["expo-secure-store", { faceIDPermission: false }],
     [
       "expo-splash-screen",
       {

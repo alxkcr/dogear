@@ -1,19 +1,22 @@
 ---
 import { copy } from "../i18n/copy";
-import type { Language } from "../i18n/language";
+import { legalPath, type Language } from "../i18n/language";
 import { openLibraryUrl, repositoryUrl } from "../lib/config";
 
 interface Props {
   language: Language;
 }
 
-const text = copy[Astro.props.language].footer;
+const { language } = Astro.props;
+const text = copy[language].footer;
 ---
 
 <footer class="site-footer">
   <div class="wrap links">
     <a href={openLibraryUrl}>{text.openLibrary}</a>
     <a href={repositoryUrl}>{text.source}</a>
+    <a href={legalPath(language, "impressum")}>{text.impressum}</a>
+    <a href={legalPath(language, "privacy")}>{text.privacy}</a>
   </div>
 </footer>
 

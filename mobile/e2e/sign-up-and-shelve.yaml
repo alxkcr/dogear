@@ -1,0 +1,41 @@
+appId: com.usedogear.app
+name: A guest signs up from a book page, lands back on it with the book shelved, and stays signed in
+---
+- launchApp:
+    clearState: true
+- evalScript: ${output.email = 'reader-' + Date.now() + '@example.com'}
+- tapOn: "Search books"
+- inputText: "dune"
+- extendedWaitUntil:
+    visible: "Dune, Frank Herbert.*"
+    timeout: 10000
+- tapOn: "Dune, Frank Herbert.*"
+- extendedWaitUntil:
+    visible: "Want to read"
+    timeout: 10000
+- tapOn: "Want to read"
+- assertVisible: "Log in or create an account to put “Dune” on your shelf."
+- tapOn: "Create account"
+- tapOn: "Name"
+- inputText: "Ada"
+- tapOn: "Email"
+- inputText: ${output.email}
+- tapOn: "Password"
+- inputText: "quiet-lantern-47"
+- hideKeyboard
+- tapOn:
+    text: "Create account"
+    index: 1
+- extendedWaitUntil:
+    visible: "On your shelf: Want to read"
+    timeout: 10000
+- assertVisible: "Frank Herbert"
+- stopApp
+- launchApp
+- tapOn: "Profile"
+- extendedWaitUntil:
+    visible: "Log out"
+    timeout: 10000
+- assertVisible: "Confirm your email to write reviews and recover your account later."
+- tapOn: "Log out"
+- assertVisible: "Your reading, saved"

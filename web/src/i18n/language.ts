@@ -16,6 +16,16 @@ export function homePaths(): Record<Language, string> {
   return { en: homePath("en"), de: homePath("de") };
 }
 
+export type LegalPage = "impressum" | "privacy";
+
+export function legalPath(language: Language, page: LegalPage) {
+  return language === "en" ? `/${page}` : `/${language}/${page}`;
+}
+
+export function legalPaths(page: LegalPage): Record<Language, string> {
+  return { en: legalPath("en", page), de: legalPath("de", page) };
+}
+
 export function preferredLanguage(acceptLanguage: string | null): Language {
   const ranked = (acceptLanguage ?? "")
     .split(",")
