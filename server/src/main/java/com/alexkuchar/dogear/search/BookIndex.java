@@ -21,12 +21,13 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.function.Predicate;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 
 @Component
+@EnableConfigurationProperties(SearchProperties.class)
 class BookIndex {
 
     static final String ALIAS = "books";
@@ -39,10 +40,10 @@ class BookIndex {
     private final ElasticsearchAsyncClient searchClient;
     private final Duration searchTimeout;
 
-    BookIndex(ElasticsearchClient client, @Value("${dogear.search.timeout:1s}") Duration searchTimeout) {
+    BookIndex(ElasticsearchClient client, SearchProperties properties) {
         this.client = client;
         this.searchClient = new ElasticsearchAsyncClient(client._transport(), client._transportOptions());
-        this.searchTimeout = searchTimeout;
+        this.searchTimeout = properties.timeout();
     }
 
     void create(String index) throws IOException {
