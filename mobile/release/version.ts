@@ -4,13 +4,14 @@ const TAG_PREFIX = "mobile-v";
 const VERSION = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 
 export function releaseFromTag(tag: string): Release {
+  const notATag = `${tag} is not a release tag like ${TAG_PREFIX}1.2.3`;
+  if (!tag.startsWith(TAG_PREFIX)) {
+    throw new Error(notATag);
+  }
   try {
-    if (!tag.startsWith(TAG_PREFIX)) {
-      throw new Error(`it does not start with ${TAG_PREFIX}`);
-    }
     return releaseOf(tag.slice(TAG_PREFIX.length));
   } catch (error) {
-    throw new Error(`${tag} is not a release tag like ${TAG_PREFIX}1.2.3: ${(error as Error).message}`);
+    throw new Error(`${notATag}: ${(error as Error).message}`);
   }
 }
 
