@@ -14,7 +14,6 @@ import { VerifyEmailBanner } from "./VerifyEmailBanner";
 
 export function VerifyEmailScreen({ token }: { token?: string }) {
   const { t } = useTranslation();
-  const router = useRouter();
   const queryClient = useQueryClient();
   const signedIn = useSessionStatus() === "signedIn";
   const verify = useMutation({
@@ -45,19 +44,18 @@ export function VerifyEmailScreen({ token }: { token?: string }) {
           tone="error"
           title={t("verifyEmail.error")}
           body={formText(t, problemFromError(verify.error).form) ?? t("auth.problem.unexpected")}
-          action={<Button label={t("common.retry")} busy={verify.isPending} onPress={() => mutate(token)} />}
+          action={
+            <View style={styles.actions}>
+              <Button label={t("common.retry")} busy={verify.isPending} onPress={() => mutate(token)} />
+              <WayOut signedIn={signedIn} kind="secondary" />
+            </View>
+          }
         />
       ) : outcome === "confirmed" ? (
         <StateMessage
           title={t("verifyEmail.confirmed.title")}
           body={t("verifyEmail.confirmed.body")}
-          action={
-            signedIn ? (
-              <Button label={t("verifyEmail.openProfile")} onPress={() => router.replace("/profile")} />
-            ) : (
-              <Button label={t("common.searchBooks")} onPress={() => router.replace("/search")} />
-            )
-          }
+          action={<WayOut signedIn={signedIn} />}
         />
       ) : outcome === "invalidLink" ? (
         <InvalidLink signedIn={signedIn} />
@@ -88,7 +86,7 @@ function InvalidLink({ signedIn }: { signedIn: boolean }) {
       <StateMessage
         title={title}
         body={t("verifyEmail.invalid.alreadyConfirmed", { email: data.email })}
-        action={<Button label={t("verifyEmail.openProfile")} onPress={() => router.replace("/profile")} />}
+        action={<WayOut signedIn />}
       />
     );
   }
@@ -96,8 +94,23 @@ function InvalidLink({ signedIn }: { signedIn: boolean }) {
     <StateMessage
       title={title}
       body={t("verifyEmail.invalid.body")}
-      action={data?.email ? <VerifyEmailBanner email={data.email} /> : undefined}
+      action={
+        <View style={styles.actions}>
+          {data?.email ? <VerifyEmailBanner email={data.email} /> : null}
+          <WayOut signedIn kind="secondary" />
+        </View>
+      }
     />
+  );
+}
+
+function WayOut({ signedIn, kind }: { signedIn: boolean; kind?: "secondary" }) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  return signedIn ? (
+    <Button kind={kind} label={t("verifyEmail.openProfile")} onPress={() => router.replace("/profile")} />
+  ) : (
+    <Button kind={kind} label={t("common.searchBooks")} onPress={() => router.replace("/search")} />
   );
 }
 
@@ -120,6 +133,11 @@ const styles = StyleSheet.create((theme, runtime) => ({
     backgroundColor: theme.colors.background.canvas,
     paddingTop: runtime.insets.top + theme.space.lg,
     paddingHorizontal: theme.space.md,
+  },
+  actions: {
+    alignSelf: "stretch",
+    alignItems: "flex-start",
+    gap: theme.space.sm,
   },
   confirming: {
     alignSelf: "flex-start",

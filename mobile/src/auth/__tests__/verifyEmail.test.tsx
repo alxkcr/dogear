@@ -73,6 +73,7 @@ describe("opening a verification link in the app", () => {
 
     expect(await screen.findByRole("header", { name: "This link doesn’t work" })).toBeOnTheScreen();
     expect(screen.getByText("It has expired or was already used.")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Open profile" })).toBeOnTheScreen();
 
     await fireEvent.press(await screen.findByRole("button", { name: "Resend email" }));
 
@@ -121,6 +122,7 @@ describe("opening a verification link in the app", () => {
 
     expect(await screen.findByRole("header", { name: "Couldn’t confirm your email" })).toBeOnTheScreen();
     expect(screen.getByText("Can’t reach Dogear. Check your connection and try again.")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Search books" })).toBeOnTheScreen();
 
     const redeemed = serveAccount({ redeemable: true });
     await fireEvent.press(screen.getByRole("button", { name: "Try again" }));
