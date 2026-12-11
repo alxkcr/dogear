@@ -17,6 +17,11 @@ class GuestCatalogAccessApiTest extends ApiTest {
     }
 
     @Test
+    void guestCanSearchOpenLibrary() {
+        given().when().get("/api/v1/books/search/open-library").then().statusCode(400);
+    }
+
+    @Test
     void guestCanBrowseGenres() {
         given().when().get("/api/v1/genres").then().statusCode(200);
         given().when().get("/api/v1/genres/{genre}/books", "FANTASY").then().statusCode(200);

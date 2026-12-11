@@ -5,6 +5,7 @@ import com.alexkuchar.dogear.ApiTest;
 import com.alexkuchar.dogear.catalog.OpenLibraryDumpServer;
 import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 import io.restassured.path.json.JsonPath;
+import java.io.IOException;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
@@ -29,7 +30,7 @@ import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.is;
 
 @Import(OpenLibraryDumpServer.class)
-class SearchFallbackApiTest extends ApiTest {
+class OpenLibrarySearchApiTest extends ApiTest {
 
     private static String admin;
     private static String reader;
@@ -59,19 +60,32 @@ class SearchFallbackApiTest extends ApiTest {
                             .when().get("/api/v1/admin/jobs/{id}", importId)
                             .then().statusCode(200)
                             .extract().jsonPath().getString("status"), status -> status.equals("COMPLETED"));
+            await().atMost(Duration.ofSeconds(90)).pollInterval(Duration.ofMillis(200))
+                    .until(() -> reindexesCompletedAfter(importId), completed -> completed > 0);
             await().atMost(Duration.ofSeconds(60)).pollInterval(Duration.ofMillis(500))
                     .until(() -> search(Map.of("q", "Dune")).getList("content.title"), titles -> titles.contains("Dune"));
         }
         SERVER.resetRequests();
     }
 
+    private long reindexesCompletedAfter(long importId) {
+        return jdbc.sql("""
+                        SELECT count(*) FROM batch_job_execution e
+                        JOIN batch_job_instance i ON i.job_instance_id = e.job_instance_id
+                        WHERE i.job_name = 'searchReindex' AND e.status = 'COMPLETED'
+                          AND e.create_time > (SELECT create_time FROM batch_job_execution WHERE job_execution_id = :id)""")
+                .param("id", importId)
+                .query(Long.class).single();
+    }
+
     @AfterEach
-    void forgetFetchedBooks() {
+    void forgetFetchedBooks() throws IOException {
         for (var id : jdbc.sql("SELECT id FROM books WHERE open_library_key LIKE '/works/OL9997%'")
                 .query(String.class).list()) {
             await().atMost(Duration.ofSeconds(10)).ignoreExceptions()
                     .until(() -> elasticsearch.delete(request -> request.index(BookIndex.ALIAS).id(id)) != null);
         }
+        elasticsearch.indices().refresh(request -> request.index(BookIndex.ALIAS));
         jdbc.sql("DELETE FROM books WHERE open_library_key LIKE '/works/OL9997%'").update();
         jdbc.sql("DELETE FROM authors WHERE open_library_key LIKE '/authors/OL9997%'").update();
         OpenLibraryDumpServer.restore();
@@ -79,45 +93,52 @@ class SearchFallbackApiTest extends ApiTest {
     }
 
     @Test
-    void fewLocalHitsAreFollowedByFlaggedOpenLibraryResults() {
+    void searchAnswersFromTheCatalogAloneAndNeverAsksOpenLibrary() {
         OpenLibraryDumpServer.serveSearch("search-kraniche.json");
 
         var result = search(Map.of("q", "kraniche"));
 
-        List<Map<String, Object>> openLibrary = result.getList("content.findAll { it.source == 'openlibrary' }");
-        assertThat(openLibrary).extracting(hit -> hit.get("openLibraryKey"))
+        assertThat(result.<String>getList("content.source")).doesNotContain("openlibrary");
+        assertThat(openLibrarySearches()).isZero();
+    }
+
+    @Test
+    void withoutRelevantLocalHitsOpenLibraryResultsAreOffered() {
+        OpenLibraryDumpServer.serveSearch("search-kraniche.json");
+
+        var result = searchOpenLibrary(Map.of("q", "kraniche"));
+
+        List<Map<String, Object>> content = result.getList("content");
+        assertThat(content).extracting(hit -> hit.get("openLibraryKey"))
                 .containsExactly("/works/OL9997001W", "/works/OL9997002W");
-        assertThat(openLibrary.getFirst())
+        assertThat(result.<String>getList("content.source")).containsOnly("openlibrary");
+        assertThat(content.getFirst())
                 .containsEntry("id", null)
                 .containsEntry("title", "Das Flüstern der Kraniche")
                 .containsEntry("firstPublishYear", 2016)
                 .containsEntry("languages", List.of("ger", "eng"));
         assertThat(result.<String>getList("content.find { it.openLibraryKey == '/works/OL9997002W' }.authors.name"))
                 .containsExactly("Jakub Wierzba", "Ola Lind");
-        assertThat(result.<String>getList("content.source")).isSortedAccordingTo(
-                (left, right) -> Boolean.compare(left.equals("openlibrary"), right.equals("openlibrary")));
-        assertThat(result.<String>getList("content.source")).containsOnly("dogear", "openlibrary");
-        assertThat(result.getInt("page.totalElements")).isEqualTo(result.getList("content").size());
+        assertThat(result.getInt("page.totalElements")).isEqualTo(2);
     }
 
     @Test
-    void enoughLocalHitsLeaveOpenLibraryAlone() {
+    void relevantLocalHitsLeaveOpenLibraryAlone() {
         OpenLibraryDumpServer.serveSearch("search-kraniche.json");
 
-        var result = search(Map.of("q", "harry potter", "size", 3));
+        var result = searchOpenLibrary(Map.of("q", "harry potter"));
 
-        assertThat(result.getInt("page.totalElements")).isGreaterThanOrEqualTo(5);
-        assertThat(result.<String>getList("content.source")).containsOnly("dogear");
+        assertThat(result.<Object>getList("content")).isEmpty();
+        assertThat(result.getInt("page.totalElements")).isZero();
         assertThat(openLibrarySearches()).isZero();
     }
 
     @Test
-    void aGenreFilteredSearchStaysLocal() {
+    void aTypoOrAnUnfinishedWordStillFindsTheLocalBook() {
         OpenLibraryDumpServer.serveSearch("search-kraniche.json");
 
-        var result = search(Map.of("q", "kraniche", "genre", "FANTASY"));
+        searchOpenLibrary(Map.of("q", "hary pott"));
 
-        assertThat(result.<String>getList("content.source")).doesNotContain("openlibrary");
         assertThat(openLibrarySearches()).isZero();
     }
 
@@ -125,7 +146,7 @@ class SearchFallbackApiTest extends ApiTest {
     void theLanguageFilterIsPassedOnToOpenLibrary() {
         OpenLibraryDumpServer.serveSearch("search-kraniche.json");
 
-        search(Map.of("q", "kraniche", "language", "ger"));
+        searchOpenLibrary(Map.of("q", "kraniche", "language", "ger"));
 
         assertThat(SERVER.countRequestsMatching(getRequestedFor(urlPathEqualTo(SEARCH))
                 .withQueryParam("q", equalTo("kraniche"))
@@ -133,21 +154,32 @@ class SearchFallbackApiTest extends ApiTest {
     }
 
     @Test
-    void laterPagesContinueThroughTheOpenLibraryResults() {
+    void repeatedSearchesAreAnsweredFromTheCache() {
         OpenLibraryDumpServer.serveSearch("search-kraniche.json");
-        var all = search(Map.of("q", "kraniche"));
-        int total = all.getInt("page.totalElements");
 
-        var last = search(Map.of("q", "kraniche", "size", 1, "page", total - 1));
+        var first = searchOpenLibrary(Map.of("q", "kraniche"));
+        var second = searchOpenLibrary(Map.of("q", "  Kraniche "));
 
-        assertThat(last.getInt("page.totalElements")).isEqualTo(total);
-        assertThat(last.<String>getList("content.openLibraryKey")).containsExactly("/works/OL9997002W");
+        assertThat(second.<String>getList("content.openLibraryKey"))
+                .isEqualTo(first.<String>getList("content.openLibraryKey"))
+                .isNotEmpty();
+        assertThat(openLibrarySearches()).isEqualTo(1);
+    }
+
+    @Test
+    void aQueryIsRequired() {
+        given()
+                .auth().oauth2(reader)
+                .queryParam("q", " ")
+                .when().get("/api/v1/books/search/open-library")
+                .then().statusCode(400)
+                .contentType("application/problem+json");
     }
 
     @Test
     void openingAnOpenLibraryResultPersistsItAsADogearBook() {
         serveKranicheWork();
-        var key = search(Map.of("q", "kraniche"))
+        var key = searchOpenLibrary(Map.of("q", "kraniche"))
                 .getString("content.find { it.source == 'openlibrary' }.openLibraryKey");
 
         String bookId = given()
@@ -177,24 +209,24 @@ class SearchFallbackApiTest extends ApiTest {
     }
 
     @Test
-    void anOpenedBookIsFoundLocallyAndNoLongerOfferedFromOpenLibrary() {
+    void anOpenedBookIsFoundLocallyAndOpenLibraryIsNoLongerAsked() {
         var bookId = openKranicheLocally();
 
-        var result = search(Map.of("q", "kraniche"));
+        var local = search(Map.of("q", "kraniche"));
+        var openLibrary = searchOpenLibrary(Map.of("q", "kraniche"));
 
-        assertThat(result.getString("content.find { it.id == '" + bookId + "' }.source")).isEqualTo("dogear");
-        assertThat(result.<String>getList("content.openLibraryKey")).containsOnlyOnce("/works/OL9997002W")
-                .doesNotContain("/works/OL9997001W");
+        assertThat(local.getString("content.find { it.id == '" + bookId + "' }.source")).isEqualTo("dogear");
+        assertThat(openLibrary.<Object>getList("content")).isEmpty();
+        assertThat(openLibrarySearches()).isZero();
     }
 
     @Test
-    void aCatalogBookTheLocalSearchMissesIsStillOfferedFromOpenLibrary() {
+    void booksDogearAlreadyHasAreLeftOutOfOpenLibraryResults() {
         openKranicheLocally();
 
-        var result = search(Map.of("q", "kraniche", "language", "ger"));
+        var result = searchOpenLibrary(Map.of("q", "kraniche", "language", "ger"));
 
-        assertThat(result.<String>getList("content.findAll { it.source == 'openlibrary' }.openLibraryKey"))
-                .contains("/works/OL9997001W");
+        assertThat(result.<String>getList("content.openLibraryKey")).containsExactly("/works/OL9997002W");
     }
 
     @Test
@@ -227,40 +259,45 @@ class SearchFallbackApiTest extends ApiTest {
     }
 
     @Test
-    void aFailingOpenLibraryLeavesTheLocalResults() {
-        var bookId = openKranicheLocally();
+    void aFailingOpenLibraryAnswersNoResults() {
         SERVER.stubFor(get(urlPathEqualTo(SEARCH)).willReturn(aResponse().withStatus(500)));
 
-        var result = search(Map.of("q", "kraniche"));
+        var result = searchOpenLibrary(Map.of("q", "kraniche"));
 
-        assertThat(result.<String>getList("content.id")).contains(bookId);
-        assertThat(result.<String>getList("content.source")).containsOnly("dogear");
+        assertThat(result.<Object>getList("content")).isEmpty();
         assertThat(openLibrarySearches()).isEqualTo(1);
     }
 
     @Test
-    void aSlowOpenLibraryLeavesTheLocalResults() {
-        var bookId = openKranicheLocally();
+    void aFailedOpenLibrarySearchIsNotCached() {
+        SERVER.stubFor(get(urlPathEqualTo(SEARCH)).willReturn(aResponse().withStatus(500)));
+        searchOpenLibrary(Map.of("q", "kraniche"));
+        OpenLibraryDumpServer.serveSearch("search-kraniche.json");
+
+        var result = searchOpenLibrary(Map.of("q", "kraniche"));
+
+        assertThat(result.<String>getList("content.openLibraryKey")).hasSize(2);
+    }
+
+    @Test
+    void aSlowOpenLibraryAnswersNoResults() {
         SERVER.stubFor(get(urlPathEqualTo(SEARCH)).willReturn(aResponse().withStatus(200).withFixedDelay(3_000)
                 .withHeader("Content-Type", "application/json")
                 .withBody("{\"docs\": [{\"key\": \"/works/OL9997002W\", \"title\": \"Kraniche über der Oder\"}]}")));
 
-        var result = search(Map.of("q", "kraniche"));
+        var result = searchOpenLibrary(Map.of("q", "kraniche"));
 
-        assertThat(result.<String>getList("content.id")).contains(bookId);
-        assertThat(result.<String>getList("content.source")).containsOnly("dogear");
+        assertThat(result.<Object>getList("content")).isEmpty();
     }
 
     @Test
     void anOpenBreakerSkipsOpenLibrary() {
-        var bookId = openKranicheLocally();
-        SERVER.resetRequests();
+        OpenLibraryDumpServer.serveSearch("search-kraniche.json");
         openLibraryCircuitBreaker.transitionToOpenState();
 
-        var result = search(Map.of("q", "kraniche"));
+        var result = searchOpenLibrary(Map.of("q", "kraniche"));
 
-        assertThat(result.<String>getList("content.id")).contains(bookId);
-        assertThat(result.<String>getList("content.source")).containsOnly("dogear");
+        assertThat(result.<Object>getList("content")).isEmpty();
         assertThat(openLibrarySearches()).isZero();
     }
 
@@ -288,6 +325,15 @@ class SearchFallbackApiTest extends ApiTest {
                 .auth().oauth2(reader)
                 .queryParams(params)
                 .when().get("/api/v1/books/search")
+                .then().statusCode(200)
+                .extract().jsonPath();
+    }
+
+    private static JsonPath searchOpenLibrary(Map<String, ?> params) {
+        return given()
+                .auth().oauth2(reader)
+                .queryParams(params)
+                .when().get("/api/v1/books/search/open-library")
                 .then().statusCode(200)
                 .extract().jsonPath();
     }

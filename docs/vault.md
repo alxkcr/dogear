@@ -9,6 +9,7 @@ All secrets sit in one KV v2 secret, `secret/dogear/app`. Each key is a Spring p
 | Key | Used for |
 |---|---|
 | `spring.datasource.username`, `spring.datasource.password` | Postgres login |
+| `spring.data.redis.password` | Redis password, the same as Redis's `requirepass` (see [cache](cache.md#production)) |
 | `dogear.jwt.private-key`, `dogear.jwt.public-key` | Access-token signing key pair (PEM, ADR 0007) |
 | `dogear.admin.password` | Bootstrap admin account |
 | `spring.mail.username`, `spring.mail.password` | SMTP login for verification emails (prod only; Mailpit locally needs none) |
@@ -58,6 +59,7 @@ These steps run once, on the server, with an admin token. The files they use liv
    ```sh
    vault kv put secret/dogear/app \
      spring.datasource.username=... spring.datasource.password=... \
+     spring.data.redis.password=... \
      dogear.jwt.private-key=@private.pem dogear.jwt.public-key=@public.pem \
      dogear.admin.password=... \
      spring.mail.username=... spring.mail.password=... \
