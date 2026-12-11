@@ -10,6 +10,7 @@ import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
 import { useUnistyles } from "react-native-unistyles";
+import { SessionProvider } from "../auth/SessionProvider";
 import { initCrashReporting, withCrashReporting } from "../sentry";
 
 initCrashReporting();
@@ -22,7 +23,12 @@ const fonts = {
   "AtkinsonHyperlegibleNext-600": AtkinsonHyperlegibleNext_600SemiBold,
 };
 
-const DETAIL_ROUTES = ["book/[id]", "author/[id]", "genre/[genre]"];
+const DETAIL_ROUTES = [
+  "book/[id]",
+  "author/[id]",
+  "genre/[genre]",
+  "forgot-password",
+];
 
 function RootLayout() {
   const [queryClient] = useState(() => new QueryClient());
@@ -41,23 +47,28 @@ function RootLayout() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <StatusBar style="auto" />
-      <Stack screenOptions={{ headerShown: false }}>
-        {DETAIL_ROUTES.map((name) => (
-          <Stack.Screen
-            key={name}
-            name={name}
-            options={{
-              headerShown: true,
-              title: "",
-              headerBackButtonDisplayMode: "minimal",
-              headerShadowVisible: false,
-              headerStyle: { backgroundColor: theme.colors.background.canvas },
-              headerTintColor: theme.colors.text.primary,
-            }}
-          />
-        ))}
-      </Stack>
+      <SessionProvider>
+        <StatusBar style="auto" />
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="sign-in" options={{ presentation: "modal" }} />
+          {DETAIL_ROUTES.map((name) => (
+            <Stack.Screen
+              key={name}
+              name={name}
+              options={{
+                headerShown: true,
+                title: "",
+                headerBackButtonDisplayMode: "minimal",
+                headerShadowVisible: false,
+                headerStyle: {
+                  backgroundColor: theme.colors.background.canvas,
+                },
+                headerTintColor: theme.colors.text.primary,
+              }}
+            />
+          ))}
+        </Stack>
+      </SessionProvider>
     </QueryClientProvider>
   );
 }

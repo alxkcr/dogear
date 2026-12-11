@@ -138,5 +138,82 @@
     "por": "Portugiesisch",
     "dut": "Niederländisch",
     "rus": "Russisch"
+  },
+  "auth": {
+    "logIn": "Anmelden",
+    "createAccount": "Konto erstellen",
+    "close": "Schließen",
+    "reason": {
+      "shelve": "Melde dich an oder erstelle ein Konto, um „{{title}}“ in dein Regal zu stellen.",
+      "track": "Melde dich an oder erstelle ein Konto, um festzuhalten, wie weit du in „{{title}}“ bist.",
+      "review": "Melde dich an oder erstelle ein Konto, um „{{title}}“ zu rezensieren."
+    },
+    "name": "Name",
+    "nameHint": "Diesen Namen sehen andere bei deinen Rezensionen.",
+    "email": "E-Mail-Adresse",
+    "password": "Passwort",
+    "passwordHint": "Mindestens 12 Zeichen.",
+    "forgotPassword": "Passwort vergessen?",
+    "newHere": "Neu bei Dogear?",
+    "haveAccount": "Du hast schon ein Konto?",
+    "loggingIn": "Du wirst angemeldet",
+    "creatingAccount": "Dein Konto wird erstellt",
+    "field": {
+      "emailRequired": "Gib deine E-Mail-Adresse ein.",
+      "emailInvalid": "Gib eine E-Mail-Adresse wie name@beispiel.de ein.",
+      "emailTooLong": "Deine E-Mail-Adresse darf höchstens 254 Zeichen haben.",
+      "passwordRequired": "Gib dein Passwort ein.",
+      "nameRequired": "Gib einen Namen ein.",
+      "nameTooLong": "Dein Name darf höchstens 50 Zeichen haben.",
+      "passwordTooShort": "Wähl ein Passwort mit mindestens 12 Zeichen.",
+      "passwordTooLong": "Wähl ein kürzeres Passwort.",
+      "passwordRepeated": "Wähl ein Passwort, das nicht nur aus einem Zeichen besteht.",
+      "passwordCommon": "Dieses Passwort ist zu verbreitet. Wähl eins, das schwerer zu erraten ist.",
+      "passwordContext": "Wähl ein Passwort ohne deine E-Mail-Adresse und ohne „dogear“.",
+      "invalid": "Prüf dieses Feld."
+    },
+    "problem": {
+      "invalidCredentials": "E-Mail-Adresse und Passwort passen nicht zusammen. Prüf beides oder setz dein Passwort zurück.",
+      "existingAccount": "Mit dieser E-Mail-Adresse und diesem Passwort klappt die Anmeldung nicht. Hast du schon ein Konto, melde dich an oder setz dein Passwort zurück.",
+      "tooManyAttempts_one": "Zu viele Versuche. Versuch es in {{count}} Minute noch einmal.",
+      "tooManyAttempts_other": "Zu viele Versuche. Versuch es in {{count}} Minuten noch einmal.",
+      "tooManyAttemptsLater": "Zu viele Versuche. Warte ein paar Minuten und versuch es dann noch einmal.",
+      "offline": "Dogear ist nicht erreichbar. Prüf deine Verbindung und versuch es noch einmal.",
+      "unexpected": "Bei Dogear ist etwas schiefgelaufen. Versuch es gleich noch einmal."
+    },
+    "reset": {
+      "title": "Passwort zurücksetzen",
+      "body": "Gib die E-Mail-Adresse ein, mit der du dich registriert hast. Gibt es dazu ein Konto, bekommst du dort einen Link für ein neues Passwort.",
+      "send": "Link senden",
+      "sending": "Der Link wird gesendet",
+      "sent": "Schau in dein Postfach. Gehört {{email}} zu einem Konto, ist ein Link zum Zurücksetzen unterwegs. Er gilt 24 Stunden.",
+      "backToLogIn": "Zurück zur Anmeldung"
+    }
+  },
+  "verifyBanner": {
+    "body": "Bestätige deine E-Mail-Adresse, damit du Rezensionen schreiben und dein Konto später wiederherstellen kannst.",
+    "resend": "E-Mail erneut senden",
+    "sent": "E-Mail an {{email}} gesendet."
+  },
+  "shelving": {
+    "wantToRead": "Will ich lesen",
+    "adding": "Das Buch kommt in dein Regal",
+    "onShelf": "In deinem Regal: {{status}}",
+    "error": "Das Buch konnte nicht ins Regal. Versuch es noch einmal.",
+    "status": {
+      "WANT_TO_READ": "Will ich lesen",
+      "READING": "Lese ich gerade",
+      "READ": "Gelesen",
+      "DID_NOT_FINISH": "Abgebrochen"
+    }
+  },
+  "account": {
+    "guestTitle": "Dein Lesen, gespeichert",
+    "guestBody": "Melde dich an, um ein Regal zu führen, deine gelesenen Seiten festzuhalten und Rezensionen zu schreiben.",
+    "shelfGuestTitle": "Führ dein Regal",
+    "shelfGuestBody": "Melde dich an, um die Bücher zu sammeln, die du lesen willst, gerade liest und ausgelesen hast.",
+    "logOut": "Abmelden",
+    "loading": "Dein Profil wird geladen",
+    "error": "Dein Profil konnte nicht geladen werden."
   }
 }

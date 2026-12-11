@@ -1,0 +1,57 @@
+import type { components } from "@dogear/api-client";
+import { useQuery } from "@tanstack/react-query";
+import { api } from "../api";
+import { ProblemError, problemOf } from "./problems";
+import { session } from "./session";
+import { useSessionStatus } from "./SessionProvider";
+
+export type Profile = components["schemas"]["ProfileResponse"];
+
+type Result<T> = { data?: T; error?: unknown; response: Response };
+
+function accepted<T>({ data, error, response }: Result<T>): T {
+  if (!response.ok) {
+    throw new ProblemError(problemOf(response, error));
+  }
+  return data as T;
+}
+
+export async function logIn(email: string, password: string) {
+  const tokens = accepted(await api.POST("/api/v1/auth/login", { body: { email, password } }));
+  await session.signIn(tokens);
+}
+
+export async function signUp(displayName: string, email: string, password: string) {
+  accepted(await api.POST("/api/v1/auth/register", { body: { displayName, email, password } }));
+  try {
+    await logIn(email, password);
+  } catch (error) {
+    if (error instanceof ProblemError && error.problem.form?.key === "invalidCredentials") {
+      throw new ProblemError({ fields: {}, form: { key: "existingAccount" } });
+    }
+    throw error;
+  }
+}
+
+export async function requestPasswordReset(email: string) {
+  accepted(await api.POST("/api/v1/auth/password-reset", { body: { email } }));
+}
+
+export async function resendVerification(email: string) {
+  accepted(await api.POST("/api/v1/auth/verify-email/resend", { body: { email } }));
+}
+
+export function useProfile() {
+  const status = useSessionStatus();
+  return useQuery({
+    queryKey: ["me", "profile"],
+    enabled: status === "signedIn",
+    queryFn: async ({ signal }) => {
+      const { data, response } = await api.GET("/api/v1/me", { signal });
+      if (!response.ok || !data) {
+        throw new Error(`Request failed with ${response.status}`);
+      }
+      return data;
+    },
+  });
+}

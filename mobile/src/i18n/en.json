@@ -138,5 +138,82 @@
     "por": "Portuguese",
     "dut": "Dutch",
     "rus": "Russian"
+  },
+  "auth": {
+    "logIn": "Log in",
+    "createAccount": "Create account",
+    "close": "Close",
+    "reason": {
+      "shelve": "Log in or create an account to put “{{title}}” on your shelf.",
+      "track": "Log in or create an account to track your reading of “{{title}}”.",
+      "review": "Log in or create an account to review “{{title}}”."
+    },
+    "name": "Name",
+    "nameHint": "Other readers see this name on your reviews.",
+    "email": "Email",
+    "password": "Password",
+    "passwordHint": "At least 12 characters.",
+    "forgotPassword": "Forgot password?",
+    "newHere": "New to Dogear?",
+    "haveAccount": "Already have an account?",
+    "loggingIn": "Logging in",
+    "creatingAccount": "Creating your account",
+    "field": {
+      "emailRequired": "Enter your email address.",
+      "emailInvalid": "Enter an email address like name@example.com.",
+      "emailTooLong": "Use an email address with at most 254 characters.",
+      "passwordRequired": "Enter your password.",
+      "nameRequired": "Enter a name.",
+      "nameTooLong": "Use a name with at most 50 characters.",
+      "passwordTooShort": "Choose a password with at least 12 characters.",
+      "passwordTooLong": "Choose a shorter password.",
+      "passwordRepeated": "Choose a password that isn’t one character repeated.",
+      "passwordCommon": "This password is too common. Choose one that’s harder to guess.",
+      "passwordContext": "Choose a password without your email address or “dogear” in it.",
+      "invalid": "Check this field."
+    },
+    "problem": {
+      "invalidCredentials": "That email and password don’t match. Check them, or reset your password.",
+      "existingAccount": "Couldn’t log in with this email and password. If you already have an account, log in or reset your password.",
+      "tooManyAttempts_one": "Too many attempts. Try again in {{count}} minute.",
+      "tooManyAttempts_other": "Too many attempts. Try again in {{count}} minutes.",
+      "tooManyAttemptsLater": "Too many attempts. Wait a few minutes and try again.",
+      "offline": "Can’t reach Dogear. Check your connection and try again.",
+      "unexpected": "Something went wrong on Dogear’s side. Try again in a moment."
+    },
+    "reset": {
+      "title": "Reset password",
+      "body": "Enter the email you signed up with. If there’s an account for it, a link to choose a new password goes there.",
+      "send": "Send reset link",
+      "sending": "Sending the reset link",
+      "sent": "Check your inbox. If {{email}} belongs to an account, a reset link is on its way. It works for 24 hours.",
+      "backToLogIn": "Back to log in"
+    }
+  },
+  "verifyBanner": {
+    "body": "Confirm your email to write reviews and recover your account later.",
+    "resend": "Resend email",
+    "sent": "Email sent to {{email}}."
+  },
+  "shelving": {
+    "wantToRead": "Want to read",
+    "adding": "Putting the book on your shelf",
+    "onShelf": "On your shelf: {{status}}",
+    "error": "Couldn’t put the book on your shelf. Try again.",
+    "status": {
+      "WANT_TO_READ": "Want to read",
+      "READING": "Reading",
+      "READ": "Read",
+      "DID_NOT_FINISH": "Didn’t finish"
+    }
+  },
+  "account": {
+    "guestTitle": "Your reading, saved",
+    "guestBody": "Log in to keep a shelf, track the pages you read and write reviews.",
+    "shelfGuestTitle": "Keep a shelf",
+    "shelfGuestBody": "Log in to collect the books you want to read, are reading and have finished.",
+    "logOut": "Log out",
+    "loading": "Loading your profile",
+    "error": "Couldn’t load your profile."
   }
 }

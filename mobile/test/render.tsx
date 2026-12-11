@@ -4,10 +4,15 @@ import { ExpoRoot, Stack } from "expo-router";
 import { getMockContext } from "expo-router/testing-library";
 import { useState, type ReactNode } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import ProfileRoute from "../src/app/(tabs)/profile";
 import SearchRoute from "../src/app/(tabs)/search";
+import ShelfRoute from "../src/app/(tabs)/shelf";
 import AuthorRoute from "../src/app/author/[id]";
 import BookRoute from "../src/app/book/[id]";
+import ForgotPasswordRoute from "../src/app/forgot-password";
 import GenreRoute from "../src/app/genre/[genre]";
+import SignInRoute from "../src/app/sign-in";
+import { SessionProvider } from "../src/auth/SessionProvider";
 
 const metrics = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 47, left: 0, right: 0, bottom: 34 } };
 
@@ -17,7 +22,9 @@ function Providers({ children }: { children?: ReactNode }) {
   );
   return (
     <SafeAreaProvider initialMetrics={metrics}>
-      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      <QueryClientProvider client={client}>
+        <SessionProvider>{children}</SessionProvider>
+      </QueryClientProvider>
     </SafeAreaProvider>
   );
 }
@@ -28,6 +35,10 @@ const routes = getMockContext({
   "book/[id]": BookRoute,
   "author/[id]": AuthorRoute,
   "genre/[genre]": GenreRoute,
+  profile: ProfileRoute,
+  shelf: ShelfRoute,
+  "sign-in": SignInRoute,
+  "forgot-password": ForgotPasswordRoute,
 });
 
 export function renderAt(initialUrl: string) {
