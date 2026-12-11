@@ -1,25 +1,30 @@
 import { themes } from "@dogear/design-tokens";
 import type { ConfigContext, ExpoConfig } from "expo/config";
+import { version } from "./package.json";
+import { releaseOf } from "./release/version.ts";
 
 const variant = process.env.APP_VARIANT ?? "development";
 const isDevelopment = variant === "development";
+const release = releaseOf(version);
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: "Dogear",
   slug: "dogear",
   scheme: "dogear",
-  version: "1.0.0",
+  version: release.version,
   orientation: "portrait",
   userInterfaceStyle: "automatic",
   runtimeVersion: { policy: "appVersion" },
   ios: {
     bundleIdentifier: "com.usedogear.app",
+    buildNumber: String(release.buildNumber),
     supportsTablet: false,
     config: { usesNonExemptEncryption: false },
   },
   android: {
     package: "com.usedogear.app",
+    versionCode: release.buildNumber,
   },
   updates: process.env.EAS_PROJECT_ID
     ? { url: `https://u.expo.dev/${process.env.EAS_PROJECT_ID}` }
