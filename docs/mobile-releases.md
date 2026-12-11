@@ -27,7 +27,7 @@ What follows from the rule:
 
 ## Shipping a release
 
-1. Make sure the commit is green on `main` (or on a release branch, for a fix to an older version).
+1. Make sure the commit is green on `main`. Tag versions in order: a store build of an older version, say `1.1.5` after `1.2.0`, has a lower build number, and Play never offers it to devices that have the newer one. Fix older versions over the air instead.
 2. Tag and push it:
 
    ```sh
@@ -95,7 +95,7 @@ The workflows need the store accounts from #92. Until these are in place a tag f
 
 1. Create the app for `com.usedogear.app` in App Store Connect.
 2. Create an App Store Connect API key with the *App Manager* role and add it to EAS with `npx eas-cli credentials --platform ios` (*App Store Connect: Manage your API Key*). Let EAS create the distribution certificate and provisioning profile in the same menu.
-3. Add the app's Apple ID (the number under *App Information*) to `eas.json` as `submit.production.ios.ascAppId`, so submissions never need to look the app up interactively.
+3. Add the app's Apple ID (the number under *App Information*) to `eas.json` as `submit.production.ios.ascAppId`, so submissions never need to look the app up interactively. The iOS release job stops before building while it is missing.
 
 **Google:**
 

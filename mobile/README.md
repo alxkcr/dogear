@@ -68,6 +68,6 @@ Production builds send crashes to Sentry in the EU region (`de.sentry.io`): no p
 | Variable | Where | Purpose |
 |---|---|---|
 | `EXPO_PUBLIC_API_URL` | build env | API base URL |
-| `EXPO_PUBLIC_SENTRY_DSN` | EAS secret | Sentry DSN; crash reporting stays off without it |
+| `EXPO_PUBLIC_SENTRY_DSN` | EAS env | Sentry DSN; crash reporting stays off without it |
 | `EAS_PROJECT_ID` | EAS env, GitHub `mobile-production` variable | EAS project, enables EAS Update |
-| `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN` | EAS secrets | source map upload for production builds |
+| `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN` | EAS env, the token as a secret | source map upload for production builds |
