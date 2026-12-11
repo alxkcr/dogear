@@ -22,7 +22,8 @@ export default function TabsLayout() {
         tabBarActiveTintColor: theme.colors.text.accent,
         tabBarInactiveTintColor: theme.colors.text.secondary,
         tabBarStyle: {
-          height: theme.space.xxxl + insets.bottom,
+          height: undefined,
+          minHeight: theme.space.xxxl + insets.bottom,
           paddingTop: theme.space.xxs,
           backgroundColor: theme.colors.background.surface,
           borderTopColor: theme.colors.line.divider,
