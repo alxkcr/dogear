@@ -41,7 +41,11 @@ export function SignInScreen({ mode: initialMode, reason, title }: Props) {
       signingUp ? signUp(displayName.trim(), email.trim(), password) : logIn(email.trim(), password),
     onSuccess: () => {
       const action = takePendingAction();
-      router.back();
+      if (signingUp) {
+        router.replace({ pathname: "/favorite-genres", params: action ? { after: "return" } : {} });
+      } else {
+        router.back();
+      }
       action?.();
     },
   });

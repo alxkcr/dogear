@@ -5,11 +5,11 @@ import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { Button } from "../ui/Button";
 import { ListSkeleton } from "../ui/ListSkeleton";
 import { Text } from "../ui/Text";
-import { BookRow } from "./BookRow";
-import type { BookSummary, PagedList } from "./queries";
+import { BookRow, type RowBook } from "./BookRow";
+import type { PagedList } from "./queries";
 
 type Props = {
-  books: PagedList<BookSummary>;
+  books: PagedList<RowBook>;
   header: ReactElement;
   empty: ReactElement;
   errorText: string;

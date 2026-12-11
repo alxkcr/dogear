@@ -11,7 +11,7 @@ export type Option<T extends string> = { value: T; label: string };
 
 type Props<T extends string> = {
   label: string;
-  anyLabel: string;
+  anyLabel?: string;
   options: Option<T>[];
   value: T | undefined;
   onChange: (value: T | undefined) => void;
@@ -68,7 +68,7 @@ export function FilterChip<T extends string>({ label, anyLabel, options, value, 
             </Pressable>
           </View>
           <FlatList
-            data={[{ value: undefined, label: anyLabel }, ...options]}
+            data={anyLabel === undefined ? options : [{ value: undefined, label: anyLabel }, ...options]}
             keyExtractor={(option) => option.value ?? "any"}
             renderItem={({ item }) => {
               const isSelected = item.value === value;
