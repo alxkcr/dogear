@@ -1,3 +1,4 @@
+import { themes } from "@dogear/design-tokens";
 import type { ConfigContext, ExpoConfig } from "expo/config";
 
 const variant = process.env.APP_VARIANT ?? "development";
@@ -34,8 +35,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     [
       "expo-splash-screen",
       {
-        backgroundColor: "#F6F1E7",
-        dark: { backgroundColor: "#16130F" },
+        backgroundColor: themes.light.colors.background.canvas,
+        dark: { backgroundColor: themes.dark.colors.background.canvas },
       },
     ],
     ["expo-build-properties", { android: { usesCleartextTraffic: isDevelopment } }],
