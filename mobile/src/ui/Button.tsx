@@ -4,19 +4,20 @@ import { Text } from "./Text";
 
 type Props = {
   label: string;
+  accessibilityLabel?: string;
   onPress: () => void;
   kind?: "primary" | "secondary" | "plain";
   busy?: boolean;
   stretch?: boolean;
 };
 
-export function Button({ label, onPress, kind = "primary", busy = false, stretch = false }: Props) {
+export function Button({ label, accessibilityLabel, onPress, kind = "primary", busy = false, stretch = false }: Props) {
   const { theme } = useUnistyles();
   styles.useVariants({ kind, stretch });
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ busy }}
       onPress={busy ? undefined : onPress}
       style={styles.button}

@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, View } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
+import { Reviews } from "../reviews/Reviews";
 import { ShelveButton } from "../shelf/ShelveButton";
 import { Button } from "../ui/Button";
 import { Cover } from "../ui/Cover";
@@ -105,6 +106,8 @@ function BookPage({ book }: { book: BookDetails }) {
           <Text tone="secondary">{subjects.join(" · ")}</Text>
         </Section>
       ) : null}
+
+      {book.id ? <Reviews bookId={book.id} title={title} /> : null}
 
       {book.id ? <Editions bookId={book.id} /> : null}
     </ScrollPage>
