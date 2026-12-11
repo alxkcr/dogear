@@ -1,6 +1,6 @@
 import { act, fireEvent, screen } from "@testing-library/react-native";
 import { http, HttpResponse } from "msw";
-import { Linking } from "react-native";
+import { AppState, type AppStateStatus, Linking } from "react-native";
 import i18n from "../../i18n";
 import { cameraPermission } from "../../../test/camera";
 import { renderAt } from "../../../test/render";
@@ -138,8 +138,24 @@ describe("ScanScreen", () => {
 
     expect(await screen.findByRole("header", { name: "Camera access is off" })).toBeOnTheScreen();
     expect(screen.queryByTestId("camera")).not.toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("button", { name: "Open settings" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Open Settings" }));
     expect(openSettings).toHaveBeenCalled();
+  });
+
+  it("opens the camera when the reader comes back from Settings with access turned on", async () => {
+    const listeners: ((state: AppStateStatus) => void)[] = [];
+    jest.spyOn(AppState, "addEventListener").mockImplementation((_, listener) => {
+      listeners.push(listener);
+      return { remove: () => {} };
+    });
+    cameraPermission.denied();
+    await renderAt("/scan");
+    await screen.findByRole("button", { name: "Open Settings" });
+
+    cameraPermission.grantInSettings();
+    await act(async () => listeners.forEach((listener) => listener("active")));
+
+    expect(await screen.findByTestId("camera")).toBeOnTheScreen();
   });
 
   it("asks again when the system still allows it", async () => {

@@ -20,6 +20,10 @@ export const cameraPermission = {
     state.current = { ...DENIED, canAskAgain };
     state.answer = { ...DENIED, canAskAgain };
   },
+  grantInSettings() {
+    state.current = GRANTED;
+    state.answer = GRANTED;
+  },
   get requests() {
     return state.requests;
   },
@@ -38,7 +42,12 @@ export function useCameraPermissions() {
     setPermission(answer);
     return answer;
   };
-  return [permission, request, request] as const;
+  const get = async () => {
+    const current = { ...state.current, expires: "never" } as PermissionResponse;
+    setPermission(current);
+    return current;
+  };
+  return [permission, request, get] as const;
 }
 
 export function CameraView(props: CameraViewProps) {

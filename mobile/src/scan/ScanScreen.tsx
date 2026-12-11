@@ -2,7 +2,7 @@ import { CameraView, PermissionStatus, useCameraPermissions, type BarcodeScannin
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AccessibilityInfo, ActivityIndicator, Linking, View } from "react-native";
+import { AccessibilityInfo, ActivityIndicator, AppState, Linking, View } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { useIsbnLookup } from "../books/queries";
 import { Button } from "../ui/Button";
@@ -23,8 +23,21 @@ export function ScanScreen() {
 function CameraGate({ onIsbn }: { onIsbn: (isbn: string) => void }) {
   const { t } = useTranslation();
   const router = useRouter();
-  const [permission, requestPermission] = useCameraPermissions();
+  const [permission, requestPermission, getPermission] = useCameraPermissions();
   const undetermined = permission?.status === PermissionStatus.UNDETERMINED;
+  const denied = permission?.granted === false && !undetermined;
+
+  useEffect(() => {
+    if (!denied) {
+      return;
+    }
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active") {
+        getPermission();
+      }
+    });
+    return () => subscription.remove();
+  }, [denied, getPermission]);
 
   useEffect(() => {
     if (undetermined) {
