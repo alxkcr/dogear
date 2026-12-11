@@ -67,11 +67,12 @@ These steps run once, on the server and in the Cloudflare dashboard.
      s3.access-key=<access key id> s3.secret-key=<secret access key>
    ```
 
-6. **Add the role ID and a secret ID to the server's `.env`:**
+6. **Add the role ID and a secret ID to the server's `.env`**, next to the app's, and keep it `chmod 600`:
 
    ```sh
-   echo "BACKUP_VAULT_ROLE_ID=$(vault read -field=role_id auth/approle/role/dogear-backup/role-id)"
-   echo "BACKUP_VAULT_SECRET_ID=$(vault write -f -field=secret_id auth/approle/role/dogear-backup/secret-id)"
+   echo "BACKUP_VAULT_ROLE_ID=$(vault read -field=role_id auth/approle/role/dogear-backup/role-id)" >> .env
+   echo "BACKUP_VAULT_SECRET_ID=$(vault write -f -field=secret_id auth/approle/role/dogear-backup/secret-id)" >> .env
+   chmod 600 .env
    ```
 
 7. **Add the service** to the production Compose file:
@@ -80,6 +81,7 @@ These steps run once, on the server and in the Cloudflare dashboard.
    backup:
      build: deploy/backup
      restart: unless-stopped
+     stop_grace_period: 10m
      environment:
        VAULT_ADDR: http://vault:8200
        VAULT_ROLE_ID: ${BACKUP_VAULT_ROLE_ID}
@@ -99,9 +101,11 @@ These steps run once, on the server and in the Cloudflare dashboard.
    docker compose run --rm backup backup
    ```
 
+`stop_grace_period` lets a running backup finish when the container is stopped. Failures show only in the container's log (`docker compose logs backup`): nothing alerts yet, so check the bucket now and then. A Vault that is still sealed after a reboot fails every run until it is unsealed.
+
 ## Restoring
 
-Download the files to restore from the R2 dashboard (bucket `dogear-backups`, *Objects*), the newest `postgres/*.dump` and `vault/*.snap` unless you need an older state. Run the commands on the server from the folder with the production Compose file.
+Download the files to restore from the R2 dashboard (bucket `dogear-backups`, *Objects*), the newest `postgres/*.dump` and `vault/*.snap` unless you need an older state. Run the commands on the server from the folder with the production Compose file. The Vault commands assume the `vault` service sets `VAULT_ADDR=http://127.0.0.1:8200`, as the local Compose file does.
 
 ### Postgres
 
@@ -142,7 +146,7 @@ A Raft snapshot holds all of Vault's data, encrypted with the original cluster's
    ```
 
 3. Vault stays unsealed after the restore. If `vault status` shows it sealed, or after its next restart, unseal it with the original keys: `docker compose exec vault vault operator unseal`, once per key up to the threshold.
-4. Check that the secrets are back with the original root token: `vault kv get secret/dogear/app`. The AppRole role and secret IDs in `.env` are part of the snapshot and stay valid.
+4. Check that the secrets are back with the original root token: `docker compose exec -e VAULT_TOKEN=<original root token> vault vault kv get secret/dogear/app`. The AppRole role and secret IDs in `.env` are part of the snapshot and stay valid.
 5. Restart the app and the backup container: `docker compose restart app backup`.
 
 ## Tests
