@@ -2,7 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, ScrollView, View } from "react-native";
+import { Platform, Pressable, ScrollView, View } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { Button } from "../ui/Button";
 import { Icon } from "../ui/Icon";
@@ -174,7 +174,7 @@ const styles = StyleSheet.create((theme, runtime) => ({
     backgroundColor: theme.colors.background.canvas,
   },
   content: {
-    paddingTop: runtime.insets.top + theme.space.xs,
+    paddingTop: (Platform.OS === "ios" ? 0 : runtime.insets.top) + theme.space.xs,
     paddingHorizontal: theme.space.md,
     paddingBottom: runtime.insets.bottom + theme.space.xl,
     gap: theme.space.lg,

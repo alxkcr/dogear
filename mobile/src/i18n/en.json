@@ -172,7 +172,7 @@
     },
     "problem": {
       "invalidCredentials": "That email and password don’t match. Check them, or reset your password.",
-      "existingAccount": "Couldn’t log in with this email and password. If you already have an account, log in or reset your password.",
+      "existingAccount": "Couldn’t create an account with this email. If you already have one, log in or reset your password.",
       "tooManyAttempts_one": "Too many attempts. Try again in {{count}} minute.",
       "tooManyAttempts_other": "Too many attempts. Try again in {{count}} minutes.",
       "tooManyAttemptsLater": "Too many attempts. Wait a few minutes and try again.",

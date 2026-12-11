@@ -172,7 +172,7 @@
     },
     "problem": {
       "invalidCredentials": "E-Mail-Adresse und Passwort passen nicht zusammen. Prüf beides oder setz dein Passwort zurück.",
-      "existingAccount": "Mit dieser E-Mail-Adresse und diesem Passwort klappt die Anmeldung nicht. Hast du schon ein Konto, melde dich an oder setz dein Passwort zurück.",
+      "existingAccount": "Mit dieser E-Mail-Adresse lässt sich kein Konto anlegen. Hast du schon eins, melde dich an oder setz dein Passwort zurück.",
       "tooManyAttempts_one": "Zu viele Versuche. Versuch es in {{count}} Minute noch einmal.",
       "tooManyAttempts_other": "Zu viele Versuche. Versuch es in {{count}} Minuten noch einmal.",
       "tooManyAttemptsLater": "Zu viele Versuche. Warte ein paar Minuten und versuch es dann noch einmal.",

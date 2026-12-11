@@ -7,6 +7,7 @@ import { StateMessage } from "../ui/StateMessage";
 import { Text } from "../ui/Text";
 import { useShowAfterDelay } from "../ui/useShowAfterDelay";
 import { useProfile } from "./account";
+import { formText, problemFromError } from "./problems";
 import { session } from "./session";
 import { useSessionStatus } from "./SessionProvider";
 import { SignInInvite } from "./SignInInvite";
@@ -31,7 +32,7 @@ function Account() {
         <StateMessage
           tone="error"
           title={t("account.error")}
-          body={t("auth.problem.offline")}
+          body={formText(t, problemFromError(profile.error).form) ?? t("auth.problem.unexpected")}
           action={
             <View style={styles.actions}>
               <Button label={t("common.retry")} onPress={() => profile.refetch()} />
