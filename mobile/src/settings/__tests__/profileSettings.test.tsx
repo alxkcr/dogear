@@ -323,6 +323,18 @@ describe("deleting the account", () => {
     expect(peekSecureStore("dogear.session")).not.toBeNull();
   });
 
+  it("still leads to deleting the account when the profile doesn’t load", async () => {
+    server.use(http.get(`${API}/me`, () => failWith(500)));
+    const deletions = serveDeletion();
+    await signedInAt("/profile");
+
+    await fireEvent.press(await screen.findByRole("link", { name: "Delete account" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Delete account" }));
+
+    expect(await screen.findByRole("header", { name: "Account deleted" })).toBeOnTheScreen();
+    expect(deletions).toEqual(["Bearer access-1"]);
+  });
+
   it("invites a guest to log in instead of offering to delete anything", async () => {
     await renderAt("/delete-account");
 

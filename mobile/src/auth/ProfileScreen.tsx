@@ -28,6 +28,7 @@ function Account() {
   const { t } = useTranslation();
   const profile = useProfile();
   const logOut = <Button kind="secondary" label={t("account.logOut")} onPress={() => session.signOut()} />;
+  const deleteAccount = <SettingsRow tone="error" label={t("settings.deleteAccount")} href="/delete-account" />;
 
   if (profile.isError) {
     return (
@@ -43,6 +44,7 @@ function Account() {
             </View>
           }
         />
+        {deleteAccount}
         <About />
       </Screen>
     );
@@ -65,13 +67,13 @@ function Account() {
             </View>
             <PublicProfileSwitch profile={data} />
             {logOut}
+            {deleteAccount}
           </>
         ) : (
           <Loading />
         )}
         <View style={styles.footer}>
           <About />
-          {data ? <SettingsRow tone="error" label={t("settings.deleteAccount")} href="/delete-account" /> : null}
         </View>
       </ScrollView>
     </Screen>
