@@ -1,7 +1,12 @@
-import { Link, type Href } from "expo-router";
-import { Pressable } from "react-native";
+import { useRouter, type Href } from "expo-router";
+import { Pressable, type PressableProps } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { Text } from "./Text";
+
+export function LinkPressable({ href, ...props }: PressableProps & { href: Href }) {
+  const router = useRouter();
+  return <Pressable accessibilityRole="link" onPress={() => router.push(href)} {...props} />;
+}
 
 type Props = {
   label: string;
@@ -10,29 +15,25 @@ type Props = {
 
 export function TextLink({ label, href }: Props) {
   return (
-    <Link href={href} asChild>
-      <Pressable accessibilityRole="link" accessibilityLabel={label} style={styles.textLink}>
-        {({ pressed }) => (
-          <Text variant="callout" style={[styles.textLabel, pressed && styles.pressed]}>
-            {label}
-          </Text>
-        )}
-      </Pressable>
-    </Link>
+    <LinkPressable href={href} accessibilityLabel={label} style={styles.textLink}>
+      {({ pressed }) => (
+        <Text variant="callout" style={[styles.textLabel, pressed && styles.pressed]}>
+          {label}
+        </Text>
+      )}
+    </LinkPressable>
   );
 }
 
 export function ChipLink({ label, href }: Props) {
   return (
-    <Link href={href} asChild>
-      <Pressable
-        accessibilityRole="link"
-        accessibilityLabel={label}
-        style={({ pressed }) => [styles.chip, pressed && styles.chipPressed]}
-      >
-        <Text variant="callout">{label}</Text>
-      </Pressable>
-    </Link>
+    <LinkPressable
+      href={href}
+      accessibilityLabel={label}
+      style={({ pressed }) => [styles.chip, pressed && styles.chipPressed]}
+    >
+      <Text variant="callout">{label}</Text>
+    </LinkPressable>
   );
 }
 

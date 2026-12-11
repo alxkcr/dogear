@@ -1,8 +1,8 @@
-import { Link } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { Cover } from "../ui/Cover";
+import { LinkPressable } from "../ui/Links";
 import { Icon } from "../ui/Icon";
 import { Text } from "../ui/Text";
 import { bookHref, byline as formatByline, formatRating } from "./format";
@@ -37,13 +37,8 @@ export function BookRow({ book }: { book: RowBook }) {
     .join(", ");
   const href = bookHref(book);
 
-  const row = (
-    <Pressable
-      accessibilityRole={href ? "link" : undefined}
-      accessibilityLabel={label}
-      disabled={!href}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
-    >
+  const content = (
+    <>
       <Cover title={title} size="row" uri={book.cover?.medium} />
       <View style={styles.body}>
         <Text variant="title3">{title}</Text>
@@ -69,15 +64,21 @@ export function BookRow({ book }: { book: RowBook }) {
           </View>
         ) : null}
       </View>
-    </Pressable>
+    </>
   );
 
   return href ? (
-    <Link href={href} asChild>
-      {row}
-    </Link>
+    <LinkPressable
+      href={href}
+      accessibilityLabel={label}
+      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+    >
+      {content}
+    </LinkPressable>
   ) : (
-    row
+    <View accessible accessibilityLabel={label} style={styles.row}>
+      {content}
+    </View>
   );
 }
 
