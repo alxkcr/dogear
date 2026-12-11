@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AccessibilityInfo, ActivityIndicator, Linking, View } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
-import { NotFoundError, useIsbnLookup } from "../books/queries";
+import { useIsbnLookup } from "../books/queries";
 import { Button } from "../ui/Button";
 import { Page } from "../ui/Page";
 import { StateMessage } from "../ui/StateMessage";
@@ -105,8 +105,8 @@ function Lookup({ isbn, onScanAgain }: { isbn: string; onScanAgain: () => void }
     }
   }, [lookup.data, router]);
 
-  if (lookup.isError) {
-    return lookup.error instanceof NotFoundError ? (
+  if (lookup.data === null) {
+    return (
       <StateMessage
         title={t("scan.notFoundTitle", { isbn })}
         body={t("scan.notFoundBody")}
@@ -117,7 +117,10 @@ function Lookup({ isbn, onScanAgain }: { isbn: string; onScanAgain: () => void }
           </View>
         }
       />
-    ) : (
+    );
+  }
+  if (lookup.isError) {
+    return (
       <StateMessage
         tone="error"
         title={t("scan.errorTitle")}

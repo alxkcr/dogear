@@ -60,12 +60,16 @@ export function useIsbnLookup(isbn: string) {
   return useQuery({
     queryKey: ["isbn", isbn],
     queryFn: async ({ signal }) => {
-      const found = unwrap(await api.GET("/api/v1/books/isbn/{isbn}", { params: { path: { isbn } }, signal }));
-      if (!found.book?.id) {
-        throw new NotFoundError();
+      const result = await api.GET("/api/v1/books/isbn/{isbn}", { params: { path: { isbn } }, signal });
+      if (result.response.status === 404) {
+        return null;
       }
-      queryClient.setQueryData(["books", found.book.id], found.book);
-      return found.book.id;
+      const book = unwrap(result).book;
+      if (!book?.id) {
+        return null;
+      }
+      queryClient.setQueryData(["books", book.id], book);
+      return book.id;
     },
   });
 }
