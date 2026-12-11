@@ -322,6 +322,13 @@ describe("deleting the account", () => {
     expect(screen.getByRole("button", { name: "Konto behalten" })).toBeOnTheScreen();
     expect(peekSecureStore("dogear.session")).not.toBeNull();
   });
+
+  it("invites a guest to log in instead of offering to delete anything", async () => {
+    await renderAt("/delete-account");
+
+    expect(await screen.findByText("Your reading, saved")).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Delete account" })).toBeNull();
+  });
 });
 
 describe("about Dogear", () => {

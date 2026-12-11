@@ -1,10 +1,11 @@
 import { useMutation } from "@tanstack/react-query";
-import { useRouter } from "expo-router";
+import { Redirect, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { AccessibilityInfo, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { deleteAccount, useProfile } from "../auth/account";
 import { formText, problemFromError } from "../auth/problems";
+import { useSessionStatus } from "../auth/SessionProvider";
 import { Button } from "../ui/Button";
 import { Notice } from "../ui/Notice";
 import { Text } from "../ui/Text";
@@ -13,6 +14,7 @@ import { SettingsPage } from "./SettingsPage";
 export function DeleteAccountScreen() {
   const { t } = useTranslation();
   const router = useRouter();
+  const status = useSessionStatus();
   const profile = useProfile();
   const remove = useMutation({
     mutationFn: deleteAccount,
@@ -26,6 +28,10 @@ export function DeleteAccountScreen() {
         <Button label={t("common.searchBooks")} onPress={() => router.dismissTo("/search")} />
       </SettingsPage>
     );
+  }
+
+  if (status === "signedOut" && remove.isIdle) {
+    return <Redirect href="/profile" />;
   }
 
   return (
