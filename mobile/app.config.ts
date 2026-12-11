@@ -21,6 +21,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     buildNumber: String(release.buildNumber),
     supportsTablet: false,
     config: { usesNonExemptEncryption: false },
+    infoPlist: { CFBundleAllowMixedLocalizations: true },
   },
   android: {
     package: "com.usedogear.app",
