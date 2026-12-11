@@ -50,7 +50,7 @@ dogear:
       open-library-search: 10m
   mail:
     from: noreply@usedogear.com
-    link-base-url: http://localhost:8080
+    link-base-url: http://localhost:4321
   covers:
     public-base-url: http://localhost:9000/dogear-covers
     storage:

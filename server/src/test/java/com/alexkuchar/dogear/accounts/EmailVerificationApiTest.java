@@ -3,9 +3,11 @@ package com.alexkuchar.dogear.accounts;
 import com.alexkuchar.dogear.ApiTest;
 import com.alexkuchar.dogear.Mailpit;
 import com.alexkuchar.dogear.MutableClock;
+import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 import java.net.URI;
 import java.time.Duration;
+import java.util.Map;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,6 +16,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import static io.restassured.RestAssured.given;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.hasItem;
 
 class EmailVerificationApiTest extends ApiTest {
 
@@ -29,7 +32,7 @@ class EmailVerificationApiTest extends ApiTest {
     private MutableClock clock;
 
     @Test
-    void registrationSendsAVerificationLinkThatVerifiesTheEmail() {
+    void registrationSendsAWebsiteLinkWhoseTokenVerifiesTheEmail() {
         var email = uniqueEmail();
         registerUser(email);
 
@@ -37,12 +40,27 @@ class EmailVerificationApiTest extends ApiTest {
 
         assertThat(message.from()).isEqualTo("noreply@usedogear.com");
         assertThat(message.to()).containsExactly(email);
+        assertThat(linkIn(message).toString()).startsWith("https://dogear.test/verify-email?token=");
         assertThat(isVerified(email)).isFalse();
 
-        follow(linkIn(message))
+        redeem(linkIn(message))
                 .then().statusCode(200)
                 .body("message", equalTo("Your email address is verified."));
 
+        assertThat(isVerified(email)).isTrue();
+    }
+
+    @Test
+    void requestingTheTokenWithGetVerifiesNothingAndLeavesTheLinkUsable() {
+        var email = uniqueEmail();
+        registerUser(email);
+        var link = linkIn(mailpit.awaitMessageTo(email));
+
+        given().queryParam("token", tokenIn(link)).when().get("/api/v1/auth/verify-email")
+                .then().statusCode(401);
+
+        assertThat(isVerified(email)).isFalse();
+        redeem(link).then().statusCode(200);
         assertThat(isVerified(email)).isTrue();
     }
 
@@ -51,9 +69,9 @@ class EmailVerificationApiTest extends ApiTest {
         var email = uniqueEmail();
         registerUser(email);
         var link = linkIn(mailpit.awaitMessageTo(email));
-        follow(link).then().statusCode(200);
+        redeem(link).then().statusCode(200);
 
-        assertInvalidLink(follow(link));
+        assertInvalidLink(redeem(link));
     }
 
     @Test
@@ -64,7 +82,7 @@ class EmailVerificationApiTest extends ApiTest {
 
         clock.advance(Duration.ofHours(24).minusSeconds(5));
 
-        follow(link).then().statusCode(200);
+        redeem(link).then().statusCode(200);
         assertThat(isVerified(email)).isTrue();
     }
 
@@ -76,27 +94,29 @@ class EmailVerificationApiTest extends ApiTest {
 
         clock.advance(Duration.ofHours(24).plusSeconds(1));
 
-        assertInvalidLink(follow(link));
+        assertInvalidLink(redeem(link));
         assertThat(isVerified(email)).isFalse();
     }
 
     @Test
     void rejectsUnknownToken() {
-        assertInvalidLink(given().queryParam("token", "not-a-real-token").when().get("/api/v1/auth/verify-email"));
+        assertInvalidLink(redeem("not-a-real-token"));
     }
 
     @Test
     void rejectsMissingToken() {
-        given().when().get("/api/v1/auth/verify-email")
+        given().contentType(ContentType.JSON).body(Map.of())
+                .when().post("/api/v1/auth/verify-email")
                 .then().statusCode(400)
-                .contentType("application/problem+json");
+                .contentType("application/problem+json")
+                .body("errors.field", hasItem("token"));
     }
 
     @Test
     void storesOnlyAHashOfTheToken() {
         var email = uniqueEmail();
         registerUser(email);
-        var token = linkIn(mailpit.awaitMessageTo(email)).getRawQuery().replaceFirst("^token=", "");
+        var token = tokenIn(linkIn(mailpit.awaitMessageTo(email)));
 
         var stored = jdbc.sql("""
                         SELECT t.token_hash FROM email_verification_tokens t JOIN users u ON u.id = t.user_id
@@ -123,8 +143,17 @@ class EmailVerificationApiTest extends ApiTest {
         return URI.create(matcher.group());
     }
 
-    static Response follow(URI link) {
-        return given().urlEncodingEnabled(false).when().get(link.getRawPath() + "?" + link.getRawQuery());
+    static Response redeem(URI link) {
+        return redeem(tokenIn(link));
+    }
+
+    private static Response redeem(String token) {
+        return given().contentType(ContentType.JSON).body(Map.of("token", token))
+                .when().post("/api/v1/auth/verify-email");
+    }
+
+    private static String tokenIn(URI link) {
+        return link.getRawQuery().replaceFirst("^token=", "");
     }
 
     static void assertInvalidLink(Response response) {
