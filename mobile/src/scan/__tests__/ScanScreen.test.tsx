@@ -59,6 +59,25 @@ describe("ScanScreen", () => {
     expect(await screen.findByRole("header", { name: "Dune" })).toBeOnTheScreen();
   });
 
+  it("says it is looking up while the book is fetched from Open Library, then opens it", async () => {
+    let imported: () => void = () => {};
+    const importing = new Promise<void>((resolve) => (imported = resolve));
+    serveLookup(DUNE_ISBN, () => HttpResponse.json({}));
+    server.use(
+      http.get(`${API}/books/isbn/:isbn`, async () => {
+        await importing;
+        return HttpResponse.json({ isbn: DUNE_ISBN, book: dune, edition: { isbn13: DUNE_ISBN } });
+      }),
+    );
+    await renderAt("/scan");
+
+    await scan(DUNE_ISBN);
+
+    expect(await screen.findByText("Looking up ISBN 9780441172719", {}, { timeout: 2000 })).toBeOnTheScreen();
+    imported();
+    expect(await screen.findByRole("header", { name: "Dune" })).toBeOnTheScreen();
+  });
+
   it("says when no book has the scanned ISBN and lets the reader scan again", async () => {
     const lookups = serveLookup(DUNE_ISBN, () => HttpResponse.json({}, { status: 404 }));
     await renderAt("/scan");
@@ -153,5 +172,16 @@ describe("ScanScreen", () => {
 
     expect(await screen.findByRole("header", { name: "Kein Buch mit der ISBN 9780441172719" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Erneut scannen" })).toBeOnTheScreen();
+  });
+
+  it("speaks German when the lookup fails", async () => {
+    serveLookup(DUNE_ISBN, () => HttpResponse.json({}, { status: 503 }));
+    await act(() => i18n.changeLanguage("de"));
+    await renderAt("/scan");
+
+    await scan(DUNE_ISBN);
+
+    expect(await screen.findByRole("header", { name: "ISBN konnte nicht gesucht werden" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Noch einmal versuchen" })).toBeOnTheScreen();
   });
 });
