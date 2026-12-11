@@ -13,7 +13,7 @@ export function Cover({ title, size, uri }: Props) {
   const [failed, setFailed] = useState(false);
   styles.useVariants({ size });
   return (
-    <View style={styles.cover} accessible={false} importantForAccessibility="no-hide-descendants">
+    <View style={styles.cover} aria-hidden>
       <View style={styles.spine} />
       <Text variant={size === "detail" ? "title3" : "caption"} numberOfLines={4} allowFontScaling={false} style={styles.title}>
         {title}
