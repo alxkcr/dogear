@@ -32,6 +32,12 @@ class GuestCatalogAccessApiTest extends ApiTest {
     }
 
     @Test
+    void guestReachesIsbnAndOpenLibraryLookups() {
+        given().when().get("/api/v1/books/isbn/{isbn}", "not-an-isbn").then().statusCode(400);
+        given().when().get("/api/v1/books/open-library/works/{workId}", "not-a-work").then().statusCode(400);
+    }
+
+    @Test
     void guestStillNeedsAnAccountForPersonalAndAdminRoutes() {
         given().when().get("/api/v1/me/reading").then().statusCode(401);
         given().when().get("/api/v1/me/shelf").then().statusCode(401);
