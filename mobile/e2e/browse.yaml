@@ -1,0 +1,20 @@
+appId: com.usedogear.app
+name: A guest opens a book from search, then its author
+---
+- launchApp:
+    clearState: true
+- tapOn: "Search books"
+- inputText: "dune"
+- extendedWaitUntil:
+    visible: "Dune, Frank Herbert.*"
+    timeout: 10000
+- tapOn: "Dune, Frank Herbert.*"
+- extendedWaitUntil:
+    visible: "Editions"
+    timeout: 10000
+- assertVisible: "Frank Herbert"
+- tapOn: "Frank Herbert"
+- extendedWaitUntil:
+    visible: "Books"
+    timeout: 10000
+- assertVisible: "Dune, Frank Herbert.*"

@@ -1,4 +1,10 @@
 {
+  "common": {
+    "retry": "Noch einmal versuchen",
+    "searchBooks": "Bücher suchen",
+    "loadingBooks": "Bücher werden geladen",
+    "loadMoreError": "Weitere Bücher konnten nicht geladen werden."
+  },
   "tabs": {
     "reading": "Lesen",
     "search": "Suche",
@@ -40,17 +46,58 @@
     "clearFilters": "Filter zurücksetzen",
     "errorTitle": "Suche fehlgeschlagen",
     "errorBody": "Prüf deine Verbindung und versuch es noch einmal.",
-    "loadMoreError": "Weitere Bücher konnten nicht geladen werden.",
-    "retry": "Noch einmal versuchen",
     "openLibrary": "Aus Open Library",
-    "rating_one": "Bewertet mit {{rating}} aus {{count}} Rezension",
-    "rating_other": "Bewertet mit {{rating}} aus {{count}} Rezensionen",
     "genre": "Genre",
     "language": "Sprache",
     "anyGenre": "Alle Genres",
     "anyLanguage": "Alle Sprachen",
     "filterHint": "Öffnet eine Liste zur Auswahl",
     "close": "Schließen"
+  },
+  "book": {
+    "loading": "Buch wird geladen",
+    "importing": "Das Buch wird aus Open Library geholt. Das kann ein paar Sekunden dauern.",
+    "notFoundTitle": "Buch nicht gefunden",
+    "notFoundBody": "Es ist weder im Katalog noch bei Open Library. Such stattdessen nach dem Titel.",
+    "errorTitle": "Buch konnte nicht geladen werden",
+    "errorBody": "Prüf deine Verbindung und versuch es noch einmal.",
+    "firstPublished": "Erstmals erschienen {{year}}",
+    "rating_one": "Bewertet mit {{rating}} aus {{count}} Rezension",
+    "rating_other": "Bewertet mit {{rating}} aus {{count}} Rezensionen",
+    "reviews_one": "{{count}} Rezension",
+    "reviews_other": "{{count}} Rezensionen",
+    "noReviews": "Noch keine Rezensionen",
+    "genres": "Genres",
+    "subjects": "Schlagwörter",
+    "editions": "Ausgaben",
+    "editionsEmpty": "Noch keine Ausgaben verzeichnet.",
+    "editionsError": "Ausgaben konnten nicht geladen werden.",
+    "showMoreEditions": "Weitere Ausgaben zeigen",
+    "pages_one": "{{count}} Seite",
+    "pages_other": "{{count}} Seiten",
+    "isbn": "ISBN {{isbn}}",
+    "unknownPublisher": "Verlag unbekannt"
+  },
+  "author": {
+    "loading": "Autorenseite wird geladen",
+    "books": "Bücher",
+    "booksEmpty": "Von {{name}} sind noch keine Bücher im Katalog.",
+    "booksError": "Bücher konnten nicht geladen werden.",
+    "notFoundTitle": "Autorenseite nicht gefunden",
+    "notFoundBody": "Such stattdessen nach dem Titel eines Buchs.",
+    "errorTitle": "Autorenseite konnte nicht geladen werden",
+    "errorBody": "Prüf deine Verbindung und versuch es noch einmal.",
+    "born": "Geboren {{date}}",
+    "lived": "{{birth}} – {{death}}"
+  },
+  "genre": {
+    "count_one": "{{count}} Buch",
+    "count_other": "{{count}} Bücher",
+    "emptyTitle": "Noch keine Bücher in diesem Genre",
+    "emptyBody": "Such nach einem Titel, um weitere Bücher zu finden.",
+    "notFoundTitle": "Dieses Genre gibt es nicht",
+    "notFoundBody": "Wähl eins auf einer Buchseite oder in den Suchfiltern aus.",
+    "errorTitle": "Bücher konnten nicht geladen werden"
   },
   "genres": {
     "FANTASY": "Fantasy",

@@ -1,9 +1,8 @@
 import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { http, HttpResponse } from "msw";
 import i18n from "../../i18n";
-import { renderWithClient } from "../../../test/render";
+import { renderAt } from "../../../test/render";
 import { server } from "../../../test/server";
-import { SearchScreen } from "../SearchScreen";
 import { TYPING_PAUSE_MS } from "../useBookSearch";
 
 const SEARCH_URL = "http://api.test/api/v1/books/search";
@@ -67,14 +66,14 @@ async function chooseGenre(genre: string) {
 
 describe("SearchScreen", () => {
   it("invites a guest to search before anything is typed", async () => {
-    await renderWithClient(<SearchScreen />);
+    await renderAt("/search");
 
     expect(screen.getByText("Find a book")).toBeOnTheScreen();
   });
 
   it("shows matching books after a typing pause and marks Open Library results", async () => {
     recordSearches();
-    await renderWithClient(<SearchScreen />);
+    await renderAt("/search");
 
     await type("dune");
 
@@ -85,7 +84,7 @@ describe("SearchScreen", () => {
 
   it("sends one request for a burst of keystrokes", async () => {
     const requests = recordSearches();
-    await renderWithClient(<SearchScreen />);
+    await renderAt("/search");
 
     await type("d");
     await type("du");
@@ -99,7 +98,7 @@ describe("SearchScreen", () => {
   it("keeps the previous results visible while the next ones load", async () => {
     const emma = gate();
     const requests = recordSearches({ emma });
-    await renderWithClient(<SearchScreen />);
+    await renderAt("/search");
     await type("dune");
     await screen.findByLabelText("Dune, Frank Herbert");
 
@@ -117,7 +116,7 @@ describe("SearchScreen", () => {
   it("never lets a late answer to an older query replace newer results", async () => {
     const dune = gate();
     const requests = recordSearches({ dune });
-    await renderWithClient(<SearchScreen />);
+    await renderAt("/search");
 
     await type("dune");
     await waitFor(() => expect(requests).toHaveLength(1));
@@ -135,7 +134,7 @@ describe("SearchScreen", () => {
 
   it("applies a filter change without waiting for a typing pause", async () => {
     const requests = recordSearches();
-    await renderWithClient(<SearchScreen />);
+    await renderAt("/search");
 
     const chosenAt = Date.now();
     await chooseGenre("Fantasy");
@@ -150,7 +149,7 @@ describe("SearchScreen", () => {
   it("shows a loading placeholder when the first answer is slow", async () => {
     const dune = gate();
     recordSearches({ dune });
-    await renderWithClient(<SearchScreen />);
+    await renderAt("/search");
 
     await type("dune");
 
@@ -163,7 +162,7 @@ describe("SearchScreen", () => {
 
   it("says so when nothing matches", async () => {
     recordSearches();
-    await renderWithClient(<SearchScreen />);
+    await renderAt("/search");
 
     await type("zzz");
 
@@ -172,7 +171,7 @@ describe("SearchScreen", () => {
 
   it("offers to clear filters when nothing matches them", async () => {
     const requests = recordSearches();
-    await renderWithClient(<SearchScreen />);
+    await renderAt("/search");
     await type("zzz");
     await screen.findByText("No books match “zzz”");
     await chooseGenre("Fantasy");
@@ -191,7 +190,7 @@ describe("SearchScreen", () => {
         fail ? new HttpResponse(null, { status: 503 }) : HttpResponse.json(page(matching("dune"))),
       ),
     );
-    await renderWithClient(<SearchScreen />);
+    await renderAt("/search");
     await type("dune");
     expect(await screen.findByText("Couldn’t search books")).toBeOnTheScreen();
 
@@ -203,7 +202,7 @@ describe("SearchScreen", () => {
 
   it("returns to the invitation when the search is cleared", async () => {
     recordSearches();
-    await renderWithClient(<SearchScreen />);
+    await renderAt("/search");
     await type("dune");
     await screen.findByLabelText("Dune, Frank Herbert");
 
@@ -217,7 +216,7 @@ describe("SearchScreen", () => {
       await i18n.changeLanguage("de");
     });
     recordSearches();
-    await renderWithClient(<SearchScreen />);
+    await renderAt("/search");
 
     await type("zzz", "Bücher suchen");
 

@@ -9,8 +9,8 @@ import { StateMessage } from "../ui/StateMessage";
 import { Text } from "../ui/Text";
 import { FilterChip } from "./FilterChip";
 import { GENRES, LANGUAGES, type BookLanguage } from "./filters";
-import { ResultRow } from "./ResultRow";
-import { SearchSkeleton } from "./SearchSkeleton";
+import { BookRow } from "../books/BookRow";
+import { ListSkeleton } from "../ui/ListSkeleton";
 import { useBookSearch, type Genre } from "./useBookSearch";
 
 export function SearchScreen() {
@@ -97,7 +97,7 @@ function Results({ search, filtered, onClearFilters }: ResultsProps) {
     return <StateMessage title={t("search.idleTitle")} body={t("search.idleBody")} />;
   }
   if (search.isPending) {
-    return <SearchSkeleton label={t("search.loading")} />;
+    return <ListSkeleton label={t("search.loading")} />;
   }
   if (search.isError && search.results.length === 0) {
     return (
@@ -105,7 +105,7 @@ function Results({ search, filtered, onClearFilters }: ResultsProps) {
         tone="error"
         title={t("search.errorTitle")}
         body={t("search.errorBody")}
-        action={<Button kind="secondary" label={t("search.retry")} onPress={() => search.refetch()} />}
+        action={<Button kind="secondary" label={t("common.retry")} onPress={() => search.refetch()} />}
       />
     );
   }
@@ -125,7 +125,7 @@ function Results({ search, filtered, onClearFilters }: ResultsProps) {
     <FlatList
       data={search.results}
       keyExtractor={(book, index) => book.id ?? book.openLibraryKey ?? String(index)}
-      renderItem={({ item }) => <ResultRow book={item} />}
+      renderItem={({ item }) => <BookRow book={item} />}
       keyboardDismissMode="on-drag"
       keyboardShouldPersistTaps="handled"
       onEndReachedThreshold={0.5}
@@ -141,8 +141,8 @@ function Results({ search, filtered, onClearFilters }: ResultsProps) {
           </View>
         ) : search.isFetchNextPageError ? (
           <View style={styles.footer}>
-            <Text tone="secondary">{t("search.loadMoreError")}</Text>
-            <Button kind="secondary" label={t("search.retry")} onPress={() => search.fetchNextPage()} />
+            <Text tone="secondary">{t("common.loadMoreError")}</Text>
+            <Button kind="secondary" label={t("common.retry")} onPress={() => search.fetchNextPage()} />
           </View>
         ) : undefined
       }

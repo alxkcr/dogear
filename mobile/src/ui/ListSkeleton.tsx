@@ -1,16 +1,11 @@
-import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
+import { useShowAfterDelay } from "./useShowAfterDelay";
 
-const SHOW_AFTER_MS = 1000;
 const ROWS = [0.7, 0.55, 0.65, 0.5];
 
-export function SearchSkeleton({ label }: { label: string }) {
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    const timer = setTimeout(() => setVisible(true), SHOW_AFTER_MS);
-    return () => clearTimeout(timer);
-  }, []);
+export function ListSkeleton({ label }: { label: string }) {
+  const visible = useShowAfterDelay();
 
   if (!visible) {
     return null;
