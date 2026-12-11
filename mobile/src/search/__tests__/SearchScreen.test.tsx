@@ -147,6 +147,20 @@ describe("SearchScreen", () => {
     expect(await screen.findByLabelText("Dune, Frank Herbert")).toBeOnTheScreen();
   });
 
+  it("shows a loading placeholder when the first answer is slow", async () => {
+    const dune = gate();
+    recordSearches({ dune });
+    await renderWithClient(<SearchScreen />);
+
+    await type("dune");
+
+    expect(
+      await screen.findByRole("progressbar", { name: "Searching books" }, { timeout: 2000 }),
+    ).toBeOnTheScreen();
+    await act(async () => dune.open());
+    expect(await screen.findByLabelText("Dune, Frank Herbert")).toBeOnTheScreen();
+  });
+
   it("says so when nothing matches", async () => {
     recordSearches();
     await renderWithClient(<SearchScreen />);
