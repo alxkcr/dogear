@@ -38,16 +38,16 @@ The app's Vault client, at startup and afterwards, uses the JVM's default trust 
 
 ## Production setup
 
-These steps run once, on the server, with an admin token. The two files they use live in [`server/deploy/vault/`](../server/deploy/vault).
+These steps run once, on the server, with an admin token. The files they use live in [`server/deploy/vault/`](../server/deploy/vault).
 
 1. **Initialize and unseal** Vault with integrated Raft storage. Keep the unseal keys and the root token in the password manager, never on the server.
-2. **Create the policy and the AppRole:**
+2. **Create the policies and the AppRoles:**
 
    ```sh
    server/deploy/vault/setup-approle.sh
    ```
 
-   The script enables KV v2 at `secret/` and the AppRole auth method if they are missing. It writes the policy `dogear-app` from [`dogear-app-policy.hcl`](../server/deploy/vault/dogear-app-policy.hcl) and creates the role `dogear` bound to it. It is safe to run again.
+   The script enables KV v2 at `secret/` and the AppRole auth method if they are missing. It writes the policy `dogear-app` from [`dogear-app-policy.hcl`](../server/deploy/vault/dogear-app-policy.hcl) and creates the role `dogear` bound to it. It also creates the role `dogear-backup` for the nightly backup, with its own policy ([backups](backups.md)). It is safe to run again.
 
    The policy grants `read` on `secret/data/dogear/*` and nothing else: the app can read its secrets but cannot list, write, delete or read version metadata.
 
@@ -80,4 +80,6 @@ These steps run once, on the server, with an admin token. The two files they use
 
 ## Tests
 
-Only `VaultSecretsApiTest` uses Vault. It starts a Testcontainers Vault, runs `setup-approle.sh` and the policy from `server/deploy/vault/`, and starts the app with the `prod` profile. It checks that secrets resolve through AppRole, that readiness follows Vault's seal state, and that startup waits for an unseal and gives up after the timeout.
+`VaultSecretsApiTest` is the app's Vault test. It starts a Testcontainers Vault, runs `setup-approle.sh` and the policy from `server/deploy/vault/`, and starts the app with the `prod` profile. It checks that secrets resolve through AppRole, that readiness follows Vault's seal state, and that startup waits for an unseal and gives up after the timeout.
+
+`BackupApiTest` also runs `setup-approle.sh`, against a Vault with Raft storage ([backups](backups.md#tests)).
