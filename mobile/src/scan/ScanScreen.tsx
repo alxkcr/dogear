@@ -138,7 +138,7 @@ function Lookup({ isbn, onScanAgain }: { isbn: string; onScanAgain: () => void }
         body={t("scan.errorBody")}
         action={
           <View style={styles.actions}>
-            <Button kind="secondary" label={t("common.retry")} onPress={() => lookup.refetch()} />
+            <Button label={t("common.retry")} onPress={() => lookup.refetch()} />
             <Button kind="secondary" label={t("scan.scanAgain")} onPress={onScanAgain} />
           </View>
         }

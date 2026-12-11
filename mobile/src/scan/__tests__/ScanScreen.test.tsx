@@ -216,7 +216,7 @@ describe("ScanScreen", () => {
 
     await scan(DUNE_ISBN);
 
-    expect(await screen.findByRole("header", { name: "ISBN konnte nicht gesucht werden" })).toBeOnTheScreen();
+    expect(await screen.findByRole("header", { name: "ISBN konnte nicht nachgeschlagen werden" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Noch einmal versuchen" })).toBeOnTheScreen();
   });
 });
