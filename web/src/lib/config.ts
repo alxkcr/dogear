@@ -17,6 +17,18 @@ export function storeUrls() {
   };
 }
 
+export const appId = "com.usedogear.app";
+
+export function appLinkIdentity() {
+  return {
+    appleTeamId: process.env.APPLE_TEAM_ID?.trim() || "[APPLE_TEAM_ID]",
+    androidCertificateFingerprints: (process.env.ANDROID_SHA256_CERT_FINGERPRINTS ?? "")
+      .split(",")
+      .map((fingerprint) => fingerprint.trim())
+      .filter(Boolean),
+  };
+}
+
 export interface Operator {
   name: string;
   street: string;

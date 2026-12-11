@@ -1,5 +1,5 @@
 import { spawn, type ChildProcess } from "node:child_process";
-import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import { createServer, request, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { fileURLToPath } from "node:url";
 
@@ -51,6 +51,8 @@ export async function startFakeApi(): Promise<FakeApi> {
 
 export interface Site {
   get(path: string, headers?: Record<string, string>): Promise<Response>;
+  submit(path: string, form: Record<string, string>, from?: string): Promise<Response>;
+  submitBehindProxy(publicOrigin: string, path: string, form: Record<string, string>): Promise<{ status: number }>;
   close(): Promise<void>;
 }
 
@@ -66,6 +68,37 @@ export async function startSite(env: Record<string, string>): Promise<Site> {
   await waitUntilServing(origin, child);
   return {
     get: (path, headers = {}) => fetch(origin + path, { headers, redirect: "manual" }),
+    submit: (path, form, from = `http://localhost:${port}`) =>
+      fetch(origin + path, {
+        method: "POST",
+        headers: { Origin: from },
+        body: new URLSearchParams(form),
+        redirect: "manual",
+      }),
+    submitBehindProxy: (publicOrigin, path, form) =>
+      new Promise((resolve, reject) => {
+        const body = new URLSearchParams(form).toString();
+        const { host, protocol } = new URL(publicOrigin);
+        const forwarded = request(
+          origin + path,
+          {
+            method: "POST",
+            headers: {
+              Host: host,
+              "X-Forwarded-Proto": protocol.replace(":", ""),
+              Origin: publicOrigin,
+              "Content-Type": "application/x-www-form-urlencoded",
+              "Content-Length": Buffer.byteLength(body),
+            },
+          },
+          (response) => {
+            response.resume();
+            resolve({ status: response.statusCode ?? 0 });
+          },
+        );
+        forwarded.on("error", reject);
+        forwarded.end(body);
+      }),
     close: () => stop(child),
   };
 }

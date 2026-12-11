@@ -11,6 +11,7 @@ interface Props {
 const { language, alternate } = Astro.props;
 const text = copy[language];
 const other = text.switchTo.language;
+const separator = alternate.includes("?") ? "&" : "?";
 ---
 
 <header class="wrap site-header">
@@ -18,7 +19,7 @@ const other = text.switchTo.language;
     <DogearMark />
     <span>Dogear</span>
   </a>
-  <a class="language" href={`${alternate}?lang=${other}`} lang={other} hreflang={other}>{text.switchTo.label}</a>
+  <a class="language" href={`${alternate}${separator}lang=${other}`} lang={other} hreflang={other}>{text.switchTo.label}</a>
 </header>
 
 <style>
