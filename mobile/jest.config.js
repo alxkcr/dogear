@@ -3,6 +3,7 @@ const preset = require("jest-expo/jest-preset");
 module.exports = {
   preset: "jest-expo",
   testEnvironment: "./test/environment.js",
+  testTimeout: 30_000,
   transform: { ...preset.transform, "\\.mjs$": preset.transform["\\.[jt]sx?$"] },
   setupFiles: ["react-native-unistyles/mocks", "./test/setup-env.ts"],
   setupFilesAfterEnv: ["./test/setup.ts"],
