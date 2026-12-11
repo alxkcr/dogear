@@ -75,11 +75,11 @@ function usePaged<T>(key: readonly unknown[], enabled: boolean, fetchPage: (page
 
 export type PagedList<T> = ReturnType<typeof usePaged<T>>;
 
-export function useEditions(bookId: string | undefined) {
-  return usePaged(["books", bookId, "editions"], bookId !== undefined, async (page, signal) =>
+export function useEditions(bookId: string) {
+  return usePaged(["books", bookId, "editions"], true, async (page, signal) =>
     unwrap(
       await api.GET("/api/v1/books/{bookId}/editions", {
-        params: { path: { bookId: bookId ?? "" }, query: { page, size: PAGE_SIZE } },
+        params: { path: { bookId }, query: { page, size: PAGE_SIZE } },
         signal,
       }),
     ),

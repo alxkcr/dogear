@@ -10,7 +10,7 @@ export function formatRating(rating: number | undefined, reviewCount: number | u
   return new Intl.NumberFormat(language, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(rating);
 }
 
-export function byline(authors: Named[] | undefined, year: number | undefined) {
+export function formatByline(authors: Named[] | undefined, year: number | undefined) {
   return [authors?.map((author) => author.name).join(", "), year].filter(Boolean).join(" · ");
 }
 

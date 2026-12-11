@@ -5,7 +5,7 @@ import { Cover } from "../ui/Cover";
 import { LinkPressable } from "../ui/Links";
 import { Icon } from "../ui/Icon";
 import { Text } from "../ui/Text";
-import { bookHref, byline as formatByline, formatRating } from "./format";
+import { bookHref, formatByline, formatRating } from "./format";
 
 export type RowBook = {
   id?: string;
