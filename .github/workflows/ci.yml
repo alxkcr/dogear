@@ -65,6 +65,7 @@ jobs:
               - *node
               - packages/**
               - mobile/**
+              - .github/workflows/mobile-*.yml
             web:
               - *node
               - packages/**
