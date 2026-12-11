@@ -20,10 +20,12 @@ name: A guest signs up from a book page, lands back on it with the book shelved,
     text: "Name"
     index: 1
 - inputText: "Ada"
+- hideKeyboard
 - tapOn:
     text: "Email"
     index: 1
 - inputText: ${output.email}
+- hideKeyboard
 - tapOn:
     text: "Password"
     index: 1

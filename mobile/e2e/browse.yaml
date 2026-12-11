@@ -18,7 +18,7 @@ name: A guest opens a book from search, then its author
     element: "Frank Herbert"
     direction: UP
 - tapOn: "Frank Herbert"
-- extendedWaitUntil:
-    visible: "Books"
-    timeout: 10000
-- assertVisible: "Dune, Frank Herbert.*"
+- scrollUntilVisible:
+    element: "Books"
+- scrollUntilVisible:
+    element: "Dune, Frank Herbert.*"

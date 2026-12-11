@@ -70,6 +70,7 @@ jobs:
           api-level: 35
           arch: x86_64
           target: google_apis
+          profile: pixel_6
           disable-animations: true
           script: |
             adb install mobile/android/app/build/outputs/apk/release/app-release.apk
