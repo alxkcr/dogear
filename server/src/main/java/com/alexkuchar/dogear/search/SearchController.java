@@ -5,8 +5,8 @@ import com.alexkuchar.dogear.shared.JobStatus;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
-import java.io.IOException;
 import java.net.URI;
 import org.springframework.batch.core.job.JobExecutionException;
 import org.springframework.data.domain.PageImpl;
@@ -40,13 +40,23 @@ class SearchController {
             @RequestParam(required = false) Genre genre,
             @RequestParam(required = false) @Pattern(regexp = "[a-z]{2,8}") String language,
             @RequestParam(defaultValue = "0") @Min(0) int page,
-            @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) throws IOException {
+            @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
         if ((long) (page + 1) * size > MAX_RESULT_WINDOW) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Only the first " + MAX_RESULT_WINDOW + " results can be paged through.");
         }
         var found = bookSearch.search(q, genre, language, page, size);
         return new PagedModel<>(new PageImpl<>(found.results(), PageRequest.of(page, size), found.total()));
+    }
+
+    @SecurityRequirements
+    @GetMapping("/api/v1/books/search/open-library")
+    PagedModel<SearchResult> searchOpenLibrary(
+            @RequestParam @NotBlank String q,
+            @RequestParam(required = false) @Pattern(regexp = "[a-z]{2,8}") String language) {
+        var found = bookSearch.openLibrary(q, language);
+        return new PagedModel<>(new PageImpl<>(found, PageRequest.of(0, BookSearch.OPEN_LIBRARY_RESULTS),
+                found.size()));
     }
 
     @PostMapping("/api/v1/admin/search-reindex")

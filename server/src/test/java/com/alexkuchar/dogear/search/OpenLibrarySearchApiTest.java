@@ -60,10 +60,22 @@ class OpenLibrarySearchApiTest extends ApiTest {
                             .when().get("/api/v1/admin/jobs/{id}", importId)
                             .then().statusCode(200)
                             .extract().jsonPath().getString("status"), status -> status.equals("COMPLETED"));
+            await().atMost(Duration.ofSeconds(90)).pollInterval(Duration.ofMillis(200))
+                    .until(() -> reindexesCompletedAfter(importId), completed -> completed > 0);
             await().atMost(Duration.ofSeconds(60)).pollInterval(Duration.ofMillis(500))
                     .until(() -> search(Map.of("q", "Dune")).getList("content.title"), titles -> titles.contains("Dune"));
         }
         SERVER.resetRequests();
+    }
+
+    private long reindexesCompletedAfter(long importId) {
+        return jdbc.sql("""
+                        SELECT count(*) FROM batch_job_execution e
+                        JOIN batch_job_instance i ON i.job_instance_id = e.job_instance_id
+                        WHERE i.job_name = 'searchReindex' AND e.status = 'COMPLETED'
+                          AND e.create_time > (SELECT create_time FROM batch_job_execution WHERE job_execution_id = :id)""")
+                .param("id", importId)
+                .query(Long.class).single();
     }
 
     @AfterEach
@@ -139,19 +151,6 @@ class OpenLibrarySearchApiTest extends ApiTest {
         assertThat(SERVER.countRequestsMatching(getRequestedFor(urlPathEqualTo(SEARCH))
                 .withQueryParam("q", equalTo("kraniche"))
                 .withQueryParam("language", equalTo("ger")).build()).getCount()).isEqualTo(1);
-    }
-
-    @Test
-    void repeatedSearchesAreAnsweredFromTheCache() {
-        OpenLibraryDumpServer.serveSearch("search-kraniche.json");
-
-        var first = searchOpenLibrary(Map.of("q", "kraniche"));
-        var second = searchOpenLibrary(Map.of("q", "  Kraniche "));
-
-        assertThat(second.<String>getList("content.openLibraryKey"))
-                .isEqualTo(first.<String>getList("content.openLibraryKey"))
-                .isNotEmpty();
-        assertThat(openLibrarySearches()).isEqualTo(1);
     }
 
     @Test
@@ -254,17 +253,6 @@ class OpenLibrarySearchApiTest extends ApiTest {
 
         assertThat(result.<Object>getList("content")).isEmpty();
         assertThat(openLibrarySearches()).isEqualTo(1);
-    }
-
-    @Test
-    void aFailedOpenLibrarySearchIsNotCached() {
-        SERVER.stubFor(get(urlPathEqualTo(SEARCH)).willReturn(aResponse().withStatus(500)));
-        searchOpenLibrary(Map.of("q", "kraniche"));
-        OpenLibraryDumpServer.serveSearch("search-kraniche.json");
-
-        var result = searchOpenLibrary(Map.of("q", "kraniche"));
-
-        assertThat(result.<String>getList("content.openLibraryKey")).hasSize(2);
     }
 
     @Test

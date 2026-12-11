@@ -7,13 +7,17 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 @Component
 public class CatalogBooks {
@@ -22,10 +26,61 @@ public class CatalogBooks {
     private static final RowMapper<BookCoverId> BOOK_COVER_ID = (rs, row) ->
             new BookCoverId(rs.getObject("id", UUID.class), rs.getObject("cover_id", Long.class));
 
-    private final JdbcClient jdbc;
+    private static final String MATCH_THRESHOLD = "0.5";
 
-    CatalogBooks(JdbcClient jdbc) {
+    private final JdbcClient jdbc;
+    private final TransactionTemplate readOnly;
+
+    CatalogBooks(JdbcClient jdbc, PlatformTransactionManager transactionManager) {
         this.jdbc = jdbc;
+        this.readOnly = new TransactionTemplate(transactionManager);
+        this.readOnly.setReadOnly(true);
+    }
+
+    public BookMatches matching(String text, Genre genre, String language, int page, int size) {
+        var conditions = new ArrayList<String>();
+        var params = new LinkedHashMap<String, Object>();
+        var scored = text != null && !text.isBlank();
+        if (scored) {
+            conditions.add("""
+                    (:text <% b.title OR b.id IN (
+                        SELECT ba.book_id FROM book_authors ba
+                        JOIN authors a ON a.open_library_key = ba.author_key
+                        WHERE :text <% a.name))""");
+            params.put("text", text.strip());
+        }
+        if (genre != null) {
+            conditions.add("EXISTS (SELECT 1 FROM book_genres g WHERE g.book_id = b.id AND g.genre = :genre)");
+            params.put("genre", genre.name());
+        }
+        if (language != null) {
+            conditions.add("EXISTS (SELECT 1 FROM editions e WHERE e.book_id = b.id AND e.language = :language)");
+            params.put("language", language);
+        }
+        var where = conditions.isEmpty() ? "" : " WHERE " + String.join(" AND ", conditions);
+        var relevance = scored ? """
+                GREATEST(word_similarity(:text, b.title), COALESCE((
+                    SELECT max(word_similarity(:text, a.name)) FROM book_authors ba
+                    JOIN authors a ON a.open_library_key = ba.author_key
+                    WHERE ba.book_id = b.id), 0)) DESC,""" : "";
+        return readOnly.execute(status -> {
+            jdbc.sql("SELECT set_config('pg_trgm.word_similarity_threshold', :threshold, true)")
+                    .param("threshold", MATCH_THRESHOLD)
+                    .query(String.class).single();
+            var total = jdbc.sql("SELECT count(*) FROM books b" + where)
+                    .params(params)
+                    .query(Long.class).single();
+            var ids = total == 0 ? List.<UUID>of() : jdbc.sql("SELECT b.id FROM books b" + where
+                            + " ORDER BY " + relevance + " b.average_rating DESC NULLS LAST, b.title, b.id"
+                            + " LIMIT :limit OFFSET :offset")
+                    .params(params)
+                    .param("limit", size)
+                    .param("offset", (long) page * size)
+                    .query(UUID.class).list();
+            var found = new HashMap<UUID, CatalogBook>();
+            byIds(ids).forEach(book -> found.put(book.id(), book));
+            return new BookMatches(ids.stream().map(found::get).filter(Objects::nonNull).toList(), total);
+        });
     }
 
     public List<CatalogBook> page(UUID after, int limit) {
@@ -147,6 +202,9 @@ public class CatalogBooks {
 
         public record Author(UUID id, String name) {
         }
+    }
+
+    public record BookMatches(List<CatalogBook> books, long total) {
     }
 
     public record CatalogEdition(UUID id, Integer pageCount) {
