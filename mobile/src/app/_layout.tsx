@@ -28,6 +28,7 @@ const DETAIL_ROUTES = [
   "author/[id]",
   "genre/[genre]",
   "forgot-password",
+  "scan",
 ];
 
 function RootLayout() {

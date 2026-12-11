@@ -52,7 +52,25 @@
     "anyGenre": "Any genre",
     "anyLanguage": "Any language",
     "filterHint": "Opens a list to choose from",
-    "close": "Close"
+    "close": "Close",
+    "scan": "Scan a barcode"
+  },
+  "scan": {
+    "title": "Scan a barcode",
+    "hint": "Point the camera at the barcode on the back of the book.",
+    "camera": "Camera view for the barcode",
+    "notIsbn": "This barcode isn’t an ISBN. Book barcodes start with 978 or 979.",
+    "lookingUp": "Looking up ISBN {{isbn}}",
+    "notFoundTitle": "No book with ISBN {{isbn}}",
+    "notFoundBody": "It isn’t in the catalog or on Open Library. Search for it by title instead.",
+    "errorTitle": "Couldn’t look up this ISBN",
+    "errorBody": "Check your connection and try again.",
+    "scanAgain": "Scan again",
+    "deniedTitle": "Camera access is off",
+    "deniedBody": "Turn on camera access for Dogear in Settings to scan a book’s barcode, or search by title.",
+    "askBody": "Dogear needs the camera to scan a book’s barcode. You can also search by title.",
+    "allowCamera": "Allow camera access",
+    "openSettings": "Open Settings"
   },
   "book": {
     "loading": "Loading the book",

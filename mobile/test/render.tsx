@@ -11,6 +11,7 @@ import AuthorRoute from "../src/app/author/[id]";
 import BookRoute from "../src/app/book/[id]";
 import ForgotPasswordRoute from "../src/app/forgot-password";
 import GenreRoute from "../src/app/genre/[genre]";
+import ScanRoute from "../src/app/scan";
 import SignInRoute from "../src/app/sign-in";
 import { SessionProvider } from "../src/auth/SessionProvider";
 
@@ -35,6 +36,7 @@ const routes = getMockContext({
   "book/[id]": BookRoute,
   "author/[id]": AuthorRoute,
   "genre/[genre]": GenreRoute,
+  scan: ScanRoute,
   profile: ProfileRoute,
   shelf: ShelfRoute,
   "sign-in": SignInRoute,

@@ -21,6 +21,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     buildNumber: String(release.buildNumber),
     supportsTablet: false,
     config: { usesNonExemptEncryption: false },
+    infoPlist: { CFBundleAllowMixedLocalizations: true },
   },
   android: {
     package: "com.usedogear.app",
@@ -33,8 +34,24 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     variant,
     eas: process.env.EAS_PROJECT_ID ? { projectId: process.env.EAS_PROJECT_ID } : undefined,
   },
+  locales: {
+    de: {
+      ios: {
+        NSCameraUsageDescription:
+          "Dogear nutzt die Kamera, um den Barcode eines Buchs zu scannen und genau diese Ausgabe zu finden.",
+      },
+    },
+  },
   plugins: [
     "expo-router",
+    [
+      "expo-camera",
+      {
+        cameraPermission: "Dogear uses the camera to scan a book’s barcode and find that edition.",
+        microphonePermission: false,
+        recordAudioAndroid: false,
+      },
+    ],
     "expo-localization",
     "expo-font",
     ["expo-secure-store", { faceIDPermission: false }],
