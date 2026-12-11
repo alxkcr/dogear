@@ -9,6 +9,7 @@ services:
       SPRING_CLOUD_VAULT_URI: http://vault:8200
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/dogear
       SPRING_ELASTICSEARCH_URIS: http://elasticsearch:9200
+      SPRING_DATA_REDIS_HOST: redis
       DOGEAR_ADMIN_EMAIL: admin@dogear.local
       SPRING_MAIL_HOST: mailpit
       SPRING_MAIL_PORT: "1025"
@@ -22,6 +23,8 @@ services:
       postgres:
         condition: service_healthy
       elasticsearch:
+        condition: service_healthy
+      redis:
         condition: service_healthy
       silo:
         condition: service_healthy
@@ -67,6 +70,19 @@ services:
       timeout: 5s
       start_period: 30s
       retries: 12
+
+  redis:
+    image: redis:8.12.2-alpine
+    command: ["redis-server", "/usr/local/etc/redis/redis.conf", "--requirepass", "dogear-local-redis"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - ./deploy/redis/redis.conf:/usr/local/etc/redis/redis.conf:ro
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli --no-auth-warning -a dogear-local-redis ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
   silo:
     image: pgsty/silo:RELEASE.2026-11-12T00-00-00Z

@@ -11,6 +11,7 @@ chmod 0400 "$keys"/dogear.jwt.*
 vault kv put secret/dogear/app \
   spring.datasource.username=dogear \
   spring.datasource.password=dogear \
+  spring.data.redis.password=dogear-local-redis \
   dogear.covers.storage.access-key=dogear \
   dogear.covers.storage.secret-key=dogear-local-secret \
   dogear.jwt.private-key=@"$keys/dogear.jwt.private-key" \
