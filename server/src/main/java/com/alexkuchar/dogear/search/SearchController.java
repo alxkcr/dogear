@@ -2,6 +2,7 @@ package com.alexkuchar.dogear.search;
 
 import com.alexkuchar.dogear.catalog.Genre;
 import com.alexkuchar.dogear.shared.JobStatus;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Pattern;
@@ -32,6 +33,7 @@ class SearchController {
         this.launcher = launcher;
     }
 
+    @SecurityRequirements
     @GetMapping("/api/v1/books/search")
     PagedModel<SearchResult> search(
             @RequestParam(required = false) String q,

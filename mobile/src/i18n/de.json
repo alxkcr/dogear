@@ -1,0 +1,93 @@
+{
+  "tabs": {
+    "reading": "Lesen",
+    "search": "Suche",
+    "shelf": "Regal",
+    "discover": "Entdecken",
+    "profile": "Profil"
+  },
+  "reading": {
+    "emptyTitle": "Gerade liest du nichts",
+    "emptyBody": "Bücher, die du anfängst, stehen hier mit der Seite, bis zu der du gekommen bist.",
+    "searchBooks": "Bücher suchen"
+  },
+  "shelf": {
+    "emptyTitle": "Dein Regal ist leer",
+    "emptyBody": "Hier stehen die Bücher, die du lesen willst, gerade liest und ausgelesen hast.",
+    "searchBooks": "Bücher suchen"
+  },
+  "discover": {
+    "emptyTitle": "Noch keine Vorschläge",
+    "emptyBody": "Bewerte ein paar Bücher, dann findest du hier passende Vorschläge."
+  },
+  "profile": {
+    "emptyTitle": "Noch kein Profil",
+    "emptyBody": "Hier findest du bald dein Konto, deine Einstellungen und die rechtlichen Hinweise."
+  },
+  "search": {
+    "label": "Bücher suchen",
+    "placeholder": "Titel oder Autor",
+    "clear": "Suche leeren",
+    "idleTitle": "Finde ein Buch",
+    "idleBody": "Gib einen Titel oder den Namen einer Autorin oder eines Autors ein. Treffer erscheinen beim Tippen.",
+    "loading": "Bücher werden gesucht",
+    "results_one": "{{count}} Buch gefunden",
+    "results_other": "{{count}} Bücher gefunden",
+    "emptyTitle": "Keine Bücher zu „{{query}}“",
+    "emptyBody": "Prüf die Schreibweise oder such nach dem Namen der Autorin oder des Autors.",
+    "emptyFilteredTitle": "Keine Bücher mit diesen Filtern",
+    "emptyFilteredBody": "Versuch es mit einem anderen Genre oder einer anderen Sprache.",
+    "clearFilters": "Filter zurücksetzen",
+    "errorTitle": "Suche fehlgeschlagen",
+    "errorBody": "Prüf deine Verbindung und versuch es noch einmal.",
+    "loadMoreError": "Weitere Bücher konnten nicht geladen werden.",
+    "retry": "Noch einmal versuchen",
+    "openLibrary": "Aus Open Library",
+    "rating_one": "Bewertet mit {{rating}} aus {{count}} Rezension",
+    "rating_other": "Bewertet mit {{rating}} aus {{count}} Rezensionen",
+    "genre": "Genre",
+    "language": "Sprache",
+    "anyGenre": "Alle Genres",
+    "anyLanguage": "Alle Sprachen",
+    "filterHint": "Öffnet eine Liste zur Auswahl",
+    "close": "Schließen"
+  },
+  "genres": {
+    "FANTASY": "Fantasy",
+    "SCIENCE_FICTION": "Science-Fiction",
+    "MYSTERY": "Krimi",
+    "THRILLER": "Thriller",
+    "HORROR": "Horror",
+    "ROMANCE": "Liebesroman",
+    "HISTORICAL_FICTION": "Historischer Roman",
+    "ADVENTURE": "Abenteuer",
+    "HUMOR": "Humor",
+    "CLASSICS": "Klassiker",
+    "POETRY": "Lyrik",
+    "DRAMA": "Drama",
+    "COMICS": "Comics und Graphic Novels",
+    "YOUNG_ADULT": "Jugendbuch",
+    "CHILDREN": "Kinderbuch",
+    "BIOGRAPHY": "Biografie und Memoiren",
+    "HISTORY": "Geschichte",
+    "SCIENCE": "Naturwissenschaft",
+    "PSYCHOLOGY": "Psychologie",
+    "PHILOSOPHY": "Philosophie",
+    "RELIGION": "Religion und Spiritualität",
+    "SELF_HELP": "Ratgeber",
+    "BUSINESS": "Wirtschaft",
+    "POLITICS": "Politik und Gesellschaft",
+    "TRAVEL": "Reise",
+    "COOKING": "Kochen"
+  },
+  "languages": {
+    "eng": "Englisch",
+    "ger": "Deutsch",
+    "fre": "Französisch",
+    "spa": "Spanisch",
+    "ita": "Italienisch",
+    "por": "Portugiesisch",
+    "dut": "Niederländisch",
+    "rus": "Russisch"
+  }
+}

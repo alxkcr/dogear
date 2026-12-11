@@ -1,0 +1,21 @@
+appId: com.usedogear.app
+name: A guest searches for a book
+---
+- launchApp:
+    clearState: true
+- assertVisible: "Find a book"
+- tapOn: "Search books"
+- inputText: "dune"
+- extendedWaitUntil:
+    visible: "Dune.*"
+    timeout: 10000
+- tapOn: "Genre"
+- tapOn: "Science fiction"
+- assertVisible: "Genre: Science fiction"
+- extendedWaitUntil:
+    visible: "Dune.*"
+    timeout: 10000
+- tapOn: "Genre: Science fiction"
+- tapOn: "Any genre"
+- tapOn: "Clear search"
+- assertVisible: "Find a book"

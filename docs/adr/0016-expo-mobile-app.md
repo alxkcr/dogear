@@ -1,6 +1,6 @@
 # 0016 – Expo for the mobile app
 
-**Status:** Accepted · 2026-12-09
+**Status:** Accepted · 2026-12-09 · Amended 2026-12-11: Library is the Shelf tab, guests land on Search (#76)
 
 ## Decision
 - **One codebase for iOS and Android:** Expo (latest stable SDK when the app shell starts, with its default minimum OS versions), TypeScript strict and Expo Router.
@@ -8,7 +8,7 @@
 - **Data:** TanStack Query for server state; the typed client from `packages/api-client` (ADR-0015).
 - **Auth:** tokens in `expo-secure-store`; a 401 triggers a single in-flight refresh that all waiting requests share. Google via `@react-native-google-signin/google-signin`, Apple via `expo-apple-authentication`, both posting the provider ID token to the API (ADR-0007).
 - **Guest mode:** search, book, author and genre pages and the ISBN scanner (`expo-camera`) work without an account; shelving, tracking and reviewing ask for login. App Store guideline 5.1.1 rejects forced sign-up for features that don't need an account.
-- **Navigation:** five tabs: Reading (launch screen, `GET /api/v1/me/reading`), Search (with scan), Library, Discover, Profile.
+- **Navigation:** five tabs: Reading (launch screen for signed-in readers, `GET /api/v1/me/reading`), Search (with scan; guests land here), Shelf, Discover, Profile.
 - **Styling:** `react-native-unistyles` 3 with a typed theme built from `packages/design-tokens`. Light and dark follow the system; there is no in-app switch in v1.
 - **Languages:** English and German from day one with `expo-localization` and i18next.
 - **Crashes:** Sentry in the EU region, crashes only, no personal data, no session replay, no analytics.

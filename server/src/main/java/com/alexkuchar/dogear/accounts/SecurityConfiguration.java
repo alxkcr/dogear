@@ -38,6 +38,10 @@ class SecurityConfiguration {
                                 AuthController.BASE_PATH + AppleNotificationController.NOTIFICATIONS_PATH).permitAll()
                         .requestMatchers(HttpMethod.GET, AuthController.BASE_PATH + AuthController.VERIFY_EMAIL_PATH)
                         .permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/books/search", "/api/v1/books/{id}",
+                                "/api/v1/books/isbn/{isbn}", "/api/v1/books/open-library/works/{workId}",
+                                "/api/v1/books/{bookId}/editions", "/api/v1/authors/{id}", "/api/v1/authors/{id}/books",
+                                "/api/v1/genres", "/api/v1/genres/{genre}/books").permitAll()
                         .requestMatchers("/actuator/health/**", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/error").permitAll()
                         .requestMatchers("/api/v1/admin/**").hasRole(Role.ADMIN.name())
                         .anyRequest().authenticated())

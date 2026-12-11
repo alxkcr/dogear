@@ -1,5 +1,6 @@
 package com.alexkuchar.dogear.catalog;
 
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import java.util.Arrays;
@@ -34,11 +35,13 @@ class GenreController {
         this.bookCovers = bookCovers;
     }
 
+    @SecurityRequirements
     @GetMapping
     List<GenreResponse> genres() {
         return GENRES;
     }
 
+    @SecurityRequirements
     @GetMapping("/{genre}/books")
     @Transactional(readOnly = true)
     PagedModel<BookSummary> books(
