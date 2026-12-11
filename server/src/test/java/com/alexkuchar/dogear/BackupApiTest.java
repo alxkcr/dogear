@@ -248,8 +248,8 @@ class BackupApiTest {
         void unseal(String key) throws Exception {
             execIn(container, "vault", "operator", "unseal", key);
             var deadline = System.nanoTime() + Duration.ofSeconds(30).toNanos();
-            while (!container.execInContainer("sh", "-c", "VAULT_TOKEN=" + rootToken
-                    + " vault read -field=is_self sys/leader").getStdout().strip().equals("true")) {
+            while (!container.execInContainer("env", "VAULT_TOKEN=" + rootToken,
+                    "vault", "read", "-field=is_self", "sys/leader").getStdout().strip().equals("true")) {
                 assertThat(System.nanoTime()).as("Vault became leader").isLessThan(deadline);
                 Thread.sleep(200);
             }

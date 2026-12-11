@@ -28,4 +28,4 @@ vault write auth/approle/role/dogear-backup \
   secret_id_ttl=0 \
   secret_id_num_uses=0
 
-echo "AppRole 'dogear' is bound to policy 'dogear-app', 'dogear-backup' to 'dogear-backup'"
+echo "AppRoles ready: 'dogear' with policy 'dogear-app', 'dogear-backup' with policy 'dogear-backup'"
