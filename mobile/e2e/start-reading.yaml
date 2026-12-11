@@ -1,0 +1,62 @@
+appId: com.usedogear.app
+name: A new reader shelves a book and starts a reading session from the Shelf tab
+---
+- launchApp:
+    clearState: true
+- evalScript: ${output.email = 'shelf-' + Date.now() + '@example.com'}
+- tapOn: "Search books"
+- inputText: "dune"
+- extendedWaitUntil:
+    visible: "Dune, Frank Herbert.*"
+    timeout: 10000
+- tapOn: "Dune, Frank Herbert.*"
+- extendedWaitUntil:
+    visible: "Want to read"
+    timeout: 10000
+- tapOn: "Want to read"
+- tapOn: "Create account"
+- tapOn:
+    text: "Name"
+    index: 1
+- inputText: "Ada"
+- hideKeyboard
+- tapOn:
+    text: "Email"
+    index: 1
+- inputText: ${output.email}
+- hideKeyboard
+- tapOn:
+    text: "Password"
+    index: 1
+- inputText: "quiet-lantern-47"
+- hideKeyboard
+- tapOn:
+    text: "Create account"
+    index: 1
+- extendedWaitUntil:
+    visible: "On your shelf: Want to read"
+    timeout: 10000
+- stopApp
+- launchApp
+- tapOn: "Shelf"
+- extendedWaitUntil:
+    visible: "Shelf actions for Dune"
+    timeout: 10000
+- assertVisible: "Want to read, 1 book"
+- tapOn: "Shelf actions for Dune"
+- assertVisible: "On your shelf: Want to read"
+- tapOn: "Start reading"
+- tapOn:
+    text: "Pages"
+    index: 1
+- inputText: "612"
+- hideKeyboard
+- tapOn: "Start reading"
+- extendedWaitUntil:
+    visible: "Moved “Dune” to “Reading”."
+    timeout: 10000
+- assertVisible: "Nothing you want to read yet"
+- tapOn: "Reading, 1 book"
+- extendedWaitUntil:
+    visible: "Shelf actions for Dune"
+    timeout: 10000
