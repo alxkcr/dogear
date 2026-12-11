@@ -10,6 +10,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "jest",
+    "generate": "node licenses/write.ts",
+    "check:generated": "node licenses/write.ts --check",
     "doctor": "expo-doctor"
   },
   "dependencies": {

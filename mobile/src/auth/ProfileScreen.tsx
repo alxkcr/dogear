@@ -1,8 +1,10 @@
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, View } from "react-native";
+import { ActivityIndicator, ScrollView, View } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { Button } from "../ui/Button";
-import { LegalLinks } from "../ui/LegalLinks";
+import { About } from "../settings/About";
+import { PublicProfileSwitch } from "../settings/PublicProfileSwitch";
+import { SettingsRow } from "../settings/SettingsRow";
 import { Screen } from "../ui/Screen";
 import { StateMessage } from "../ui/StateMessage";
 import { Text } from "../ui/Text";
@@ -17,7 +19,7 @@ import { VerifyEmailBanner } from "./VerifyEmailBanner";
 export function ProfileScreen() {
   const status = useSessionStatus();
   if (status === "signedOut") {
-    return <SignInInvite tab="profile" footer={<LegalLinks />} />;
+    return <SignInInvite tab="profile" footer={<About />} />;
   }
   return <Account />;
 }
@@ -41,7 +43,7 @@ function Account() {
             </View>
           }
         />
-        <LegalLinks />
+        <About />
       </Screen>
     );
   }
@@ -49,19 +51,29 @@ function Account() {
   const { data } = profile;
   return (
     <Screen title={t("tabs.profile")}>
-      {data ? (
-        <View style={styles.content}>
-          {data.emailVerified === false && data.email ? <VerifyEmailBanner email={data.email} /> : null}
-          <View style={styles.identity}>
-            <Text variant="title2" accessibilityRole="header">{data.displayName}</Text>
-            <Text tone="secondary">{data.email}</Text>
-          </View>
-          {logOut}
+      <ScrollView contentContainerStyle={styles.content}>
+        {data ? (
+          <>
+            {data.emailVerified === false && data.email ? <VerifyEmailBanner email={data.email} /> : null}
+            <View style={styles.identity}>
+              <Text variant="title2" accessibilityRole="header">{data.displayName}</Text>
+              <Text tone="secondary">{data.email}</Text>
+            </View>
+            <View>
+              <SettingsRow label={t("settings.editProfile")} href="/edit-profile" />
+              <SettingsRow label={t("settings.changePassword")} href="/change-password" />
+            </View>
+            <PublicProfileSwitch profile={data} />
+            {logOut}
+          </>
+        ) : (
+          <Loading />
+        )}
+        <View style={styles.footer}>
+          <About />
+          {data ? <SettingsRow tone="error" label={t("settings.deleteAccount")} href="/delete-account" /> : null}
         </View>
-      ) : (
-        <Loading />
-      )}
-      <LegalLinks />
+      </ScrollView>
     </Screen>
   );
 }
@@ -78,6 +90,10 @@ function Loading() {
 const styles = StyleSheet.create((theme) => ({
   content: {
     gap: theme.space.lg,
+    paddingBottom: theme.space.xl,
+  },
+  footer: {
+    paddingTop: theme.space.md,
   },
   identity: {
     gap: theme.space.xxs,

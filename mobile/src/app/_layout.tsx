@@ -29,6 +29,10 @@ const DETAIL_ROUTES = [
   "genre/[genre]",
   "forgot-password",
   "scan",
+  "edit-profile",
+  "change-password",
+  "delete-account",
+  "licenses",
 ];
 
 function RootLayout() {

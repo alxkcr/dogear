@@ -9,8 +9,12 @@ import SearchRoute from "../src/app/(tabs)/search";
 import ShelfRoute from "../src/app/(tabs)/shelf";
 import AuthorRoute from "../src/app/author/[id]";
 import BookRoute from "../src/app/book/[id]";
+import ChangePasswordRoute from "../src/app/change-password";
+import DeleteAccountRoute from "../src/app/delete-account";
+import EditProfileRoute from "../src/app/edit-profile";
 import ForgotPasswordRoute from "../src/app/forgot-password";
 import GenreRoute from "../src/app/genre/[genre]";
+import LicensesRoute from "../src/app/licenses";
 import ScanRoute from "../src/app/scan";
 import SignInRoute from "../src/app/sign-in";
 import { SessionProvider } from "../src/auth/SessionProvider";
@@ -41,6 +45,10 @@ const routes = getMockContext({
   shelf: ShelfRoute,
   "sign-in": SignInRoute,
   "forgot-password": ForgotPasswordRoute,
+  "edit-profile": EditProfileRoute,
+  "change-password": ChangePasswordRoute,
+  "delete-account": DeleteAccountRoute,
+  licenses: LicensesRoute,
 });
 
 export function renderAt(initialUrl: string) {
