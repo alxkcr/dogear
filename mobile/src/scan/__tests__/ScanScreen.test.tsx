@@ -77,6 +77,21 @@ describe("ScanScreen", () => {
     expect(await screen.findByRole("header", { name: "Dune" })).toBeOnTheScreen();
   });
 
+  it("looks up a barcode once while the camera keeps reading it", async () => {
+    const lookups = serveLookup(DUNE_ISBN, () => HttpResponse.json({ isbn: DUNE_ISBN, book: dune }));
+    await renderAt("/scan");
+    const camera = screen.getByTestId("camera");
+
+    await act(async () => {
+      for (let read = 0; read < 3; read++) {
+        camera.props.onBarcodeScanned({ type: "ean13", data: DUNE_ISBN });
+      }
+    });
+
+    expect(await screen.findByRole("header", { name: "Dune" })).toBeOnTheScreen();
+    expect(lookups).toEqual([DUNE_ISBN]);
+  });
+
   it("says when no book has the scanned ISBN and lets the reader scan again", async () => {
     const lookups = serveLookup(DUNE_ISBN, () => HttpResponse.json({}, { status: 404 }));
     await renderAt("/scan");
