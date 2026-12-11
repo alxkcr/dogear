@@ -65,14 +65,16 @@ function BookPage({ book }: { book: BookDetails }) {
           </Text>
           {book.authors?.length ? (
             <View style={styles.authors}>
-              {book.authors.map((author, index) =>
-                author.id ? (
-                  <View key={author.id} style={styles.author}>
+              {book.authors.map((author, index) => (
+                <View key={author.id ?? `${index}-${author.name}`} style={styles.author}>
+                  {author.id ? (
                     <TextLink label={author.name ?? ""} href={`/author/${author.id}`} />
-                    {index < (book.authors?.length ?? 0) - 1 ? <Text variant="callout">,</Text> : null}
-                  </View>
-                ) : null,
-              )}
+                  ) : (
+                    <Text variant="callout">{author.name}</Text>
+                  )}
+                  {index < (book.authors?.length ?? 0) - 1 ? <Text variant="callout">,</Text> : null}
+                </View>
+              ))}
             </View>
           ) : null}
           {book.firstPublishYear ? (

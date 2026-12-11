@@ -111,6 +111,20 @@ describe("BookScreen", () => {
     expect(await screen.findByText("No reviews yet")).toBeOnTheScreen();
   });
 
+  it("names an author without a page as plain text", async () => {
+    server.use(
+      http.get(`${API}/books/${DUNE_ID}`, () =>
+        HttpResponse.json({ ...dune, authors: [{ id: HERBERT_ID, name: "Frank Herbert" }, { name: "Brian Herbert" }] }),
+      ),
+      http.get(`${API}/books/${DUNE_ID}/editions`, () => HttpResponse.json(editions)),
+    );
+    await renderAt(`/book/${DUNE_ID}`);
+
+    expect(await screen.findByRole("link", { name: "Frank Herbert" })).toBeOnTheScreen();
+    expect(screen.getByText("Brian Herbert")).toBeOnTheScreen();
+    expect(screen.queryByRole("link", { name: "Brian Herbert" })).not.toBeOnTheScreen();
+  });
+
   it("shows the large cover and falls back to the placeholder when it fails to load", async () => {
     serveDune();
     await renderAt(`/book/${DUNE_ID}`);
