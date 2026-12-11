@@ -25,7 +25,7 @@ jobs:
         with:
           node-version-file: .nvmrc
 
-      - name: Read the version and build number from the tag
+      - name: Check the tag and read its version and build number
         id: release
         run: node mobile/release/stamp.ts "$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
 
@@ -84,6 +84,14 @@ jobs:
 
       - name: Install
         run: npm ci
+
+      - name: Require the App Store Connect app ID for submitting
+        if: matrix.platform == 'ios'
+        run: |
+          if ! jq -e '.submit.production.ios.ascAppId' mobile/eas.json > /dev/null; then
+            echo "::error::Set submit.production.ios.ascAppId in mobile/eas.json (docs/mobile-releases.md, One-time setup)."
+            exit 1
+          fi
 
       - name: Stamp the version from the tag
         run: node mobile/release/stamp.ts "$GITHUB_REF_NAME"
