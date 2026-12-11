@@ -1,0 +1,234 @@
+---
+import { legalPath } from "../../i18n/language";
+import { contactEmail } from "../../lib/config";
+import OperatorAddress from "./OperatorAddress.astro";
+---
+
+<p>
+  Diese Datenschutzerklärung gilt für die App Dogear für iPhone und Android und für die Website usedogear.com. Sie
+  beschreibt, welche personenbezogenen Daten dabei verarbeitet werden, zu welchem Zweck, auf welcher Rechtsgrundlage,
+  wie lange und welche Dienstleister beteiligt sind.
+</p>
+<p>
+  Dogear zeigt keine Werbung, setzt keine Analyse- oder Tracking-Dienste ein und verkauft keine Daten. Der Quellcode von
+  App, Website und Server ist öffentlich auf GitHub einsehbar.
+</p>
+
+<h2>1. Verantwortlicher</h2>
+<p>Verantwortlich im Sinne der Datenschutz-Grundverordnung (DSGVO) ist:</p>
+<OperatorAddress language="de" />
+<p>Weitere Angaben finden Sie im <a href={legalPath("de", "impressum")}>Impressum</a>.</p>
+
+<h2>2. Besuch der Website</h2>
+<p>
+  Wenn Sie usedogear.com aufrufen, verarbeitet der Server Ihre IP-Adresse, die aufgerufene Adresse, den Zeitpunkt sowie
+  die Angaben, die Ihr Browser von sich aus mitsendet (Browsertyp, bevorzugte Sprache). Das ist nötig, um Ihnen die Seite
+  auszuliefern. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO; das berechtigte Interesse liegt im sicheren und
+  funktionsfähigen Betrieb der Website.
+</p>
+<p>
+  Schriftarten und alle übrigen Dateien werden vom eigenen Server geladen, nicht von Dritten. Die Website setzt nur ein
+  einziges Cookie: Wenn Sie über den Sprachumschalter eine Sprache wählen, speichert das Cookie <code>lang</code> diese
+  Wahl für ein Jahr. Es enthält nur „de“ oder „en“. Rechtsgrundlage ist § 25 Abs. 2 Nr. 2 TDDDG, da das Cookie einen von
+  Ihnen ausdrücklich gewünschten Dienst ermöglicht.
+</p>
+
+<h2>3. Nutzung der App ohne Konto</h2>
+<p>
+  Suche, Buchseiten, Autoren und Genres funktionieren ohne Konto. Die App schickt dazu Ihre Suchbegriffe und, wenn Sie
+  einen Barcode scannen, die erkannte ISBN an den Dogear-Server. Dabei wird Ihre IP-Adresse verarbeitet, um die Antwort
+  zuzustellen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.
+</p>
+<p>
+  Die Kamera nutzt die App nur, wenn Sie den Barcode-Scanner öffnen und den Zugriff erlauben. Das Kamerabild wird
+  ausschließlich auf Ihrem Gerät ausgewertet; übertragen wird nur die erkannte ISBN.
+</p>
+
+<h2>4. Ihr Konto</h2>
+<p>Für ein Konto verarbeiten wir:</p>
+<ul>
+  <li>Ihre E-Mail-Adresse und ob Sie sie bestätigt haben,</li>
+  <li>Ihren Anzeigenamen,</li>
+  <li>Ihr Passwort, gespeichert nur als BCrypt-Hash, nie im Klartext,</li>
+  <li>Ihre Lieblingsgenres, wenn Sie welche auswählen,</li>
+  <li>den Zeitpunkt der Registrierung und die Sichtbarkeit Ihres Profils.</li>
+</ul>
+<p>
+  Nach der Anmeldung erhält die App ein Zugangstoken, das 15 Minuten gilt, und ein Erneuerungstoken, das spätestens 30
+  Tage nach der Anmeldung abläuft. Beide liegen im geschützten Speicher Ihres Geräts (iOS-Schlüsselbund bzw. Android
+  Keystore). Auf dem Server speichern wir vom Erneuerungstoken nur einen Hash, damit wir Sitzungen beim Abmelden, bei
+  einer Passwortänderung oder bei Missbrauch beenden können.
+</p>
+<p>
+  Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, denn ohne diese Daten können wir Ihnen kein Konto bereitstellen. Die
+  Angabe einer E-Mail-Adresse ist für ein Konto erforderlich; ohne Konto können Sie die App weiterhin zum Suchen nutzen.
+</p>
+<p>
+  Zum Schutz vor dem Erraten von Passwörtern zählen wir Anmelde-, Registrierungs- und Zurücksetzungsversuche je
+  IP-Adresse und je E-Mail-Adresse. Diese Zähler liegen nur im Arbeitsspeicher des Servers, gelten für kurze Zeitfenster
+  und werden nicht dauerhaft gespeichert. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO; das berechtigte Interesse liegt
+  im Schutz Ihres Kontos und des Dienstes.
+</p>
+
+<h2>5. Anmeldung mit Google oder Apple</h2>
+<p>
+  Statt mit E-Mail und Passwort können Sie sich mit Google oder Apple anmelden. Die Anmeldung läuft dann direkt zwischen
+  Ihrem Gerät und Google bzw. Apple. Wir erhalten danach ein signiertes Token mit einer Kennung Ihres Google- oder
+  Apple-Kontos, Ihrer E-Mail-Adresse, der Angabe, ob diese bestätigt ist, und, falls vorhanden, Ihrem Namen. Wir speichern
+  den Anbieter und die Kennung, um Sie wiederzuerkennen, übernehmen die E-Mail-Adresse für Ihr Konto und den Namen als
+  Anzeigenamen, den Sie jederzeit ändern können.
+</p>
+<p>
+  Bei Apple speichern wir zusätzlich ein Token, das Apple bei der Anmeldung ausgibt. Wir benötigen es, um die Verbindung
+  zu Apple zu widerrufen, wenn Sie die Anmeldung mit Apple trennen oder Ihr Konto löschen. Apple informiert uns außerdem,
+  wenn Sie Dogear in Ihren Apple-Einstellungen die Berechtigung entziehen, Ihr Apple-Konto löschen oder die Weiterleitung
+  von „E-Mail-Adresse verbergen“ ändern. Wir melden Sie dann ab, trennen die Verbindung oder senden keine E-Mails mehr an
+  diese Adresse.
+</p>
+<p>
+  Für die Verarbeitung bei den Anbietern selbst sind diese verantwortlich: Google Ireland Limited, Gordon House, Barrow
+  Street, Dublin 4, Irland, und Apple Distribution International Ltd., Hollyhill Industrial Estate, Hollyhill, Cork,
+  Irland. Rechtsgrundlage für unsere Verarbeitung ist Art. 6 Abs. 1 lit. b DSGVO.
+</p>
+
+<h2>6. Regal, Lesefortschritt und Empfehlungen</h2>
+<p>
+  Wenn Sie Bücher ins Regal stellen, speichern wir das Buch, seinen Status (möchte ich lesen, lese ich, gelesen,
+  abgebrochen) und die Zeitpunkte der Änderungen. Wenn Sie lesen, speichern wir die gewählte Ausgabe, ihre Seitenzahl,
+  Beginn und Ende des Lesens und jede Seite, die Sie eintragen, mit Zeitpunkt. Diese Daten sind privat; sichtbar werden
+  sie nur in dem Umfang, den Abschnitt 7 beschreibt.
+</p>
+<p>
+  Empfehlungen berechnet der Dogear-Server aus Ihren Bewertungen und Lieblingsgenres. Dabei sind keine Dritten beteiligt,
+  und es werden keine Entscheidungen getroffen, die Ihnen gegenüber rechtliche Wirkung entfalten. Rechtsgrundlage ist Art.
+  6 Abs. 1 lit. b DSGVO.
+</p>
+
+<h2>7. Rezensionen und öffentliches Profil</h2>
+<p>
+  Rezensionen sind öffentlich. Jede Rezension besteht aus einer Bewertung von 1 bis 5, einem optionalen Text, einem
+  Spoiler-Hinweis und dem Zeitpunkt. Sie wird zusammen mit Ihrem Anzeigenamen für alle sichtbar, auch für Personen ohne
+  Konto, in der App und auf der Website. Rezensionen schreiben können Sie nur mit bestätigter E-Mail-Adresse. Sie können
+  jede Rezension jederzeit bearbeiten oder löschen.
+</p>
+<p>
+  Ihr Profil ist zunächst privat. Wenn Sie es öffentlich schalten, sind Ihr Anzeigename, Ihre Regale, Ihre Rezensionen
+  und Ihre Jahresstatistik für alle sichtbar. Einzelne Lesezeiträume und Ihr Seitenfortschritt sind nie öffentlich. Sie
+  können das Profil jederzeit wieder privat schalten.
+</p>
+<p>
+  Wenn Sie eine Rezension melden, speichern wir den Grund, den Zeitpunkt und Ihre Konto-Kennung, damit jede Person eine
+  Rezension nur einmal melden kann und Administratoren die Meldung prüfen können. Nach drei Meldungen wird eine Rezension
+  bis zur Prüfung ausgeblendet. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO für Rezensionen und Profil und Art. 6 Abs.
+  1 lit. f DSGVO für Meldungen; das berechtigte Interesse liegt darin, rechtswidrige und störende Inhalte zu entfernen.
+</p>
+
+<h2>8. E-Mails</h2>
+<p>
+  Wir senden Ihnen E-Mails nur, wenn sie für Ihr Konto nötig sind: zur Bestätigung Ihrer E-Mail-Adresse, zum Zurücksetzen
+  Ihres Passworts und als Hinweis, wenn Ihr Passwort geändert wurde. Die Links darin sind 24 Stunden gültig und nur einmal
+  verwendbar. Die E-Mails kommen von noreply@usedogear.com über einen eigenen Mailserver und enthalten keine Werbung und
+  keine Zählpixel. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.
+</p>
+<p>
+  Wenn Sie uns an {contactEmail} schreiben, wird Ihre Nachricht über Cloudflare Email Routing an das Postfach des
+  Betreibers weitergeleitet. Wir verwenden Ihre Angaben nur, um Ihre Anfrage zu beantworten (Art. 6 Abs. 1 lit. f DSGVO),
+  und löschen sie, wenn sie dafür nicht mehr nötig sind.
+</p>
+
+<h2>9. Absturzberichte (Sentry)</h2>
+<p>
+  Stürzt die veröffentlichte App ab, sendet sie einen Absturzbericht an Sentry. Der Bericht enthält die Fehlermeldung,
+  die Stelle im Programmcode, die App-Version, das Betriebssystem mit Version, das Gerätemodell und den Zeitpunkt. Er
+  enthält keine Konto-Kennung, keine E-Mail-Adresse, keine Bildschirminhalte und keinen Verlauf Ihrer Eingaben oder
+  Bildschirme; Leistungsmessungen und Sitzungsaufzeichnungen sind abgeschaltet. Ihre IP-Adresse wird bei der Übertragung
+  technisch übermittelt, von Sentry aber nicht gespeichert.
+</p>
+<p>
+  Anbieter ist Functional Software, Inc. (Sentry), 45 Fremont Street, 8th Floor, San Francisco, CA 94105, USA. Die Daten
+  werden in der EU-Region von Sentry in Frankfurt am Main gespeichert. Mit Sentry besteht ein Vertrag zur
+  Auftragsverarbeitung nach Art. 28 DSGVO; soweit Daten in die USA gelangen können, ist die Übermittlung durch die
+  EU-Standardvertragsklauseln abgesichert. Absturzberichte werden nach 90 Tagen gelöscht. Rechtsgrundlage ist Art. 6 Abs.
+  1 lit. f DSGVO; das berechtigte Interesse liegt darin, Fehler in der App zu finden und zu beheben.
+</p>
+
+<h2>10. Buchdaten und Cover (Open Library)</h2>
+<p>
+  Buchdaten und Cover stammen von Open Library, einem Projekt des Internet Archive, 300 Funston Avenue, San Francisco, CA
+  94118, USA. Findet Dogear zu einer Suche nichts Passendes im eigenen Katalog oder ist eine gescannte ISBN unbekannt,
+  fragt der Dogear-Server bei Open Library mit dem Suchbegriff bzw. der ISBN nach. Diese Anfrage stellt der Server, nicht
+  Ihr Gerät; Open Library erhält weder Ihre IP-Adresse noch Angaben zu Ihrem Konto. Suchergebnisse von Open Library
+  werden 10 Minuten zwischengespeichert, ohne Bezug zu Ihrer Person.
+</p>
+<p>
+  Cover speichert Dogear als Kopie bei Cloudflare R2 und liefert sie über covers.usedogear.com aus. Ihr Gerät lädt Cover
+  also nicht von Open Library. Beim Laden eines Covers verarbeitet Cloudflare Ihre IP-Adresse (siehe Abschnitt 11).
+</p>
+
+<h2>11. Hosting und Dienstleister</h2>
+<h3>Hetzner</h3>
+<p>
+  Dogear-Server, Datenbank und Website laufen auf einem Server der Hetzner Online GmbH, Industriestr. 25, 91710
+  Gunzenhausen, Deutschland, in einem Rechenzentrum in der Europäischen Union. Hetzner verarbeitet die Daten als
+  Auftragsverarbeiter nach Art. 28 DSGVO.
+</p>
+<h3>Cloudflare</h3>
+<p>
+  Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, USA, verwaltet die Domain usedogear.com, speichert die Cover
+  und die nächtlichen Sicherungskopien der Datenbank in Cloudflare R2 und leitet E-Mails an {contactEmail} weiter.
+  Cloudflare verarbeitet die Daten als Auftragsverarbeiter nach Art. 28 DSGVO. Cloudflare ist nach dem
+  EU-US Data Privacy Framework zertifiziert; die Übermittlung in die USA stützt sich auf den Angemessenheitsbeschluss der
+  EU-Kommission (Art. 45 DSGVO) und zusätzlich auf die EU-Standardvertragsklauseln.
+</p>
+<h3>App Store und Google Play</h3>
+<p>
+  Wenn Sie Dogear aus dem App Store oder von Google Play laden, verarbeiten Apple bzw. Google Daten dazu in eigener
+  Verantwortung nach ihren Datenschutzbestimmungen.
+</p>
+
+<h2>12. Speicherdauer</h2>
+<ul>
+  <li>Kontodaten, Regal, Lesefortschritt und Lieblingsgenres speichern wir, bis Sie Ihr Konto löschen.</li>
+  <li>Rezensionen speichern wir, bis Sie sie oder Ihr Konto löschen.</li>
+  <li>Bestätigungs- und Zurücksetzungslinks werden nach 24 Stunden ungültig, Anmeldesitzungen nach 30 Tagen.</li>
+  <li>Sicherungskopien der Datenbank werden nach 14 Tagen gelöscht.</li>
+  <li>Absturzberichte bei Sentry werden nach 90 Tagen gelöscht.</li>
+  <li>Das Sprach-Cookie der Website läuft nach einem Jahr ab.</li>
+</ul>
+
+<h2>13. Konto löschen</h2>
+<p>
+  Sie können Ihr Konto jederzeit in der App unter „Profil“ löschen oder per E-Mail an {contactEmail} die Löschung
+  verlangen. Die Löschung wirkt sofort und vollständig: Wir entfernen Ihr Konto, verbundene Google- und Apple-Anmeldungen,
+  Regal, Lesefortschritt, Rezensionen und Ihre Meldungen. Die Durchschnittsbewertungen der betroffenen Bücher werden neu
+  berechnet, und eine Verbindung zu Apple wird widerrufen. In den Sicherungskopien bleiben die Daten noch bis zu 14 Tage
+  erhalten und werden danach überschrieben.
+</p>
+
+<h2>14. Ihre Rechte</h2>
+<p>Sie haben gegenüber dem Verantwortlichen folgende Rechte hinsichtlich Ihrer personenbezogenen Daten:</p>
+<ul>
+  <li>Auskunft (Art. 15 DSGVO),</li>
+  <li>Berichtigung (Art. 16 DSGVO),</li>
+  <li>Löschung (Art. 17 DSGVO),</li>
+  <li>Einschränkung der Verarbeitung (Art. 18 DSGVO),</li>
+  <li>Datenübertragbarkeit (Art. 20 DSGVO),</li>
+  <li>
+    Widerspruch gegen Verarbeitungen, die auf Art. 6 Abs. 1 lit. f DSGVO beruhen, aus Gründen, die sich aus Ihrer
+    besonderen Situation ergeben (Art. 21 DSGVO).
+  </li>
+</ul>
+<p>
+  Anzeigenamen, Profilsichtbarkeit, Rezensionen und Ihr Konto können Sie direkt in der App ändern oder löschen. Für alle
+  anderen Anliegen schreiben Sie an <a href={`mailto:${contactEmail}`}>{contactEmail}</a>.
+</p>
+<p>
+  Sie haben außerdem das Recht, sich bei einer Datenschutz-Aufsichtsbehörde zu beschweren (Art. 77 DSGVO), insbesondere
+  in dem Mitgliedstaat Ihres Aufenthaltsorts, Ihres Arbeitsplatzes oder des Orts des mutmaßlichen Verstoßes.
+</p>
+
+<h2>15. Änderungen</h2>
+<p>
+  Wenn sich Dogear oder die beteiligten Dienste ändern, passen wir diese Datenschutzerklärung an. Es gilt die jeweils hier
+  veröffentlichte Fassung.
+</p>

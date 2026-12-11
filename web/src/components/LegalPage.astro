@@ -1,0 +1,97 @@
+---
+import Base from "../layouts/Base.astro";
+import { copy } from "../i18n/copy";
+import { legalPaths, type Language, type LegalPage } from "../i18n/language";
+
+interface Props {
+  language: Language;
+  page: LegalPage;
+}
+
+const { language, page } = Astro.props;
+const text = copy[language];
+const pageText = text.legal[page];
+---
+
+<Base
+  language={language}
+  paths={legalPaths(page)}
+  title={pageText.title}
+  description={pageText.description}
+  socialImage={`/og/landing-${language}.png`}
+  socialImageAlt={text.socialImageAlt}
+>
+  <article class="wrap legal" aria-labelledby="legal-heading">
+    <h1 id="legal-heading">{pageText.heading}</h1>
+    <p class="updated">{text.legal.updated}</p>
+    <slot />
+  </article>
+</Base>
+
+<style>
+  .legal {
+    padding-block: var(--space-xl) var(--space-xxxl);
+  }
+
+  .legal > :global(*) {
+    max-width: var(--measure-max);
+  }
+
+  h1 {
+    font-family: var(--type-display-font);
+    font-size: var(--type-display-size);
+    line-height: var(--type-display-line-height);
+    font-weight: var(--type-display-weight);
+  }
+
+  .updated {
+    margin-top: var(--space-xs);
+    color: var(--color-text-secondary);
+    font-size: var(--type-footnote-size);
+    line-height: var(--type-footnote-line-height);
+  }
+
+  .legal :global(h2) {
+    margin-top: var(--space-xxl);
+    font-family: var(--type-title2-font);
+    font-size: var(--type-title2-size);
+    line-height: var(--type-title2-line-height);
+    font-weight: var(--type-title2-weight);
+  }
+
+  .legal :global(h3) {
+    margin-top: var(--space-lg);
+    font-family: var(--type-title3-font);
+    font-size: var(--type-title3-size);
+    line-height: var(--type-title3-line-height);
+    font-weight: var(--type-title3-weight);
+  }
+
+  .legal :global(:is(p, ul, address)) {
+    margin-top: var(--space-sm);
+  }
+
+  .legal :global(h2 + :is(p, ul, address)),
+  .legal :global(h3 + :is(p, ul, address)) {
+    margin-top: var(--space-xs);
+  }
+
+  .legal :global(ul) {
+    padding-left: var(--space-lg);
+  }
+
+  .legal :global(li + li) {
+    margin-top: var(--space-xxs);
+  }
+
+  .legal :global(address) {
+    font-style: normal;
+  }
+
+  .legal :global(.note) {
+    margin-top: var(--space-lg);
+    padding: var(--space-sm) var(--space-md);
+    border-radius: var(--radius-card);
+    background: var(--color-background-sunken);
+  }
+</style>

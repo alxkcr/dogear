@@ -18,7 +18,18 @@ interface Copy {
   scan: { heading: string; body: string };
   tabs: { heading: string; items: { name: string; body: string }[] };
   source: { heading: string; body: string; link: string };
-  footer: { openLibrary: string; source: string };
+  footer: { openLibrary: string; source: string; impressum: string; privacy: string };
+  legal: {
+    updated: string;
+    impressum: LegalPageCopy;
+    privacy: LegalPageCopy;
+  };
+}
+
+interface LegalPageCopy {
+  title: string;
+  heading: string;
+  description: string;
 }
 
 const en: Copy = {
@@ -56,7 +67,26 @@ const en: Copy = {
     body: "The app, this website and the API are on GitHub under the Apache 2.0 license.",
     link: "Read the source on GitHub",
   },
-  footer: { openLibrary: "Book data and covers from Open Library", source: "Source on GitHub" },
+  footer: {
+    openLibrary: "Book data and covers from Open Library",
+    source: "Source on GitHub",
+    impressum: "Legal notice",
+    privacy: "Privacy policy",
+  },
+  legal: {
+    updated: "Last updated: December 2026",
+    impressum: {
+      title: "Legal notice (Impressum) · Dogear",
+      heading: "Legal notice",
+      description: "Who runs Dogear and how to reach the operator, as required by § 5 of the German Digital Services Act (DDG).",
+    },
+    privacy: {
+      title: "Privacy policy · Dogear",
+      heading: "Privacy policy",
+      description:
+        "What data the Dogear app and usedogear.com process, why, for how long, which services are involved and what rights you have.",
+    },
+  },
 };
 
 const de: Copy = {
@@ -94,7 +124,26 @@ const de: Copy = {
     body: "App, Website und API liegen auf GitHub, unter der Apache-2.0-Lizenz.",
     link: "Quellcode auf GitHub lesen",
   },
-  footer: { openLibrary: "Buchdaten und Cover von Open Library", source: "Quellcode auf GitHub" },
+  footer: {
+    openLibrary: "Buchdaten und Cover von Open Library",
+    source: "Quellcode auf GitHub",
+    impressum: "Impressum",
+    privacy: "Datenschutz",
+  },
+  legal: {
+    updated: "Stand: Dezember 2026",
+    impressum: {
+      title: "Impressum · Dogear",
+      heading: "Impressum",
+      description: "Wer Dogear betreibt und wie Sie den Betreiber erreichen, nach § 5 Digitale-Dienste-Gesetz (DDG).",
+    },
+    privacy: {
+      title: "Datenschutzerklärung · Dogear",
+      heading: "Datenschutzerklärung",
+      description:
+        "Welche Daten die Dogear-App und usedogear.com verarbeiten, wozu, wie lange, welche Dienste beteiligt sind und welche Rechte Sie haben.",
+    },
+  },
 };
 
 export const copy: Record<Language, Copy> = { en, de };

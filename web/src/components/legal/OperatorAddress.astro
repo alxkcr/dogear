@@ -1,0 +1,35 @@
+---
+import type { Language } from "../../i18n/language";
+import { contactEmail, operator } from "../../lib/config";
+
+interface Props {
+  language: Language;
+  contact?: boolean;
+}
+
+const { language, contact = true } = Astro.props;
+const details = operator(language);
+const labels = language === "de" ? { email: "E-Mail", phone: "Telefon" } : { email: "Email", phone: "Phone" };
+---
+
+<address>
+  {details.name}<br />
+  {details.street}<br />
+  {details.postalCode} {details.city}<br />
+  {details.country}
+  {
+    contact && (
+      <>
+        <br />
+        <br />
+        {labels.email}: <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
+        {details.phone && (
+          <>
+            <br />
+            {labels.phone}: <a href={`tel:${details.phone.replace(/[^+\d]/g, "")}`}>{details.phone}</a>
+          </>
+        )}
+      </>
+    )
+  }
+</address>
