@@ -1,6 +1,7 @@
 import { Tabs } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { Icon, type IconName } from "../../ui/Icon";
 
@@ -11,6 +12,7 @@ export const unstable_settings = { anchor: "search" };
 export default function TabsLayout() {
   const { t } = useTranslation();
   const { theme } = useUnistyles();
+  const insets = useSafeAreaInsets();
 
   return (
     <Tabs
@@ -19,8 +21,17 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarActiveTintColor: theme.colors.text.accent,
         tabBarInactiveTintColor: theme.colors.text.secondary,
-        tabBarStyle: styles.bar,
-        tabBarLabelStyle: styles.label,
+        tabBarStyle: {
+          height: theme.space.xxxl + insets.bottom,
+          paddingTop: theme.space.xxs,
+          backgroundColor: theme.colors.background.surface,
+          borderTopColor: theme.colors.line.divider,
+        },
+        tabBarLabelStyle: {
+          fontFamily: theme.type.caption.fontFamily,
+          fontSize: theme.type.caption.fontSize,
+          lineHeight: theme.type.caption.lineHeight,
+        },
         tabBarAllowFontScaling: true,
       }}
     >
@@ -43,14 +54,6 @@ export default function TabsLayout() {
 }
 
 const styles = StyleSheet.create((theme) => ({
-  bar: {
-    backgroundColor: theme.colors.background.surface,
-    borderTopColor: theme.colors.line.divider,
-  },
-  label: {
-    fontFamily: theme.type.caption.fontFamily,
-    fontSize: theme.type.caption.fontSize,
-  },
   icon: {
     paddingHorizontal: theme.space.md,
     paddingVertical: theme.space.xxs,
