@@ -13,6 +13,7 @@ import ForgotPasswordRoute from "../src/app/forgot-password";
 import GenreRoute from "../src/app/genre/[genre]";
 import ScanRoute from "../src/app/scan";
 import SignInRoute from "../src/app/sign-in";
+import VerifyEmailRoute from "../src/app/verify-email";
 import { SessionProvider } from "../src/auth/SessionProvider";
 
 const metrics = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 47, left: 0, right: 0, bottom: 34 } };
@@ -41,6 +42,7 @@ const routes = getMockContext({
   shelf: ShelfRoute,
   "sign-in": SignInRoute,
   "forgot-password": ForgotPasswordRoute,
+  "verify-email": VerifyEmailRoute,
 });
 
 export function renderAt(initialUrl: string) {

@@ -213,6 +213,21 @@
     "resend": "Resend email",
     "sent": "Email sent to {{email}}."
   },
+  "verifyEmail": {
+    "confirming": "Confirming your email",
+    "confirmed": {
+      "title": "Email confirmed",
+      "body": "You can now write reviews and recover your account if you forget your password."
+    },
+    "invalid": {
+      "title": "This link doesn’t work",
+      "body": "It has expired or was already used.",
+      "alreadyConfirmed": "It has expired or was already used. {{email}} is already confirmed.",
+      "signedOut": "It has expired or was already used. Log in to send a new one from your profile."
+    },
+    "error": "Couldn’t confirm your email",
+    "openProfile": "Open profile"
+  },
   "shelving": {
     "wantToRead": "Want to read",
     "onShelf": "On your shelf: {{status}}",
