@@ -70,8 +70,11 @@ jobs:
           api-level: 35
           arch: x86_64
           target: google_apis
+          profile: pixel_6
           disable-animations: true
           script: |
+            adb shell settings put global hide_error_dialogs 1
+            adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS
             adb install mobile/android/app/build/outputs/apk/release/app-release.apk
             maestro test mobile/e2e --format junit --output maestro-report.xml
 
