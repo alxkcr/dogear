@@ -1,0 +1,107 @@
+name: Mobile release
+
+on:
+  push:
+    tags: ["mobile-v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.release.outputs.version }}
+      build-number: ${{ steps.release.outputs.build-number }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Check the tag and read its version and build number
+        id: release
+        run: node mobile/release/stamp.ts "$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
+
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck --workspace mobile
+
+      - name: Lint
+        run: npm run lint --workspace mobile
+
+      - name: Test
+        run: npm run test --workspace mobile
+
+      - name: Expo doctor
+        working-directory: mobile
+        run: npx expo-doctor
+
+  build:
+    name: build (${{ matrix.platform }})
+    needs: [version, check]
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    environment: mobile-production
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [ios, android]
+    env:
+      EAS_PROJECT_ID: ${{ vars.EAS_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - uses: expo/expo-github-action@v9
+        with:
+          eas-version: latest
+          packager: npm
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Install
+        run: npm ci
+
+      - name: Require the App Store Connect app ID for submitting
+        if: matrix.platform == 'ios'
+        run: |
+          if ! jq -e '.submit.production.ios.ascAppId' mobile/eas.json > /dev/null; then
+            echo "::error::Set submit.production.ios.ascAppId in mobile/eas.json (docs/mobile-releases.md, One-time setup)."
+            exit 1
+          fi
+
+      - name: Stamp the version from the tag
+        run: node mobile/release/stamp.ts "$GITHUB_REF_NAME"
+
+      - name: Build ${{ needs.version.outputs.version }} (${{ needs.version.outputs.build-number }}) on EAS and submit it
+        working-directory: mobile
+        run: >-
+          eas build
+          --platform ${{ matrix.platform }}
+          --profile production
+          --auto-submit
+          --non-interactive
+          --message "$GITHUB_REF_NAME"

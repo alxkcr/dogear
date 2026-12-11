@@ -57,6 +57,8 @@ EAS profiles live in `eas.json`:
 
 Bundle ID and Android package: `com.usedogear.app`.
 
+A `mobile-v1.2.3` tag builds both platforms with the `production` profile and submits them to TestFlight and the Play internal track; the version and build numbers come from the tag. JavaScript-only fixes ship as over-the-air updates. See [Mobile releases](../docs/mobile-releases.md).
+
 ## Crash reports
 
 Production builds send crashes to Sentry in the EU region (`de.sentry.io`): no personal data, no breadcrumbs, no performance tracing, no session replay. Development and preview builds, and any build without `EXPO_PUBLIC_SENTRY_DSN`, send nothing.
@@ -66,6 +68,6 @@ Production builds send crashes to Sentry in the EU region (`de.sentry.io`): no p
 | Variable | Where | Purpose |
 |---|---|---|
 | `EXPO_PUBLIC_API_URL` | build env | API base URL |
-| `EXPO_PUBLIC_SENTRY_DSN` | EAS secret | Sentry DSN; crash reporting stays off without it |
-| `EAS_PROJECT_ID` | EAS env | EAS project, enables EAS Update |
-| `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN` | EAS secrets | source map upload for production builds |
+| `EXPO_PUBLIC_SENTRY_DSN` | EAS env | Sentry DSN; crash reporting stays off without it |
+| `EAS_PROJECT_ID` | EAS env, GitHub `mobile-production` variable | EAS project, enables EAS Update |
+| `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN` | EAS env, the token as a secret | source map upload for production builds |

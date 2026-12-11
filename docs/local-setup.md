@@ -43,6 +43,7 @@ Search and the catalog need no login. The search index is rebuilt when the impor
 | `app` | built from `server/Dockerfile` | 8080 | Dogear API, Swagger UI at `/swagger-ui/index.html` | `GET /actuator/health` |
 | `postgres` | `postgres:18.7-alpine` | 5432 | Source of truth (ADR 0002) | `pg_isready` |
 | `elasticsearch` | built from `server/docker/elasticsearch/Dockerfile`: `elasticsearch:9.5.6` with the `analysis-phonetic` plugin | 9200 | Search index (ADR 0013), single node, security off | cluster health yellow or better |
+| `redis` | `redis:8.12.2-alpine` | 6379 | Cache for book details and Open Library searches (ADR 0021), config from `server/deploy/redis/redis.conf` | `redis-cli ping` |
 | `silo` | `pgsty/silo:RELEASE.2026-11-12T00-00-00Z` | 9000 (S3), 9001 (console) | S3 stand-in for Cloudflare R2 (ADR 0006) | `GET /minio/health/live` |
 | `mailpit` | `axllent/mailpit:v1.34.1` | 1025 (SMTP), 8025 (web UI) | Catches outgoing mail, such as verification emails | `mailpit readyz` |
 | `vault` | `hashicorp/vault:2.2.2` | 8200 | Vault in dev mode (ADR 0010) | `vault status` |

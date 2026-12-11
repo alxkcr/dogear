@@ -2250,6 +2250,47 @@
         ]
       }
     },
+    "/api/v1/books/search/open-library": {
+      "get": {
+        "operationId": "searchOpenLibrary",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "schema": {
+              "pattern": "[a-z]{2,8}",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedModelSearchResult"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [ ],
+        "tags": [
+          "search-controller"
+        ]
+      }
+    },
     "/api/v1/books/{bookId}/editions": {
       "get": {
         "operationId": "editions",

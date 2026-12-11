@@ -388,6 +388,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/books/search/open-library": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["searchOpenLibrary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/books/{bookId}/editions": {
         parameters: {
             query?: never;
@@ -1703,6 +1719,29 @@ export interface operations {
                 language?: string;
                 page?: number;
                 size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PagedModelSearchResult"];
+                };
+            };
+        };
+    };
+    searchOpenLibrary: {
+        parameters: {
+            query: {
+                q: string;
+                language?: string;
             };
             header?: never;
             path?: never;

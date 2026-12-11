@@ -1,0 +1,81 @@
+name: Mobile over-the-air update
+
+on:
+  workflow_dispatch:
+    inputs:
+      message:
+        description: What the update fixes
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: mobile-production
+    env:
+      EAS_PROJECT_ID: ${{ vars.EAS_PROJECT_ID }}
+      SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+      SENTRY_ORG: ${{ vars.SENTRY_ORG }}
+      SENTRY_PROJECT: ${{ vars.SENTRY_PROJECT }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - uses: expo/expo-github-action@v9
+        with:
+          eas-version: latest
+          packager: npm
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Install
+        run: npm ci
+
+      - name: Find the store release this update is for
+        id: release
+        run: |
+          tag="$(git describe --tags --match 'mobile-v*' --abbrev=0)"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          node mobile/release/stamp.ts "$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Refuse native changes since ${{ steps.release.outputs.tag }}
+        env:
+          TAG: ${{ steps.release.outputs.tag }}
+          RELEASE_DIR: ${{ runner.temp }}/release
+        run: |
+          git worktree add "$RELEASE_DIR" "$TAG"
+          (cd "$RELEASE_DIR" && npm ci && node mobile/release/stamp.ts "$TAG")
+          (cd "$RELEASE_DIR/mobile" && npx fingerprint fingerprint:generate > "$RUNNER_TEMP/release.json")
+          (cd mobile && npx fingerprint fingerprint:generate > "$RUNNER_TEMP/head.json")
+          if [ "$(jq -r .hash "$RUNNER_TEMP/release.json")" != "$(jq -r .hash "$RUNNER_TEMP/head.json")" ]; then
+            echo "::error::The native layer changed since $TAG. Release a new version with a mobile-v tag instead."
+            npx fingerprint fingerprint:diff "$RUNNER_TEMP/release.json" "$RUNNER_TEMP/head.json"
+            exit 1
+          fi
+
+      - name: Use the production build environment
+        run: jq -r '.build.production.env | to_entries[] | "\(.key)=\(.value)"' mobile/eas.json >> "$GITHUB_ENV"
+
+      - name: Publish to the production channel for ${{ steps.release.outputs.version }}
+        working-directory: mobile
+        env:
+          MESSAGE: ${{ inputs.message }}
+        run: eas update --channel production --environment production --message "$MESSAGE" --non-interactive
+
+      - name: Upload source maps to Sentry
+        if: env.SENTRY_AUTH_TOKEN != ''
+        working-directory: mobile
+        run: npx sentry-expo-upload-sourcemaps dist

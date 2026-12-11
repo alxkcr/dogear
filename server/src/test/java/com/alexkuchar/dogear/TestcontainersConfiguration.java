@@ -36,6 +36,13 @@ public class TestcontainersConfiguration {
                     .forPort(ELASTICSEARCH_PORT)
                     .withStartupTimeout(Duration.ofMinutes(3)));
 
+    private static final int REDIS_PORT = 6379;
+
+    static final GenericContainer<?> REDIS = new GenericContainer<>("redis:8.12.2-alpine")
+            .withCommand("redis-server", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru")
+            .withExposedPorts(REDIS_PORT)
+            .waitingFor(Wait.forLogMessage(".*Ready to accept connections.*", 1));
+
     public static final String SILO_IMAGE = "pgsty/silo:RELEASE.2026-11-12T00-00-00Z";
     public static final String COVERS_BUCKET = "dogear-covers";
 
@@ -48,6 +55,17 @@ public class TestcontainersConfiguration {
 
     public static void unpauseElasticsearch() {
         ELASTICSEARCH.getDockerClient().unpauseContainerCmd(ELASTICSEARCH.getContainerId()).exec();
+    }
+
+    public static void pauseRedis() {
+        REDIS.getDockerClient().pauseContainerCmd(REDIS.getContainerId()).exec();
+    }
+
+    public static void unpauseRedisIfPaused() {
+        var docker = REDIS.getDockerClient();
+        if (Boolean.TRUE.equals(docker.inspectContainerCmd(REDIS.getContainerId()).exec().getState().getPaused())) {
+            docker.unpauseContainerCmd(REDIS.getContainerId()).exec();
+        }
     }
 
     @Bean(destroyMethod = "")
@@ -67,6 +85,15 @@ public class TestcontainersConfiguration {
         ELASTICSEARCH.start();
         return registry -> registry.add("spring.elasticsearch.uris",
                 () -> "http://" + ELASTICSEARCH.getHost() + ":" + ELASTICSEARCH.getMappedPort(ELASTICSEARCH_PORT));
+    }
+
+    @Bean
+    DynamicPropertyRegistrar redisProperties() {
+        REDIS.start();
+        return registry -> {
+            registry.add("spring.data.redis.host", REDIS::getHost);
+            registry.add("spring.data.redis.port", () -> REDIS.getMappedPort(REDIS_PORT));
+        };
     }
 
     @Bean

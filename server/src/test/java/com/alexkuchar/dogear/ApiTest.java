@@ -16,6 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.cache.CacheManager;
 import org.springframework.context.annotation.Import;
 
 import static io.restassured.RestAssured.given;
@@ -36,6 +37,9 @@ public abstract class ApiTest {
     @Autowired
     private MutableClock clock;
 
+    @Autowired
+    private CacheManager caches;
+
     @Value("${dogear.admin.email}")
     private String adminEmail;
 
@@ -43,8 +47,9 @@ public abstract class ApiTest {
     private String adminPassword;
 
     @BeforeEach
-    void resetClockAndConfigureRestAssured() {
+    void resetClockAndCachesAndConfigureRestAssured() {
         clock.reset();
+        caches.getCacheNames().forEach(name -> caches.getCache(name).clear());
         RestAssured.port = port;
         RestAssured.config = RestAssuredConfig.config()
                 .headerConfig(HeaderConfig.headerConfig().overwriteHeadersWithName(FORWARDED_FOR));

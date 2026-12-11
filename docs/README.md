@@ -14,13 +14,15 @@ Start with the [glossary](../GLOSSARY.md) for the domain vocabulary and the [arc
 | [Covers](covers.md#fetching) | Running the cover job and taking a cover down |
 | [Open Library attribution](attribution.md) | How Dogear credits Open Library |
 | [API contract](api-contract.md) | The committed OpenAPI spec, its checks, regenerating it and the typed client |
+| [Mobile releases](mobile-releases.md) | Release tags, version and build numbers, store promotion, over-the-air updates and their setup |
 
 ## Features
 
 | Page | Covers |
 |---|---|
 | [Catalog import](catalog-import.md) | Popularity ranking, dump formats, genres, ISBNs, on-demand import |
-| [Search](search.md) | Fuzzy matching, Open Library fallback, live index updates |
+| [Search](search.md) | Fuzzy matching, Postgres fallback, Open Library search, live index updates |
+| [Cache](cache.md) | Redis cache for book details and Open Library searches |
 | [Covers](covers.md) | Where covers come from, storage, cover states |
 | [Social login](social-login.md) | Google and Apple sign-in, linked identities, provider setup |
 | [Shelf and reading sessions](shelf.md) | Shelf statuses, sessions, progress, the currently-reading payload |
