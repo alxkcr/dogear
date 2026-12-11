@@ -42,7 +42,7 @@ export function Sheet({ title, subtitle, closeLabel, onClose, children }: Props)
                 </Text>
               ) : null}
             </View>
-            <Pressable accessibilityRole="button" accessibilityLabel={closeLabel} onPress={onClose} style={styles.close}>
+            <Pressable accessibilityRole="button" accessibilityLabel={closeLabel} onPress={onClose} style={({ pressed }) => [styles.close, pressed && styles.pressed]}>
               <Icon name="close" color={theme.colors.text.primary} />
             </Pressable>
           </View>
@@ -88,6 +88,10 @@ const styles = StyleSheet.create((theme) => ({
     minHeight: theme.size.control,
     alignItems: "center",
     justifyContent: "center",
+    borderRadius: theme.radius.control,
+  },
+  pressed: {
+    backgroundColor: theme.colors.background.sunken,
   },
   body: {
     gap: theme.space.sm,

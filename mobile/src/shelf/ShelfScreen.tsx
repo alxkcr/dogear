@@ -24,6 +24,7 @@ export function ShelfScreen() {
   const [notice, setNotice] = useState<string>();
   const lists = SHELF_STATUSES.map((each) => shelf[each]);
   const list = shelf[status];
+  const counts = Object.fromEntries(SHELF_STATUSES.map((each) => [each, shelf[each].total])) as Record<ShelfStatus, number>;
   const searchBooks = <Button label={t("shelf.searchBooks")} onPress={() => router.navigate("/search")} />;
   const changed = notice ? <Notice icon="check" message={notice} /> : null;
 
@@ -76,12 +77,7 @@ export function ShelfScreen() {
           <View style={styles.header}>
             <StatusTabs
               selected={status}
-              counts={{
-                WANT_TO_READ: shelf.WANT_TO_READ.total,
-                READING: shelf.READING.total,
-                READ: shelf.READ.total,
-                DID_NOT_FINISH: shelf.DID_NOT_FINISH.total,
-              }}
+              counts={counts}
               onSelect={setStatus}
             />
             {changed}

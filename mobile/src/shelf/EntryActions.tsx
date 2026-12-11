@@ -141,6 +141,12 @@ function StartForm({ bookId, label, busy, onSubmit, onBack }: StartFormProps) {
     onSubmit({ status: "READING", totalPages: Number(entered), ...(editionId ? { editionId } : {}) });
   };
 
+  const typePages = (typed: string) => {
+    setPages(typed);
+    setEditionId(undefined);
+    setInvalid(false);
+  };
+
   const choose = (edition: Edition) => {
     setEditionId(edition.id);
     setPages(String(edition.pageCount));
@@ -154,7 +160,7 @@ function StartForm({ bookId, label, busy, onSubmit, onBack }: StartFormProps) {
         hint={t("shelf.pagesHint")}
         error={invalid ? t("shelf.pagesError") : undefined}
         value={pages}
-        onChangeText={setPages}
+        onChangeText={typePages}
         keyboardType="number-pad"
         inputMode="numeric"
         maxLength={5}
@@ -191,7 +197,7 @@ function EditionOption({ edition, selected, onPress }: { edition: Edition; selec
       accessibilityLabel={`${heading}, ${pages}`}
       accessibilityState={{ checked: selected }}
       onPress={onPress}
-      style={styles.option}
+      style={({ pressed }) => [styles.option, pressed && styles.pressed]}
     >
       <View style={styles.optionText}>
         <Text>{heading}</Text>
@@ -216,5 +222,8 @@ const styles = StyleSheet.create((theme) => ({
   },
   optionText: {
     flex: 1,
+  },
+  pressed: {
+    backgroundColor: theme.colors.background.sunken,
   },
 }));

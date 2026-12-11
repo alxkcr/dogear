@@ -40,7 +40,7 @@ function StatusTab({ label, count, selected, onPress }: TabProps) {
       accessibilityLabel={t("shelf.tab", { status: label, count })}
       accessibilityState={{ selected }}
       onPress={onPress}
-      style={styles.tab}
+      style={({ pressed }) => [styles.tab, pressed && styles.pressed]}
     >
       {selected ? <Icon name="check" size="small" color={theme.colors.text.primary} /> : null}
       <Text variant="callout">{label}</Text>
@@ -52,6 +52,9 @@ function StatusTab({ label, count, selected, onPress }: TabProps) {
 }
 
 const styles = StyleSheet.create((theme) => ({
+  pressed: {
+    backgroundColor: theme.colors.background.sunken,
+  },
   tabs: {
     flexDirection: "row",
     flexWrap: "wrap",

@@ -125,6 +125,25 @@ describe("ShelfScreen", () => {
     expect(screen.getByText("Nothing you want to read yet")).toBeOnTheScreen();
   });
 
+  it("drops the chosen edition and the error once the reader types their own page count", async () => {
+    const shelf = serveShelf([{ status: "WANT_TO_READ", book: dune }]);
+    await openShelf();
+
+    await openActions("Dune");
+    await fireEvent.press(screen.getByRole("button", { name: "Start reading" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Start reading" }));
+    expect(screen.getByText("Enter the number of pages, for example 320.")).toBeOnTheScreen();
+    await fireEvent.press(await screen.findByRole("radio", { name: "Ace Books, 1990, 535 pages" }));
+    await fireEvent.changeText(screen.getByLabelText("Pages"), "612");
+
+    expect(screen.queryByText("Enter the number of pages, for example 320.")).not.toBeOnTheScreen();
+    expect(screen.getByRole("radio", { name: "Ace Books, 1990, 535 pages" })).not.toBeChecked();
+    await fireEvent.press(screen.getByRole("button", { name: "Start reading" }));
+
+    expect(await screen.findByText("Moved “Dune” to “Reading”.")).toBeOnTheScreen();
+    expect(shelf.moves).toEqual([{ bookId: dune.id, status: "READING", totalPages: 612 }]);
+  });
+
   it("starts a reading session with a typed page count, and asks for one when it is missing", async () => {
     const shelf = serveShelf([{ status: "WANT_TO_READ", book: emma }]);
     await openShelf();

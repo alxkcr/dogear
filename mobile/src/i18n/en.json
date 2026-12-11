@@ -42,7 +42,7 @@
         "body": "Books you finish move here."
       },
       "DID_NOT_FINISH": {
-        "title": "No books set aside",
+        "title": "No books you didn’t finish",
         "body": "Books you stop reading move here."
       }
     },

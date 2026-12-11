@@ -51,6 +51,8 @@ name: A new reader shelves a book and starts a reading session from the Shelf ta
     index: 1
 - inputText: "612"
 - hideKeyboard
+- scrollUntilVisible:
+    element: "Back"
 - tapOn: "Start reading"
 - extendedWaitUntil:
     visible: "Moved “Dune” to “Reading”."
