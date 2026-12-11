@@ -792,6 +792,23 @@ export interface components {
             reviewCount?: number;
             title?: string;
         };
+        BookDetails: {
+            authors?: components["schemas"]["AuthorSummary"][];
+            /** Format: double */
+            averageRating?: number;
+            cover?: components["schemas"]["Cover"];
+            description?: string;
+            /** Format: int32 */
+            firstPublishYear?: number;
+            genres?: ("FANTASY" | "SCIENCE_FICTION" | "MYSTERY" | "THRILLER" | "HORROR" | "ROMANCE" | "HISTORICAL_FICTION" | "ADVENTURE" | "HUMOR" | "CLASSICS" | "POETRY" | "DRAMA" | "COMICS" | "YOUNG_ADULT" | "CHILDREN" | "BIOGRAPHY" | "HISTORY" | "SCIENCE" | "PSYCHOLOGY" | "PHILOSOPHY" | "RELIGION" | "SELF_HELP" | "BUSINESS" | "POLITICS" | "TRAVEL" | "COOKING")[];
+            /** Format: uuid */
+            id?: string;
+            openLibraryKey?: string;
+            /** Format: int32 */
+            reviewCount?: number;
+            subjects?: string[];
+            title?: string;
+        };
         BookResponse: {
             authors?: components["schemas"]["Author"][];
             cover?: components["schemas"]["Cover"];
@@ -857,7 +874,7 @@ export interface components {
             provider?: "GOOGLE" | "APPLE";
         };
         IsbnLookupResponse: {
-            book?: components["schemas"]["BookResponse"];
+            book?: components["schemas"]["BookDetails"];
             edition?: components["schemas"]["EditionResponse"];
             isbn?: string;
         };
@@ -1673,7 +1690,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["BookResponse"];
+                    "*/*": components["schemas"]["BookDetails"];
                 };
             };
         };
@@ -1797,7 +1814,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["BookResponse"];
+                    "*/*": components["schemas"]["BookDetails"];
                 };
             };
         };

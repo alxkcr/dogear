@@ -44,10 +44,10 @@ class BookController {
     @SecurityRequirements
     @GetMapping("/{id}")
     @Transactional(readOnly = true)
-    BookResponse book(@PathVariable UUID id) {
+    BookDetails book(@PathVariable UUID id) {
         var book = books.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No book with this ID."));
-        return bookResponse(book);
+        return bookDetails(book);
     }
 
     @SecurityRequirements
@@ -64,18 +64,18 @@ class BookController {
 
     @SecurityRequirements
     @GetMapping("/open-library/works/{workId}")
-    BookResponse byOpenLibraryKey(@PathVariable @Pattern(regexp = OpenLibrarySearch.WORK_ID) String workId) {
+    BookDetails byOpenLibraryKey(@PathVariable @Pattern(regexp = OpenLibrarySearch.WORK_ID) String workId) {
         var key = "/works/" + workId;
-        return readOnly.execute(status -> books.findByOpenLibraryKey(key).map(this::bookResponse))
+        return readOnly.execute(status -> books.findByOpenLibraryKey(key).map(this::bookDetails))
                 .or(() -> onDemandImport.importWork(key)
-                        .flatMap(id -> readOnly.execute(status -> books.findById(id).map(this::bookResponse))))
+                        .flatMap(id -> readOnly.execute(status -> books.findById(id).map(this::bookDetails))))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
                         "Open Library has no work with this key."));
     }
 
     private Optional<IsbnLookupResponse> lookUp(String isbn13) {
         return readOnly.execute(status -> editions.findByIsbn13(isbn13).map(edition ->
-                new IsbnLookupResponse(isbn13, editionResponse(edition), bookResponse(edition.book()))));
+                new IsbnLookupResponse(isbn13, editionResponse(edition), bookDetails(edition.book()))));
     }
 
     private static EditionResponse editionResponse(Edition edition) {
@@ -83,14 +83,14 @@ class BookController {
                 edition.language(), edition.publishDate(), edition.pageCount());
     }
 
-    private BookResponse bookResponse(Book book) {
-        return new BookResponse(book.id(), book.openLibraryKey(), book.title(),
+    private BookDetails bookDetails(Book book) {
+        return new BookDetails(book.id(), book.openLibraryKey(), book.title(),
                 bookAuthors.byBookId(Set.of(book)).get(book.id()), book.description(), book.firstPublishYear(),
                 book.sortedGenres(), List.copyOf(book.subjects()),
                 bookCovers.byBookId(Set.of(book.id())).get(book.id()), book.averageRating(), book.reviewCount());
     }
 
-    record BookResponse(
+    record BookDetails(
             UUID id,
             String openLibraryKey,
             String title,
@@ -104,7 +104,7 @@ class BookController {
             int reviewCount) {
     }
 
-    record IsbnLookupResponse(String isbn, EditionResponse edition, BookResponse book) {
+    record IsbnLookupResponse(String isbn, EditionResponse edition, BookDetails book) {
     }
 
     record EditionResponse(
