@@ -16,11 +16,17 @@ name: A guest signs up from a book page, lands back on it with the book shelved,
 - tapOn: "Want to read"
 - assertVisible: "Log in or create an account to put “Dune” on your shelf."
 - tapOn: "Create account"
-- tapOn: "Name"
+- tapOn:
+    text: "Name"
+    index: 1
 - inputText: "Ada"
-- tapOn: "Email"
+- tapOn:
+    text: "Email"
+    index: 1
 - inputText: ${output.email}
-- tapOn: "Password"
+- tapOn:
+    text: "Password"
+    index: 1
 - inputText: "quiet-lantern-47"
 - hideKeyboard
 - tapOn:
