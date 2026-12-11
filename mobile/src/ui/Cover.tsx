@@ -19,7 +19,7 @@ export function Cover({ title, size, uri }: Props) {
         {title}
       </Text>
       {uri && !failed ? (
-        <Image source={{ uri }} resizeMode="cover" onError={() => setFailed(true)} style={styles.image} />
+        <Image testID="cover-image" source={{ uri }} resizeMode="cover" onError={() => setFailed(true)} style={styles.image} />
       ) : null}
     </View>
   );

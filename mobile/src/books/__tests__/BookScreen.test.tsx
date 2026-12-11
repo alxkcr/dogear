@@ -111,6 +111,32 @@ describe("BookScreen", () => {
     expect(await screen.findByText("No reviews yet")).toBeOnTheScreen();
   });
 
+  it("shows the large cover and falls back to the placeholder when it fails to load", async () => {
+    serveDune();
+    await renderAt(`/book/${DUNE_ID}`);
+    await screen.findByRole("header", { name: "Dune" });
+
+    const image = screen.getByTestId("cover-image", { includeHiddenElements: true });
+    expect(image.props.source).toEqual({ uri: "https://covers.test/dune-L.jpg" });
+
+    await fireEvent(image, "error");
+
+    expect(screen.queryByTestId("cover-image", { includeHiddenElements: true })).toBeNull();
+    expect(screen.getAllByText("Dune", { includeHiddenElements: true })).toHaveLength(2);
+  });
+
+  it("shows a placeholder cover for a book without one", async () => {
+    server.use(
+      http.get(`${API}/books/${DUNE_ID}`, () => HttpResponse.json({ ...dune, cover: undefined })),
+      http.get(`${API}/books/${DUNE_ID}/editions`, () => HttpResponse.json(editions)),
+    );
+    await renderAt(`/book/${DUNE_ID}`);
+    await screen.findByRole("header", { name: "Dune" });
+
+    expect(screen.queryByTestId("cover-image", { includeHiddenElements: true })).toBeNull();
+    expect(screen.getAllByText("Dune", { includeHiddenElements: true })).toHaveLength(2);
+  });
+
   it("loads more editions on request", async () => {
     server.use(
       http.get(`${API}/books/${DUNE_ID}`, () => HttpResponse.json(dune)),
