@@ -16,6 +16,7 @@ const paths = {
   globe: [
     "M3.5 12h17M12 3.5c2.3 2.4 3.4 5.2 3.4 8.5s-1.1 6.1-3.4 8.5c-2.3-2.4-3.4-5.2-3.4-8.5s1.1-6.1 3.4-8.5z",
   ],
+  mail: ["M4 6h16v12H4zM4.5 6.5l7.5 6 7.5-6"],
 } as const;
 
 const circles: Partial<Record<IconName, { cx: number; cy: number; r: number }>> = {

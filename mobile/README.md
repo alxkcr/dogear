@@ -39,7 +39,7 @@ CI runs all four on every pull request that touches the app.
 
 ### End to end
 
-The [Maestro](https://maestro.mobile.dev) flows in `e2e/` run as a guest: `search.yaml` searches, filters by genre and clears the search; `browse.yaml` opens a book from the results and then its author. They run on an Android emulator against the local stack on every push to `main` and nightly (`.github/workflows/mobile-e2e.yml`). To run them locally, start the stack, seed it, install a build on a running emulator or simulator and run:
+The [Maestro](https://maestro.mobile.dev) flows in `e2e/`: `search.yaml` searches, filters by genre and clears the search; `browse.yaml` opens a book from the results and then its author. `sign-up-and-shelve.yaml` creates an account from a book page, shelves the book and logs out again. They run on an Android emulator against the local stack on every push to `main` and nightly (`.github/workflows/mobile-e2e.yml`). To run them locally, start the stack, seed it, install a build on a running emulator or simulator and run:
 
 ```sh
 maestro test e2e

@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, View } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
+import { ShelveButton } from "../shelf/ShelveButton";
 import { Button } from "../ui/Button";
 import { Cover } from "../ui/Cover";
 import { Icon } from "../ui/Icon";
@@ -84,6 +85,7 @@ function BookPage({ book }: { book: BookDetails }) {
           ) : null}
         </View>
         <Rating rating={book.averageRating} reviewCount={book.reviewCount ?? 0} />
+        {book.id ? <ShelveButton bookId={book.id} title={title} /> : null}
       </View>
 
       {book.description ? <Text>{book.description}</Text> : null}
