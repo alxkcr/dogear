@@ -50,7 +50,7 @@ export async function verifyEmail(token: string): Promise<"confirmed" | "invalid
   return "confirmed";
 }
 
-export const PROFILE_QUERY_KEY = ["me", "profile"];
+export const PROFILE_QUERY_KEY = ["me", "profile"] as const;
 
 export function useProfile() {
   const status = useSessionStatus();

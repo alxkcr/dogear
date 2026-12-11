@@ -19,10 +19,12 @@ export function VerifyEmailScreen({ token }: { token?: string }) {
   const verify = useMutation({
     mutationFn: verifyEmail,
     onSuccess: (outcome) => {
-      if (outcome === "confirmed") {
-        AccessibilityInfo.announceForAccessibility(t("verifyEmail.confirmed.title"));
-        return queryClient.invalidateQueries({ queryKey: PROFILE_QUERY_KEY });
+      if (outcome === "invalidLink") {
+        AccessibilityInfo.announceForAccessibility(t("verifyEmail.invalid.title"));
+        return;
       }
+      AccessibilityInfo.announceForAccessibility(t("verifyEmail.confirmed.title"));
+      return queryClient.invalidateQueries({ queryKey: PROFILE_QUERY_KEY });
     },
   });
   const { mutate } = verify;
@@ -46,7 +48,7 @@ export function VerifyEmailScreen({ token }: { token?: string }) {
           body={formText(t, problemFromError(verify.error).form) ?? t("auth.problem.unexpected")}
           action={
             <View style={styles.actions}>
-              <Button label={t("common.retry")} busy={verify.isPending} onPress={() => mutate(token)} />
+              <Button label={t("common.retry")} onPress={() => mutate(token)} />
               <WayOut signedIn={signedIn} kind="secondary" />
             </View>
           }
@@ -132,6 +134,7 @@ const styles = StyleSheet.create((theme, runtime) => ({
     flex: 1,
     backgroundColor: theme.colors.background.canvas,
     paddingTop: runtime.insets.top + theme.space.lg,
+    paddingBottom: runtime.insets.bottom + theme.space.lg,
     paddingHorizontal: theme.space.md,
   },
   actions: {
