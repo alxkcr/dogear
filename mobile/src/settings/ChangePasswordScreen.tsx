@@ -80,7 +80,6 @@ function Form({ email }: { email: string }) {
           autoCorrect={false}
           autoComplete="current-password"
           textContentType="password"
-          returnKeyType="next"
         />
         <TextField
           label={t("settings.newPassword")}

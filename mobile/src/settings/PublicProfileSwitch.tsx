@@ -35,6 +35,7 @@ export function PublicProfileSwitch({ profile }: { profile: Profile }) {
           accessibilityHint={t("settings.publicProfileHint")}
           value={isPublic}
           onValueChange={change}
+          hitSlop={{ top: theme.space.xs, bottom: theme.space.xs }}
           trackColor={{ true: theme.colors.fill.accent, false: theme.colors.line.control }}
           thumbColor={theme.colors.background.raised}
           ios_backgroundColor={theme.colors.line.control}
