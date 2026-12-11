@@ -99,3 +99,14 @@ describe("links to the legal pages", () => {
     expect(html).toContain('href="/de/privacy?lang=de"');
   });
 });
+
+describe("the legal texts", () => {
+  it.each(["/impressum", "/privacy", "/de/impressum", "/de/privacy"])(
+    "keep the space before inline links on %s",
+    async (path) => {
+      const html = await (await site.get(path)).text();
+
+      expect(html).not.toMatch(/\p{L}<a /u);
+    },
+  );
+});
