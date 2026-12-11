@@ -20,7 +20,8 @@ Start with the [glossary](../GLOSSARY.md) for the domain vocabulary and the [arc
 | Page | Covers |
 |---|---|
 | [Catalog import](catalog-import.md) | Popularity ranking, dump formats, genres, ISBNs, on-demand import |
-| [Search](search.md) | Fuzzy matching, Open Library fallback, live index updates |
+| [Search](search.md) | Fuzzy matching, Postgres fallback, Open Library search, live index updates |
+| [Cache](cache.md) | Redis cache for book details and Open Library searches |
 | [Covers](covers.md) | Where covers come from, storage, cover states |
 | [Social login](social-login.md) | Google and Apple sign-in, linked identities, provider setup |
 | [Shelf and reading sessions](shelf.md) | Shelf statuses, sessions, progress, the currently-reading payload |

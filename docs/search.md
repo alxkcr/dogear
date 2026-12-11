@@ -15,21 +15,31 @@ curl -H "Authorization: Bearer $TOKEN" "http://localhost:8080/api/v1/books/searc
 | `language` | Language code of any of the Book's Editions, as Open Library writes it (`eng`, `ger`, `spa`, ...). |
 | `page`, `size` | Zero-based page and page size (1–100). Only the first 10,000 results can be paged through. |
 
-The response is a page of Books with their authors, genres and Edition languages. Every result carries `source`: `dogear` for a local Book, `openlibrary` for an Open Library fallback result. Before the first index is built, search answers an empty page.
+The response is a page of Books with their authors, genres and Edition languages, each with `source: dogear`. Search never asks Open Library; that is a [separate endpoint](#open-library-search). Before the first index is built, search answers an empty page.
 
-## Open Library fallback
+## Postgres fallback
 
-When a search with `q` and without `genre` finds fewer than 5 local Books, `BookSearch` asks Open Library's `/search.json` for up to 10 works (`OpenLibrarySearch` in the catalog), passing `language` on. Works that are already among the local results are dropped, the rest are appended after the local results and the page and total are computed over the combined list. Fallback results have no `id` and no genres; they carry `openLibraryKey` (`/works/OL…W`), title, author names, first publication year and languages. A genre filter keeps the search local, because Open Library results have no Dogear genres to filter on.
+If Elasticsearch is unreachable, answers with an error or doesn't answer within `dogear.search.timeout` (default `1s`), `BookSearch` answers from Postgres instead (ADR 0021). `CatalogBooks.matching` matches the query against titles and author names with `pg_trgm` word similarity (threshold 0.5, so `Tolkein` still finds Tolkien and `hunger gam` finds The Hunger Games), applies the same `genre` and `language` filters and pages the same way. Results are ranked by the best title or author similarity, then average rating, then title. The response has the same shape. Trigram GIN indexes on `books.title` and `authors.name` come from migration V19.
 
-Opening a fallback result persists it:
+The fallback matches less than Elasticsearch: no phonetic matching, no accent folding and no matching across title and author in one query (`dune herbert`).
+
+## Open Library search
+
+```sh
+curl -H "Authorization: Bearer $TOKEN" "http://localhost:8080/api/v1/books/search/open-library?q=kraniche&language=ger"
+```
+
+Asks Open Library's `/search.json` for up to 10 works (`OpenLibrarySearch` in the catalog), but only when the local search has no relevant hit: a Book counts as relevant when every word of `q` matches its title or an author, allowing typos (`hary`) and unfinished words (`pott`). If Elasticsearch is down, any Postgres match counts. Works Dogear already has are left out. The response has the search page shape with every result marked `source: openlibrary`; results have no `id` and no genres, and carry `openLibraryKey` (`/works/OL…W`), title, author names, first publication year and languages. `q` is required, `language` is passed on. Like search, it needs no token, so guests can use it.
+
+The app calls this endpoint after a longer typing pause than the local search, so local results always appear first. Open Library answers are cached in Redis for 10 minutes, keyed by the lowercased, trimmed query, `language` and limit (see [Cache](cache.md)). Failures are not cached. If Open Library fails, times out or its circuit breaker is open, the endpoint answers an empty page.
+
+Opening an Open Library result persists it:
 
 ```sh
 curl -H "Authorization: Bearer $TOKEN" "http://localhost:8080/api/v1/books/open-library/works/OL27448W"
 ```
 
 The path is `/api/v1/books/open-library` followed by the result's `openLibraryKey`. A known work answers the local Book; otherwise the work and its authors are fetched and stored like an ISBN fallback (see [catalog import](catalog-import.md#on-demand-import)), without an Edition. The answer is the Dogear Book, the same shape as `GET /api/v1/books/{id}`. A work Open Library doesn't know is 404, a malformed key 400 and an unreachable Open Library 503.
-
-The fallback uses the same client and circuit breaker as the ISBN lookup. If Open Library fails, times out or the breaker is open, search answers the local results only.
 
 ## Matching
 

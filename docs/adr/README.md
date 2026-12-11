@@ -24,3 +24,4 @@ Each record captures one decision, the context that forced it, and the alternati
 | [0018](0018-domains-and-app-links.md) | Domains and app links | Accepted |
 | [0019](0019-sharded-ci.md) | One gated, sharded CI workflow | Accepted |
 | [0020](0020-ui-quality.md) | UI quality and accessibility baseline | Accepted |
+| [0021](0021-search-fallbacks-and-redis-cache.md) | Search source order and a Redis cache | Accepted |
