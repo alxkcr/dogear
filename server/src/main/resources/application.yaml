@@ -11,6 +11,12 @@ spring:
       enabled: true
   jpa:
     open-in-view: false
+  data:
+    redis:
+      timeout: 250ms
+      connect-timeout: 250ms
+  cache:
+    type: redis
   batch:
     job:
       enabled: false
@@ -34,6 +40,12 @@ spring:
 dogear:
   events:
     retry-interval: 1m
+  search:
+    timeout: 1s
+  cache:
+    time-to-live:
+      books: 1h
+      open-library-search: 10m
   mail:
     from: noreply@usedogear.com
     link-base-url: http://localhost:8080
@@ -49,6 +61,8 @@ server:
 management:
   health:
     mail:
+      enabled: false
+    redis:
       enabled: false
   endpoint:
     health:

@@ -5,6 +5,7 @@ import com.alexkuchar.dogear.catalog.openlibrary.OpenLibraryClient;
 import java.util.List;
 import java.util.Objects;
 import java.util.regex.Pattern;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
 
@@ -19,6 +20,7 @@ class OpenLibrarySearchResults {
         this.openLibrary = openLibrary;
     }
 
+    @Cacheable(cacheNames = CatalogCaches.OPEN_LIBRARY_SEARCH, key = "#language + ':' + #limit + ':' + #text")
     public Hits fetch(String text, String language, int limit) {
         var books = openLibrary.search(text, language, limit)
                 .map(response -> response.path("docs").valueStream()

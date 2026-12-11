@@ -154,6 +154,19 @@ class OpenLibrarySearchApiTest extends ApiTest {
     }
 
     @Test
+    void repeatedSearchesAreAnsweredFromTheCache() {
+        OpenLibraryDumpServer.serveSearch("search-kraniche.json");
+
+        var first = searchOpenLibrary(Map.of("q", "kraniche"));
+        var second = searchOpenLibrary(Map.of("q", "  Kraniche "));
+
+        assertThat(second.<String>getList("content.openLibraryKey"))
+                .isEqualTo(first.<String>getList("content.openLibraryKey"))
+                .isNotEmpty();
+        assertThat(openLibrarySearches()).isEqualTo(1);
+    }
+
+    @Test
     void aQueryIsRequired() {
         given()
                 .auth().oauth2(reader)
@@ -253,6 +266,17 @@ class OpenLibrarySearchApiTest extends ApiTest {
 
         assertThat(result.<Object>getList("content")).isEmpty();
         assertThat(openLibrarySearches()).isEqualTo(1);
+    }
+
+    @Test
+    void aFailedOpenLibrarySearchIsNotCached() {
+        SERVER.stubFor(get(urlPathEqualTo(SEARCH)).willReturn(aResponse().withStatus(500)));
+        searchOpenLibrary(Map.of("q", "kraniche"));
+        OpenLibraryDumpServer.serveSearch("search-kraniche.json");
+
+        var result = searchOpenLibrary(Map.of("q", "kraniche"));
+
+        assertThat(result.<String>getList("content.openLibraryKey")).hasSize(2);
     }
 
     @Test
