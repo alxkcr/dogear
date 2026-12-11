@@ -32,14 +32,14 @@ final class RecommendationQueries {
                         .positive(positive)
                         .negative(moreLikeThis(disliked))
                         .negativeBoost(NEGATIVE_BOOST)));
-        return Query.of(q -> q.bool(bool -> bool.must(relevance).filter(within(genres)).mustNot(excluding(excluded))));
+        return Query.of(q -> q.bool(bool -> bool.must(relevance).filter(inGenres(genres)).mustNot(excluding(excluded))));
     }
 
     static Query topRated(Set<Genre> genres, Set<UUID> excluded) {
-        return Query.of(q -> q.bool(bool -> bool.filter(within(genres)).mustNot(excluding(excluded))));
+        return Query.of(q -> q.bool(bool -> bool.filter(inGenres(genres)).mustNot(excluding(excluded))));
     }
 
-    private static List<Query> within(Set<Genre> genres) {
+    private static List<Query> inGenres(Set<Genre> genres) {
         if (genres.isEmpty()) {
             return List.of();
         }
