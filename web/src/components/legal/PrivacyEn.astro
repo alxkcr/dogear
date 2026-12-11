@@ -28,7 +28,8 @@ import OperatorAddress from "./OperatorAddress.astro";
 <p>
   When you open usedogear.com, the server processes your IP address, the requested address, the time and the details
   your browser sends on its own (browser type, preferred language). This is needed to deliver the page to you. The legal
-  basis is Art. 6(1)(f) GDPR; the legitimate interest is running the website securely and reliably.
+  basis is Art. 6(1)(f) GDPR; the legitimate interest is running the website securely and reliably. Server logs that
+  contain IP addresses are deleted after [LOG_RETENTION_DAYS] days.
 </p>
 <p>
   Fonts and all other files load from Dogear’s own server, not from third parties. The website sets a single cookie: when
@@ -100,7 +101,7 @@ import OperatorAddress from "./OperatorAddress.astro";
   each page you enter, with its time. This data is private; it becomes visible only as far as section 7 describes.
 </p>
 <p>
-  The Dogear server calculates recommendations from your ratings and favorite genres. No third parties are involved, and
+  The Dogear server calculates recommendations from your ratings, your shelf and your favorite genres. No third parties are involved, and
   no decisions with legal effect on you are made. The legal basis is Art. 6(1)(b) GDPR.
 </p>
 
@@ -138,10 +139,10 @@ import OperatorAddress from "./OperatorAddress.astro";
 <h2>9. Crash reports (Sentry)</h2>
 <p>
   If the released app crashes, it sends a crash report to Sentry. The report contains the error message, the place in
-  the program code, the app version, the operating system and its version, the device model and the time. It contains
-  no account identifier, no email address, no screen content and no history of your input or screens; performance
-  measurement and session recording are turned off. Your IP address is transmitted technically but not stored by
-  Sentry.
+  the program code, the app version, the operating system and its version, the device model, technical device details
+  (language setting, time zone, screen size, memory) and the time. It contains no account identifier, no email address,
+  no screen content and no history of your input or screens; performance measurement and session recording are turned
+  off. The app does not add your IP address to the report.
 </p>
 <p>
   The provider is Functional Software, Inc. (Sentry), 45 Fremont Street, 8th Floor, San Francisco, CA 94105, USA. The data
@@ -189,6 +190,7 @@ import OperatorAddress from "./OperatorAddress.astro";
   <li>Account data, shelf, reading progress and favorite genres are kept until you delete your account.</li>
   <li>Reviews are kept until you delete them or your account.</li>
   <li>Confirmation and reset links stop working after 24 hours, sign-in sessions after 30 days.</li>
+  <li>Server logs with IP addresses are deleted after [LOG_RETENTION_DAYS] days.</li>
   <li>Database backups are deleted after 14 days.</li>
   <li>Crash reports at Sentry are deleted after 90 days.</li>
   <li>The website’s language cookie expires after one year.</li>

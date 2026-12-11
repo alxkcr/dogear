@@ -90,7 +90,7 @@ describe("links to the legal pages", () => {
     expect(english).toMatch(/<a href="\/impressum"[^>]*>Legal notice<\/a>/);
     expect(english).toMatch(/<a href="\/privacy"[^>]*>Privacy policy<\/a>/);
     expect(german).toMatch(/<a href="\/de\/impressum"[^>]*>Impressum<\/a>/);
-    expect(german).toMatch(/<a href="\/de\/privacy"[^>]*>Datenschutz<\/a>/);
+    expect(german).toMatch(/<a href="\/de\/privacy"[^>]*>Datenschutzerklärung<\/a>/);
   });
 
   it("switch language to the same legal page", async () => {

@@ -140,5 +140,8 @@
     "por": "Portuguese",
     "dut": "Dutch",
     "rus": "Russian"
+  },
+  "links": {
+    "opensInBrowser": "Opens in the browser"
   }
 }

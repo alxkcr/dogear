@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useRouter, type Href } from "expo-router";
 import { Linking, Pressable, type PressableProps } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
@@ -32,10 +33,12 @@ export function TextLink({ label, href }: Props) {
 }
 
 export function ExternalLink({ label, url }: { label: string; url: string }) {
+  const { t } = useTranslation();
   return (
     <Pressable
       accessibilityRole="link"
       accessibilityLabel={label}
+      accessibilityHint={t("links.opensInBrowser")}
       onPress={() => Linking.openURL(url)}
       style={styles.externalLink}
     >

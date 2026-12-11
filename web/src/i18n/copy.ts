@@ -21,6 +21,8 @@ interface Copy {
   footer: { openLibrary: string; source: string; impressum: string; privacy: string };
   legal: {
     updated: string;
+    email: string;
+    phone: string;
     impressum: LegalPageCopy;
     privacy: LegalPageCopy;
   };
@@ -75,6 +77,8 @@ const en: Copy = {
   },
   legal: {
     updated: "Last updated: December 2026",
+    email: "Email",
+    phone: "Phone",
     impressum: {
       title: "Legal notice (Impressum) · Dogear",
       heading: "Legal notice",
@@ -128,10 +132,12 @@ const de: Copy = {
     openLibrary: "Buchdaten und Cover von Open Library",
     source: "Quellcode auf GitHub",
     impressum: "Impressum",
-    privacy: "Datenschutz",
+    privacy: "Datenschutzerklärung",
   },
   legal: {
     updated: "Stand: Dezember 2026",
+    email: "E-Mail",
+    phone: "Telefon",
     impressum: {
       title: "Impressum · Dogear",
       heading: "Impressum",
