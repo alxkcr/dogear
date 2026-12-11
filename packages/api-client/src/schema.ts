@@ -2098,6 +2098,7 @@ export interface operations {
     recommendations: {
         parameters: {
             query?: {
+                genre?: "FANTASY" | "SCIENCE_FICTION" | "MYSTERY" | "THRILLER" | "HORROR" | "ROMANCE" | "HISTORICAL_FICTION" | "ADVENTURE" | "HUMOR" | "CLASSICS" | "POETRY" | "DRAMA" | "COMICS" | "YOUNG_ADULT" | "CHILDREN" | "BIOGRAPHY" | "HISTORY" | "SCIENCE" | "PSYCHOLOGY" | "PHILOSOPHY" | "RELIGION" | "SELF_HELP" | "BUSINESS" | "POLITICS" | "TRAVEL" | "COOKING";
                 page?: number;
                 size?: number;
             };

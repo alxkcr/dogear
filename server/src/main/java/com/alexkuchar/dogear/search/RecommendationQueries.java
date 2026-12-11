@@ -6,7 +6,6 @@ import co.elastic.clients.elasticsearch._types.SortOrder;
 import co.elastic.clients.elasticsearch._types.query_dsl.Like;
 import co.elastic.clients.elasticsearch._types.query_dsl.Query;
 import com.alexkuchar.dogear.catalog.Genre;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -25,7 +24,7 @@ final class RecommendationQueries {
     private RecommendationQueries() {
     }
 
-    static Query similar(Set<UUID> liked, Set<UUID> disliked, Set<UUID> excluded) {
+    static Query similar(Set<UUID> liked, Set<UUID> disliked, Set<UUID> excluded, Set<Genre> genres) {
         var positive = moreLikeThis(liked);
         var relevance = disliked.isEmpty()
                 ? positive
@@ -33,16 +32,19 @@ final class RecommendationQueries {
                         .positive(positive)
                         .negative(moreLikeThis(disliked))
                         .negativeBoost(NEGATIVE_BOOST)));
-        return Query.of(q -> q.bool(bool -> bool.must(relevance).mustNot(excluding(excluded))));
+        return Query.of(q -> q.bool(bool -> bool.must(relevance).filter(within(genres)).mustNot(excluding(excluded))));
     }
 
     static Query topRated(Set<Genre> genres, Set<UUID> excluded) {
-        var filters = new ArrayList<Query>();
-        if (!genres.isEmpty()) {
-            var values = genres.stream().map(genre -> FieldValue.of(genre.name())).toList();
-            filters.add(Query.of(q -> q.terms(terms -> terms.field("genres").terms(t -> t.value(values)))));
+        return Query.of(q -> q.bool(bool -> bool.filter(within(genres)).mustNot(excluding(excluded))));
+    }
+
+    private static List<Query> within(Set<Genre> genres) {
+        if (genres.isEmpty()) {
+            return List.of();
         }
-        return Query.of(q -> q.bool(bool -> bool.filter(filters).mustNot(excluding(excluded))));
+        var values = genres.stream().map(genre -> FieldValue.of(genre.name())).toList();
+        return List.of(Query.of(q -> q.terms(terms -> terms.field("genres").terms(t -> t.value(values)))));
     }
 
     private static Query moreLikeThis(Set<UUID> books) {

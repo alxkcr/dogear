@@ -150,6 +150,42 @@ class RecommendationsApiTest extends ApiTest {
     }
 
     @Test
+    void aGenreNarrowsRecommendationsToThatGenre() {
+        var reader = verifiedReader();
+        shelve(reader, "Zorbian Dawn", "READ");
+        rate(reader, "Zorbian Dawn", 5);
+        shelve(reader, "Zorbian Ashes", "WANT_TO_READ");
+
+        var fantasy = recommendations(reader, Map.of("size", 100, "genre", "FANTASY"));
+        var thrillers = recommendations(reader, Map.of("size", 100, "genre", "THRILLER"));
+
+        assertThat(titles(fantasy)).contains("Zorbian Dusk", "Zorbian Embers").doesNotContain("Zorbian Ashes");
+        assertThat(fantasy.<List<String>>getList("content.genres")).allMatch(genres -> genres.contains("FANTASY"));
+        assertThat(thrillers.<List<String>>getList("content.genres")).allMatch(genres -> genres.contains("THRILLER"));
+    }
+
+    @Test
+    void aGenreReplacesTheFavoriteGenresForNewReaders() {
+        var reader = userAccessToken();
+        favoriteGenres(reader, List.of("POETRY"));
+
+        var travel = recommendations(reader, Map.of("size", 100, "genre", "TRAVEL"));
+
+        assertThat(titles(travel)).contains("Roads of Lumen").doesNotContain("Verses of Lumen");
+        assertThat(travel.<List<String>>getList("content.genres")).allMatch(genres -> genres.contains("TRAVEL"));
+    }
+
+    @Test
+    void rejectsAnUnknownGenre() {
+        given()
+                .auth().oauth2(userAccessToken())
+                .queryParam("genre", "WESTERN")
+                .when().get("/api/v1/me/recommendations")
+                .then().statusCode(400)
+                .contentType("application/problem+json");
+    }
+
+    @Test
     void pagesThroughRecommendations() {
         var reader = userAccessToken();
         favoriteGenres(reader, List.of("POETRY"));

@@ -27,13 +27,17 @@ class Recommendations {
         this.similarBooks = similarBooks;
     }
 
-    BookPage forReader(UUID userId, int page, int size) throws IOException {
+    BookPage forReader(UUID userId, Genre genre, int page, int size) throws IOException {
         var profile = TasteProfile.of(shelvedBooks.of(userId), ratings.of(userId));
-        if (profile.isCold()) {
-            var favorites = EnumSet.noneOf(Genre.class);
-            favorites.addAll(accounts.favoriteGenres(userId));
-            return similarBooks.topRated(favorites, profile.excluded(), page, size);
+        var genres = EnumSet.noneOf(Genre.class);
+        if (genre != null) {
+            genres.add(genre);
+        } else if (profile.isCold()) {
+            genres.addAll(accounts.favoriteGenres(userId));
         }
-        return similarBooks.like(profile.liked(), profile.disliked(), profile.excluded(), page, size);
+        if (profile.isCold()) {
+            return similarBooks.topRated(genres, profile.excluded(), page, size);
+        }
+        return similarBooks.like(profile.liked(), profile.disliked(), profile.excluded(), genres, page, size);
     }
 }

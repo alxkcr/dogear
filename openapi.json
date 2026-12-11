@@ -2767,6 +2767,42 @@
         "parameters": [
           {
             "in": "query",
+            "name": "genre",
+            "required": false,
+            "schema": {
+              "enum": [
+                "FANTASY",
+                "SCIENCE_FICTION",
+                "MYSTERY",
+                "THRILLER",
+                "HORROR",
+                "ROMANCE",
+                "HISTORICAL_FICTION",
+                "ADVENTURE",
+                "HUMOR",
+                "CLASSICS",
+                "POETRY",
+                "DRAMA",
+                "COMICS",
+                "YOUNG_ADULT",
+                "CHILDREN",
+                "BIOGRAPHY",
+                "HISTORY",
+                "SCIENCE",
+                "PSYCHOLOGY",
+                "PHILOSOPHY",
+                "RELIGION",
+                "SELF_HELP",
+                "BUSINESS",
+                "POLITICS",
+                "TRAVEL",
+                "COOKING"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
             "name": "page",
             "required": false,
             "schema": {

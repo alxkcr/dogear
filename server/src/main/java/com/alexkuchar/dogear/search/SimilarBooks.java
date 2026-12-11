@@ -21,9 +21,9 @@ public class SimilarBooks {
         this.client = client;
     }
 
-    public BookPage like(Set<UUID> liked, Set<UUID> disliked, Set<UUID> excluded, int page, int size)
-            throws IOException {
-        return search(RecommendationQueries.similar(liked, disliked, excluded), List.of(), page, size);
+    public BookPage like(Set<UUID> liked, Set<UUID> disliked, Set<UUID> excluded, Set<Genre> genres, int page,
+            int size) throws IOException {
+        return search(RecommendationQueries.similar(liked, disliked, excluded, genres), List.of(), page, size);
     }
 
     public BookPage topRated(Set<Genre> genres, Set<UUID> excluded, int page, int size) throws IOException {
