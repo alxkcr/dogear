@@ -70,7 +70,7 @@
     "deniedBody": "Turn on camera access for Dogear in Settings to scan a book’s barcode, or search by title.",
     "askBody": "Dogear needs the camera to scan a book’s barcode. You can also search by title.",
     "allowCamera": "Allow camera access",
-    "openSettings": "Open settings"
+    "openSettings": "Open Settings"
   },
   "book": {
     "loading": "Loading the book",
