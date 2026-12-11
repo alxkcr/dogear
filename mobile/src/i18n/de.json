@@ -52,7 +52,25 @@
     "anyGenre": "Alle Genres",
     "anyLanguage": "Alle Sprachen",
     "filterHint": "Öffnet eine Liste zur Auswahl",
-    "close": "Schließen"
+    "close": "Schließen",
+    "scan": "Barcode scannen"
+  },
+  "scan": {
+    "title": "Barcode scannen",
+    "hint": "Halte die Kamera auf den Barcode auf der Rückseite des Buchs.",
+    "camera": "Kamerabild für den Barcode",
+    "notIsbn": "Dieser Barcode ist keine ISBN. Buch-Barcodes beginnen mit 978 oder 979.",
+    "lookingUp": "ISBN {{isbn}} wird gesucht",
+    "notFoundTitle": "Kein Buch mit der ISBN {{isbn}}",
+    "notFoundBody": "Es ist weder im Katalog noch bei Open Library. Such stattdessen nach dem Titel.",
+    "errorTitle": "ISBN konnte nicht gesucht werden",
+    "errorBody": "Prüf deine Verbindung und versuch es noch einmal.",
+    "scanAgain": "Erneut scannen",
+    "deniedTitle": "Kamerazugriff ist aus",
+    "deniedBody": "Erlaube Dogear in den Einstellungen den Kamerazugriff, um den Barcode eines Buchs zu scannen. Du kannst auch nach dem Titel suchen.",
+    "askBody": "Zum Scannen des Barcodes braucht Dogear die Kamera. Du kannst auch nach dem Titel suchen.",
+    "allowCamera": "Kamerazugriff erlauben",
+    "openSettings": "Einstellungen öffnen"
   },
   "book": {
     "loading": "Buch wird geladen",

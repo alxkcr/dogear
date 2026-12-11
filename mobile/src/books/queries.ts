@@ -55,6 +55,21 @@ export function useAuthor(id: string) {
   });
 }
 
+export function useIsbnLookup(isbn: string) {
+  const queryClient = useQueryClient();
+  return useQuery({
+    queryKey: ["isbn", isbn],
+    queryFn: async ({ signal }) => {
+      const found = unwrap(await api.GET("/api/v1/books/isbn/{isbn}", { params: { path: { isbn } }, signal }));
+      if (!found.book?.id) {
+        throw new NotFoundError();
+      }
+      queryClient.setQueryData(["books", found.book.id], found.book);
+      return found.book.id;
+    },
+  });
+}
+
 function usePaged<T>(key: readonly unknown[], enabled: boolean, fetchPage: (page: number, signal: AbortSignal) => Promise<Page<T>>) {
   const query = useInfiniteQuery({
     queryKey: key,

@@ -1,3 +1,4 @@
+import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AccessibilityInfo, ActivityIndicator, FlatList, Pressable, TextInput, View } from "react-native";
@@ -16,6 +17,7 @@ import { useBookSearch, type Genre } from "./useBookSearch";
 export function SearchScreen() {
   const { t } = useTranslation();
   const { theme } = useUnistyles();
+  const router = useRouter();
   const [query, setQuery] = useState("");
   const [genre, setGenre] = useState<Genre>();
   const [language, setLanguage] = useState<BookLanguage>();
@@ -56,11 +58,19 @@ export function SearchScreen() {
             accessibilityRole="button"
             accessibilityLabel={t("search.clear")}
             onPress={() => setQuery("")}
-            style={styles.clear}
+            style={styles.iconButton}
           >
             <Icon name="close" size="small" color={theme.colors.text.secondary} />
           </Pressable>
         ) : null}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t("search.scan")}
+          onPress={() => router.navigate("/scan")}
+          style={styles.iconButton}
+        >
+          <Icon name="barcode" color={theme.colors.text.primary} />
+        </Pressable>
       </View>
       <View style={styles.filters}>
         <FilterChip
@@ -168,7 +178,7 @@ const styles = StyleSheet.create((theme) => ({
     color: theme.colors.text.primary,
     paddingVertical: theme.space.sm,
   },
-  clear: {
+  iconButton: {
     minWidth: theme.size.control,
     minHeight: theme.size.control,
     alignItems: "center",

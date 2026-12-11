@@ -8,6 +8,7 @@ import SearchRoute from "../src/app/(tabs)/search";
 import AuthorRoute from "../src/app/author/[id]";
 import BookRoute from "../src/app/book/[id]";
 import GenreRoute from "../src/app/genre/[genre]";
+import ScanRoute from "../src/app/scan";
 
 const metrics = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 47, left: 0, right: 0, bottom: 34 } };
 
@@ -28,6 +29,7 @@ const routes = getMockContext({
   "book/[id]": BookRoute,
   "author/[id]": AuthorRoute,
   "genre/[genre]": GenreRoute,
+  scan: ScanRoute,
 });
 
 export function renderAt(initialUrl: string) {

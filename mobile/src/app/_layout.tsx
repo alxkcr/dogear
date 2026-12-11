@@ -22,7 +22,7 @@ const fonts = {
   "AtkinsonHyperlegibleNext-600": AtkinsonHyperlegibleNext_600SemiBold,
 };
 
-const DETAIL_ROUTES = ["book/[id]", "author/[id]", "genre/[genre]"];
+const DETAIL_ROUTES = ["book/[id]", "author/[id]", "genre/[genre]", "scan"];
 
 function RootLayout() {
   const [queryClient] = useState(() => new QueryClient());
