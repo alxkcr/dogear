@@ -117,6 +117,17 @@ class BookCacheApiTest extends ApiTest {
     }
 
     @Test
+    void anUpdatedBookEvictsItsIsbnLookups() {
+        getIsbn();
+        jdbc.sql("UPDATE editions SET publisher = 'Changed' WHERE id = (SELECT edition_id FROM edition_isbns WHERE isbn_13 = :isbn)")
+                .param("isbn", isbn).update();
+
+        transaction.executeWithoutResult(status -> events.publishEvent(new BookUpdated(bookId, openLibraryKey)));
+
+        getIsbn().then().body("edition.publisher", is("Changed"));
+    }
+
+    @Test
     void aCatalogImportClearsTheCache() {
         getBook();
         getIsbn();

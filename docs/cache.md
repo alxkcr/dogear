@@ -7,7 +7,7 @@ Redis caches the most read catalog data, so popular Books are served without a P
 | Cache | Key | Value | Time to live | Cleared |
 |---|---|---|---|---|
 | `books` | Book ID | Book details for `GET /api/v1/books/{id}`, without the Cover | `dogear.cache.time-to-live.books` (1 h) | on `BookUpdated` and `BookPersisted` for that Book, and after every catalog import |
-| `isbns` | ISBN-13 | The Edition and its Book ID for `GET /api/v1/books/isbn/{isbn}` | same as `books` | after every catalog import |
+| `isbns` | ISBN-13 | The Edition and its Book ID for `GET /api/v1/books/isbn/{isbn}` | same as `books` | on `BookUpdated` and `BookPersisted` for every ISBN the Book has, and after every catalog import |
 | `open-library-search` | language, limit and normalized query | Open Library search results, before Books Dogear has are left out | `dogear.cache.time-to-live.open-library-search` (10 min) | only by expiry |
 
 `GET /api/v1/books/open-library/works/{id}` looks up the Book ID by key and then reads the `books` cache. The Cover is read from Postgres on every request, so a newly stored or removed Cover shows at once. Misses and failed Open Library searches are not cached. Values are stored as JSON of one known type per cache, never as Java serialized objects.
