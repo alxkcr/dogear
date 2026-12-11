@@ -72,12 +72,7 @@ function CameraGate({ onIsbn }: { onIsbn: (isbn: string) => void }) {
 function Scanner({ onIsbn }: { onIsbn: (isbn: string) => void }) {
   const { t } = useTranslation();
   const [notIsbn, setNotIsbn] = useState(false);
-
-  useEffect(() => {
-    if (notIsbn) {
-      AccessibilityInfo.announceForAccessibility(t("scan.notIsbn"));
-    }
-  }, [notIsbn, t]);
+  useAnnouncement(notIsbn ? t("scan.notIsbn") : null);
 
   const onBarcodeScanned = ({ data }: BarcodeScanningResult) => {
     const isbn = isbnFromBarcode(data);
@@ -111,6 +106,9 @@ function Lookup({ isbn, onScanAgain }: { isbn: string; onScanAgain: () => void }
   const { t } = useTranslation();
   const router = useRouter();
   const lookup = useIsbnLookup(isbn);
+  useAnnouncement(
+    lookup.data === null ? t("scan.notFoundTitle", { isbn }) : lookup.isError ? t("scan.errorTitle") : null,
+  );
 
   useEffect(() => {
     if (lookup.data) {
@@ -154,6 +152,7 @@ function LookingUp({ isbn }: { isbn: string }) {
   const { t } = useTranslation();
   const { theme } = useUnistyles();
   const visible = useShowAfterDelay();
+  useAnnouncement(visible ? t("scan.lookingUp", { isbn }) : null);
   if (!visible) {
     return null;
   }
@@ -165,6 +164,14 @@ function LookingUp({ isbn }: { isbn: string }) {
       </Text>
     </View>
   );
+}
+
+function useAnnouncement(message: string | null) {
+  useEffect(() => {
+    if (message) {
+      AccessibilityInfo.announceForAccessibility(message);
+    }
+  }, [message]);
 }
 
 const styles = StyleSheet.create((theme, runtime) => ({

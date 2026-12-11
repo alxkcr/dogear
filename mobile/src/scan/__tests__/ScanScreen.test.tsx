@@ -1,6 +1,6 @@
-import { act, fireEvent, screen } from "@testing-library/react-native";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { http, HttpResponse } from "msw";
-import { AppState, type AppStateStatus, Linking } from "react-native";
+import { AccessibilityInfo, AppState, type AppStateStatus, Linking } from "react-native";
 import i18n from "../../i18n";
 import { cameraPermission } from "../../../test/camera";
 import { renderAt } from "../../../test/render";
@@ -70,7 +70,9 @@ describe("ScanScreen", () => {
 
     await scan(DUNE_ISBN);
 
+    const announce = jest.spyOn(AccessibilityInfo, "announceForAccessibility");
     expect(await screen.findByText("Looking up ISBN 9780441172719", {}, { timeout: 2000 })).toBeOnTheScreen();
+    expect(announce).toHaveBeenCalledWith("Looking up ISBN 9780441172719");
     imported();
     expect(await screen.findByRole("header", { name: "Dune" })).toBeOnTheScreen();
   });
@@ -85,6 +87,26 @@ describe("ScanScreen", () => {
     expect(lookups).toEqual([DUNE_ISBN]);
     await fireEvent.press(screen.getByRole("button", { name: "Scan again" }));
     expect(screen.getByTestId("camera")).toBeOnTheScreen();
+  });
+
+  it("tells screen reader users when no book has the scanned ISBN", async () => {
+    const announce = jest.spyOn(AccessibilityInfo, "announceForAccessibility");
+    serveLookup(DUNE_ISBN, () => HttpResponse.json({}, { status: 404 }));
+    await renderAt("/scan");
+
+    await scan(DUNE_ISBN);
+
+    await waitFor(() => expect(announce).toHaveBeenCalledWith("No book with ISBN 9780441172719"));
+  });
+
+  it("tells screen reader users when the lookup fails", async () => {
+    const announce = jest.spyOn(AccessibilityInfo, "announceForAccessibility");
+    serveLookup(DUNE_ISBN, () => HttpResponse.json({}, { status: 503 }));
+    await renderAt("/scan");
+
+    await scan(DUNE_ISBN);
+
+    await waitFor(() => expect(announce).toHaveBeenCalledWith("Couldn’t look up this ISBN"));
   });
 
   it("offers a title search when no book has the scanned ISBN", async () => {
