@@ -1,0 +1,24 @@
+import { useRouter } from "expo-router";
+import { useTranslation } from "react-i18next";
+import { Button } from "../ui/Button";
+import { Screen } from "../ui/Screen";
+import { StateMessage } from "../ui/StateMessage";
+
+type Props = {
+  tab: "shelf" | "profile";
+};
+
+export function SignInInvite({ tab }: Props) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const copy = tab === "shelf" ? "shelfGuest" : "guest";
+  return (
+    <Screen title={t(`tabs.${tab}`)}>
+      <StateMessage
+        title={t(`account.${copy}Title`)}
+        body={t(`account.${copy}Body`)}
+        action={<Button label={t("auth.logIn")} onPress={() => router.push("/sign-in")} />}
+      />
+    </Screen>
+  );
+}

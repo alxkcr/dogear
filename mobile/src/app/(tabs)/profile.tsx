@@ -1,5 +1,5 @@
-import { EmptyTab } from "../../ui/EmptyTab";
+import { ProfileScreen } from "../../auth/ProfileScreen";
 
 export default function ProfileTab() {
-  return <EmptyTab tab="profile" />;
+  return <ProfileScreen />;
 }
