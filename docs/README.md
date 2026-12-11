@@ -14,6 +14,7 @@ Start with the [glossary](../GLOSSARY.md) for the domain vocabulary and the [arc
 | [Covers](covers.md#fetching) | Running the cover job and taking a cover down |
 | [Open Library attribution](attribution.md) | How Dogear credits Open Library |
 | [API contract](api-contract.md) | The committed OpenAPI spec, its checks, regenerating it and the typed client |
+| [Mobile releases](mobile-releases.md) | Release tags, version and build numbers, store promotion, over-the-air updates and their setup |
 
 ## Features
 
