@@ -54,9 +54,7 @@ export function serveDune(reviews: unknown[] = []) {
   server.use(
     http.get(`${API}/books/${DUNE_ID}`, () => HttpResponse.json(dune)),
     http.get(`${API}/books/${DUNE_ID}/editions`, () => HttpResponse.json(emptyPage)),
-    http.get(`${API}/books/${DUNE_ID}/reviews`, ({ request }) =>
-      request.headers.has("Authorization") ? HttpResponse.json(page(reviews)) : problem("unauthorized", 401),
-    ),
+    http.get(`${API}/books/${DUNE_ID}/reviews`, () => HttpResponse.json(page(reviews))),
   );
 }
 

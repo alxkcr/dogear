@@ -116,13 +116,17 @@ describe("reviews on a book", () => {
     expect(screen.queryByRole("button", { name: "Report the review by Ada" })).not.toBeOnTheScreen();
   });
 
-  it("tells a guest to log in to read reviews, without asking the API for them", async () => {
-    serveDune([bensReview]);
+  it("shows a guest the reviews, and asks them to log in before reporting one", async () => {
+    serveDune([bensReview, cleosSpoiler]);
     await renderAt(`/book/${DUNE_ID}`);
 
-    expect(await screen.findByText("Log in to read what other readers thought of this book.")).toBeOnTheScreen();
-    expect(screen.queryByText("Couldn’t load the reviews.")).not.toBeOnTheScreen();
-    expect(screen.queryByText("Ben")).not.toBeOnTheScreen();
+    expect(await screen.findByText("The desert does the talking.")).toBeOnTheScreen();
+    expect(screen.getByText("Ben")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Show the spoiler in the review by Cleo" })).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole("button", { name: "Report the review by Ben" }));
+
+    expect(await screen.findByText(/^Log in or create an account to/)).toBeOnTheScreen();
   });
 
   it("asks a guest to log in before writing a review", async () => {

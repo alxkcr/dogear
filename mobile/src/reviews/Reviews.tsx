@@ -3,7 +3,6 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import { useSessionStatus } from "../auth/SessionProvider";
 import { useRequireSignIn } from "../auth/useRequireSignIn";
 import { Button } from "../ui/Button";
 import { Text } from "../ui/Text";
@@ -20,7 +19,6 @@ export function Reviews({ bookId, title }: Props) {
   const { t } = useTranslation();
   const router = useRouter();
   const requireSignIn = useRequireSignIn();
-  const guest = useSessionStatus() !== "signedIn";
   const own = useOwnReview(bookId);
   const reviews = useBookReviews(bookId);
   const others = reviews.items.filter((review) => review.id !== own.data?.id);
@@ -40,9 +38,7 @@ export function Reviews({ bookId, title }: Props) {
         ) : (
           <Button kind="secondary" label={t("reviews.write")} onPress={() => requireSignIn("review", title, edit)} />
         )}
-        {guest ? (
-          <Text tone="secondary">{t("reviews.guest")}</Text>
-        ) : reviews.isPending ? (
+        {reviews.isPending ? (
           <Loading label={t("reviews.loading")} />
         ) : reviews.isError && reviews.items.length === 0 ? (
           <View style={styles.inlineError} accessibilityRole="alert">

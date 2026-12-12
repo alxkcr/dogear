@@ -51,8 +51,7 @@ const ownKey = (bookId: string) => ["me", "reviews", bookId] as const;
 const listKey = (bookId: string) => ["books", bookId, "reviews"] as const;
 
 export function useBookReviews(bookId: string) {
-  const status = useSessionStatus();
-  return usePaged(listKey(bookId), status === "signedIn", async (page, signal) =>
+  return usePaged(listKey(bookId), true, async (page, signal) =>
     unwrap(
       await api.GET("/api/v1/books/{bookId}/reviews", {
         params: { path: { bookId }, query: { page, size: PAGE_SIZE } },
