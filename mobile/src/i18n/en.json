@@ -20,7 +20,50 @@
   "shelf": {
     "emptyTitle": "Your shelf is empty",
     "emptyBody": "Books you want to read, are reading and have finished go on your shelf.",
-    "searchBooks": "Search books"
+    "searchBooks": "Search books",
+    "loading": "Loading your shelf",
+    "errorTitle": "Couldn’t load your shelf",
+    "errorBody": "Check your connection and try again.",
+    "statuses": "Shelf status",
+    "tab_one": "{{status}}, {{count}} book",
+    "tab_other": "{{status}}, {{count}} books",
+    "actionsFor": "Shelf actions for {{title}}",
+    "empty": {
+      "WANT_TO_READ": {
+        "title": "Nothing you want to read yet",
+        "body": "Search for a book and put it on your shelf."
+      },
+      "READING": {
+        "title": "Nothing on the go",
+        "body": "Start a book you want to read, and it moves here."
+      },
+      "READ": {
+        "title": "No finished books yet",
+        "body": "Books you finish move here."
+      },
+      "DID_NOT_FINISH": {
+        "title": "No books you didn’t finish",
+        "body": "Books you stop reading move here."
+      }
+    },
+    "start": "Start reading",
+    "finish": "Finish book",
+    "abandon": "Stop reading",
+    "reread": "Read again",
+    "moveTo": "Move to “{{status}}”",
+    "remove": "Remove from shelf",
+    "removeTitle": "Remove “{{title}}” from your shelf?",
+    "removeBody": "Your reading history for this book is removed for good.",
+    "keep": "Keep on shelf",
+    "pages": "Pages",
+    "pagesHint": "How many pages your copy has. Reading progress is measured against it.",
+    "pagesError": "Enter the number of pages, for example 320.",
+    "editions": "Choose your edition",
+    "close": "Close",
+    "back": "Back",
+    "moved": "Moved “{{title}}” to “{{status}}”.",
+    "removed": "Removed “{{title}}” from your shelf.",
+    "actionError": "Couldn’t update your shelf. Try again."
   },
   "discover": {
     "emptyTitle": "No suggestions yet",
@@ -273,6 +316,21 @@
     "body": "Confirm your email to write reviews and recover your account later.",
     "resend": "Resend email",
     "sent": "Email sent to {{email}}."
+  },
+  "verifyEmail": {
+    "confirming": "Confirming your email",
+    "confirmed": {
+      "title": "Email confirmed",
+      "body": "You can now write reviews and recover your account if you forget your password."
+    },
+    "invalid": {
+      "title": "This link doesn’t work",
+      "body": "It has expired or was already used.",
+      "alreadyConfirmed": "It has expired or was already used. {{email}} is already confirmed.",
+      "signedOut": "It has expired or was already used. Log in to send a new one from your profile."
+    },
+    "error": "Couldn’t confirm your email",
+    "openProfile": "Open profile"
   },
   "shelving": {
     "wantToRead": "Want to read",

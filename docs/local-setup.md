@@ -64,7 +64,7 @@ These values are for local development only.
 
 ## Mail
 
-The app sends mail, such as verification emails, to Mailpit. Open http://localhost:8025 to read it. Links in those emails point at `http://localhost:8080`, set by `DOGEAR_MAIL_LINK_BASE_URL` in `server/compose.yaml`.
+The app sends mail, such as verification emails, to Mailpit. Open http://localhost:8025 to read it. Links in those emails point at the website on `http://localhost:4321`, set by `DOGEAR_MAIL_LINK_BASE_URL` in `server/compose.yaml`. Start it with `DOGEAR_API_URL=http://localhost:8080 npm run dev` in `web/` ([website README](../web/README.md)) and confirm on the page that opens. Without the website, post the token from the link yourself: `curl -X POST http://localhost:8080/api/v1/auth/verify-email -H 'Content-Type: application/json' -d '{"token":"…"}'`.
 
 ## Vault
 

@@ -133,7 +133,7 @@ class ProfileApiTest extends ApiTest {
     void verifiedUserCanMakeTheirProfilePublicAndPrivateAgain() {
         var email = uniqueEmail();
         registerUser(email);
-        EmailVerificationApiTest.follow(EmailVerificationApiTest.linkIn(mailpit.awaitMessageTo(email)))
+        EmailVerificationApiTest.redeem(EmailVerificationApiTest.linkIn(mailpit.awaitMessageTo(email)))
                 .then().statusCode(200);
         var token = accessToken(email, PASSWORD);
 

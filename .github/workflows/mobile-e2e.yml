@@ -76,6 +76,7 @@ jobs:
             adb shell settings put global hide_error_dialogs 1
             adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS
             adb install mobile/android/app/build/outputs/apk/release/app-release.apk
+            adb shell pm set-app-links-user-selection --user 0 --package com.usedogear.app true usedogear.com
             maestro test mobile/e2e --format junit --output maestro-report.xml
 
       - name: Upload the Maestro report

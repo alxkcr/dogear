@@ -10,7 +10,7 @@ export type Genre = NonNullable<BookDetails["genres"]>[number];
 
 type Page<T> = { content: T[]; page: components["schemas"]["PageMetadata"] };
 
-const PAGE_SIZE = 20;
+export const PAGE_SIZE = 20;
 const WORK_ID = /^OL\d{1,18}W$/;
 
 export class NotFoundError extends Error {}
