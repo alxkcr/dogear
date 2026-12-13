@@ -15,6 +15,7 @@ import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.jdbc.autoconfigure.JdbcConnectionDetails;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
 import static com.alexkuchar.dogear.catalog.OpenLibraryDumpServer.EDITIONS;
 import static com.alexkuchar.dogear.catalog.OpenLibraryDumpServer.SERVER;
@@ -57,6 +58,30 @@ class CatalogImportCrashApiTest extends CatalogApiTest {
             var status = awaitJob(admin, resumed);
             assertThat(status.getString("status")).isEqualTo("COMPLETED");
             assertThat(status.getList("steps.name")).containsExactly("importEditions");
+        }
+    }
+
+    @Test
+    void importLeftInAnUnknownStateByAShutdownResumesAfterTheNextStart() {
+        var url = freshDatabase();
+        var executionId = shutDownDuringEditionsImport(url);
+        JdbcClient.create(new DriverManagerDataSource(url, database.getUsername(), database.getPassword()))
+                .sql("UPDATE batch_job_execution SET status = 'UNKNOWN', end_time = now() WHERE job_execution_id = ?")
+                .param(executionId)
+                .update();
+        OpenLibraryDumpServer.serve(SERVER, EDITIONS);
+
+        try (var restarted = start(url)) {
+            useInstance(restarted);
+            var admin = accessToken(adminEmail, adminPassword);
+            assertThat(jobStatus(admin, executionId).getString("status")).isEqualTo("FAILED");
+
+            var resumed = given().auth().oauth2(admin)
+                    .when().post("/api/v1/admin/catalog-import")
+                    .then().statusCode(202)
+                    .extract().jsonPath().getLong("id");
+
+            assertThat(awaitJob(admin, resumed).getString("status")).isEqualTo("COMPLETED");
         }
     }
 
