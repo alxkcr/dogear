@@ -1,8 +1,11 @@
 package com.alexkuchar.dogear.shared;
 
 import java.time.Duration;
+import java.time.LocalDateTime;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.batch.core.BatchStatus;
+import org.springframework.batch.core.job.JobExecution;
 import org.springframework.batch.core.launch.JobOperator;
 import org.springframework.batch.core.repository.JobRepository;
 import org.springframework.boot.batch.autoconfigure.BatchTaskExecutor;
@@ -52,7 +55,31 @@ class BatchConfiguration {
                             execution.getId(), jobName);
                     jobOperator.recover(execution);
                 }
+                var lastInstance = jobRepository.getLastJobInstance(jobName);
+                var lastExecution = lastInstance == null ? null : jobRepository.getLastJobExecution(lastInstance);
+                if (lastExecution != null && lastExecution.getStatus() == BatchStatus.UNKNOWN) {
+                    log.warn("Marking job execution {} of {} as failed; a shutdown left it in an unknown state",
+                            lastExecution.getId(), jobName);
+                    markFailed(lastExecution);
+                }
             }
+        }
+
+        private void markFailed(JobExecution execution) {
+            for (var step : execution.getStepExecutions()) {
+                if (step.getStatus().isRunning() || step.getStatus() == BatchStatus.UNKNOWN) {
+                    step.setStatus(BatchStatus.FAILED);
+                    if (step.getEndTime() == null) {
+                        step.setEndTime(LocalDateTime.now());
+                    }
+                    jobRepository.update(step);
+                }
+            }
+            execution.setStatus(BatchStatus.FAILED);
+            if (execution.getEndTime() == null) {
+                execution.setEndTime(LocalDateTime.now());
+            }
+            jobRepository.update(execution);
         }
     }
 }
