@@ -24,12 +24,15 @@ jobs:
       SENTRY_DISABLE_AUTO_UPLOAD: "true"
       ORG_GRADLE_PROJECT_reactNativeArchitectures: x86_64
       APK: mobile/android/app/build/outputs/apk/release/app-release.apk
+      GRADLE_CACHE_PATHS: |
+        ~/.gradle/caches
+        ~/.gradle/wrapper
     steps:
       - uses: actions/checkout@v7
 
       - name: Reuse the APK when nothing that goes into it changed
         id: apk
-        uses: actions/cache@v6
+        uses: actions/cache/restore@v6
         with:
           path: ${{ env.APK }}
           key: >-
@@ -50,12 +53,11 @@ jobs:
           java-version: "17"
 
       - name: Reuse Gradle downloads and task outputs
+        id: gradle
         if: steps.apk.outputs.cache-hit != 'true'
-        uses: actions/cache@v6
+        uses: actions/cache/restore@v6
         with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
+          path: ${{ env.GRADLE_CACHE_PATHS }}
           key: e2e-gradle-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
           restore-keys: e2e-gradle-${{ runner.os }}-
 
@@ -76,6 +78,20 @@ jobs:
         run: |
           npx expo prebuild --platform android --no-install
           cd android && ./gradlew assembleRelease --no-daemon --build-cache
+
+      - name: Keep the APK for later runs, whatever the flows do
+        if: steps.apk.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ env.APK }}
+          key: ${{ steps.apk.outputs.cache-primary-key }}
+
+      - name: Keep the Gradle downloads and task outputs
+        if: steps.apk.outputs.cache-hit != 'true' && steps.gradle.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ env.GRADLE_CACHE_PATHS }}
+          key: ${{ steps.gradle.outputs.cache-primary-key }}
 
       - name: Install Maestro
         run: |
