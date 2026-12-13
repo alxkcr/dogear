@@ -1,11 +1,12 @@
 import type { components } from "@dogear/api-client";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../api";
 import { ProblemError, problemFromResponse } from "./problems";
 import { session } from "./session";
 import { useSessionStatus } from "./SessionProvider";
 
 export type Profile = components["schemas"]["ProfileResponse"];
+export type ProfileChanges = components["schemas"]["UpdateProfileRequest"];
 
 type Result<T> = { data?: T; error?: unknown; response: Response };
 
@@ -65,4 +66,26 @@ export function useProfile() {
       return data;
     },
   });
+}
+
+export function useUpdateProfile() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (changes: ProfileChanges) => accepted(await api.PATCH("/api/v1/me", { body: changes })),
+    onSuccess: (profile) => queryClient.setQueryData(PROFILE_QUERY_KEY, profile),
+  });
+}
+
+export async function changePassword(email: string, currentPassword: string, newPassword: string) {
+  const result = await api.PUT("/api/v1/me/password", { body: { currentPassword, newPassword } });
+  if (result.response.status === 403) {
+    throw new ProblemError({ fields: { currentPassword: "currentPasswordWrong" } });
+  }
+  accepted(result);
+  await logIn(email, newPassword).catch(() => undefined);
+}
+
+export async function deleteAccount() {
+  accepted(await api.DELETE("/api/v1/me"));
+  await session.forget();
 }

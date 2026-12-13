@@ -73,6 +73,35 @@
     "impressum": "Legal notice",
     "privacy": "Privacy policy"
   },
+  "settings": {
+    "editProfile": "Edit profile",
+    "changePassword": "Change password",
+    "publicProfile": "Public profile",
+    "publicProfileHint": "A public profile shows your name, your shelf, your reviews and the books you read each year. Your email and page progress stay private.",
+    "publicProfileUnverified": "Confirm your email before making your profile public.",
+    "nowPublic": "Your profile is public now.",
+    "nowPrivate": "Your profile is private now.",
+    "about": "About Dogear",
+    "licenses": "Open-source licenses",
+    "version": "Version {{version}}",
+    "deleteAccount": "Delete account",
+    "backToProfile": "Back to profile",
+    "favoriteGenres": "Favorite genres",
+    "favoriteGenresHint": "Suggestions on Discover start from these genres.",
+    "saveProfile": "Save profile",
+    "profileSaved": "Profile saved.",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "passwordChanged": "Password changed. Other devices need to log in again.",
+    "deleteTitle": "Delete your account?",
+    "deleteBody": "Your profile, your shelf, your reading history and your reviews are removed for good. This can’t be undone.",
+    "deleteLoggedInAs": "Logged in as {{email}}",
+    "keepAccount": "Keep account",
+    "deletedTitle": "Account deleted",
+    "deletedBody": "Your shelf, your reading history and your reviews are gone. Searching and browsing books works without an account.",
+    "licensesBody": "Dogear is built with these open-source packages. Open one to read its license on npm.",
+    "licenseOf": "{{name}}, {{license}}"
+  },
   "search": {
     "label": "Search books",
     "placeholder": "Title or author",
@@ -293,6 +322,8 @@
       "passwordRepeated": "Choose a password that isn’t one character repeated.",
       "passwordCommon": "This password is too common. Choose one that’s harder to guess.",
       "passwordContext": "Choose a password without your email address or “dogear” in it.",
+      "currentPasswordRequired": "Enter your current password.",
+      "currentPasswordWrong": "That doesn’t match your current password. Check it and try again.",
       "invalid": "Check this field."
     },
     "problem": {
@@ -301,6 +332,7 @@
       "tooManyAttempts_one": "Too many attempts. Try again in {{count}} minute.",
       "tooManyAttempts_other": "Too many attempts. Try again in {{count}} minutes.",
       "tooManyAttemptsLater": "Too many attempts. Wait a few minutes and try again.",
+      "emailNotVerified": "Confirm your email first. The link is in the email from Dogear.",
       "offline": "Can’t reach Dogear. Check your connection and try again.",
       "unexpected": "Something went wrong on Dogear’s side. Try again in a moment."
     },

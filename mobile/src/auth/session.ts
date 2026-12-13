@@ -86,6 +86,8 @@ export const session = {
     update(next);
   },
 
+  forget,
+
   async signOut() {
     const refreshToken = tokens?.refreshToken;
     await forget();

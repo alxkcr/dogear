@@ -1,0 +1,67 @@
+appId: com.usedogear.app
+name: A reader signs up, deletes the account after confirming, and can no longer log in with it
+---
+- launchApp:
+    clearState: true
+- evalScript: ${output.email = 'leaver-' + Date.now() + '@example.com'}
+- tapOn: "Profile"
+- assertVisible: "Your reading, saved"
+- tapOn: "Log in"
+- tapOn: "Create account"
+- tapOn:
+    text: "Name"
+    index: 1
+- inputText: "Ada"
+- hideKeyboard
+- tapOn:
+    text: "Email"
+    index: 1
+- inputText: ${output.email}
+- hideKeyboard
+- tapOn:
+    text: "Password"
+    index: 1
+- inputText: "quiet-lantern-47"
+- hideKeyboard
+- tapOn:
+    text: "Create account"
+    index: 1
+- extendedWaitUntil:
+    visible: "Log out"
+    timeout: 10000
+- scrollUntilVisible:
+    element: "Delete account"
+    direction: DOWN
+- tapOn: "Delete account"
+- assertVisible: "Delete your account?"
+- assertVisible: "Logged in as ${output.email}"
+- tapOn: "Keep account"
+- scrollUntilVisible:
+    element: "Delete account"
+    direction: DOWN
+- tapOn: "Delete account"
+- assertVisible: "Delete your account?"
+- tapOn: "Delete account"
+- extendedWaitUntil:
+    visible: "Account deleted"
+    timeout: 10000
+- tapOn: "Search books"
+- tapOn: "Profile"
+- assertVisible: "Your reading, saved"
+- tapOn: "Log in"
+- tapOn:
+    text: "Email"
+    index: 1
+- inputText: ${output.email}
+- hideKeyboard
+- tapOn:
+    text: "Password"
+    index: 1
+- inputText: "quiet-lantern-47"
+- hideKeyboard
+- tapOn:
+    text: "Log in"
+    index: 1
+- extendedWaitUntil:
+    visible: "That email and password don’t match. Check them, or reset your password."
+    timeout: 10000
