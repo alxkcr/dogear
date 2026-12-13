@@ -10,12 +10,12 @@ export type Genre = NonNullable<BookDetails["genres"]>[number];
 
 type Page<T> = { content: T[]; page: components["schemas"]["PageMetadata"] };
 
-const PAGE_SIZE = 20;
+export const PAGE_SIZE = 20;
 const WORK_ID = /^OL\d{1,18}W$/;
 
 export class NotFoundError extends Error {}
 
-function unwrap<T>(result: { data?: T; error?: unknown; response: Response }): T {
+export function unwrap<T>(result: { data?: T; error?: unknown; response: Response }): T {
   if (result.response.status === 404) {
     throw new NotFoundError();
   }
@@ -74,7 +74,7 @@ export function useIsbnLookup(isbn: string) {
   });
 }
 
-function usePaged<T>(key: readonly unknown[], enabled: boolean, fetchPage: (page: number, signal: AbortSignal) => Promise<Page<T>>) {
+export function usePaged<T>(key: readonly unknown[], enabled: boolean, fetchPage: (page: number, signal: AbortSignal) => Promise<Page<T>>) {
   const query = useInfiniteQuery({
     queryKey: key,
     enabled,
