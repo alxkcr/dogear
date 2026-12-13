@@ -43,8 +43,9 @@ name: A reader with a confirmed email logs in from a book they have read and pos
     element: "Post review"
 - tapOn: "Post review"
 - scrollUntilVisible:
-    element: "Your review"
+    element: "Edit review"
     timeout: 10000
+- assertVisible: "Your review"
 - assertVisible: "The desert does the talking."
 - assertVisible: "Marked as a spoiler"
 - assertVisible: "Edit review"
