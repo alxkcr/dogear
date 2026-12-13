@@ -12,6 +12,8 @@ import org.springframework.web.util.UriComponentsBuilder;
 @EnableConfigurationProperties(AccountMailProperties.class)
 class VerificationMailer {
 
+    static final String WEBSITE_VERIFY_EMAIL_PATH = "/verify-email";
+
     private final UserRepository users;
     private final EmailVerification verification;
     private final MailSender mailSender;
@@ -43,7 +45,7 @@ class VerificationMailer {
 
     private SimpleMailMessage message(String to, String token) {
         var link = UriComponentsBuilder.fromUri(properties.linkBaseUrl())
-                .path(AuthController.BASE_PATH + AuthController.VERIFY_EMAIL_PATH)
+                .path(WEBSITE_VERIFY_EMAIL_PATH)
                 .queryParam("token", token)
                 .build()
                 .toUriString();

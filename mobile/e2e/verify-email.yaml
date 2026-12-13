@@ -1,0 +1,67 @@
+appId: com.usedogear.app
+name: A new reader opens the verification link from the email, the app confirms it and the profile stops asking
+env:
+  MAILPIT_URL: ${MAILPIT_URL || 'http://localhost:8025'}
+---
+- launchApp:
+    clearState: true
+- evalScript: ${output.email = 'verifier-' + Date.now() + '@example.com'}
+- evalScript: ${output.verificationToken = null}
+- evalScript: ${output.tokenAttempts = 0}
+- tapOn: "Search books"
+- inputText: "dune"
+- extendedWaitUntil:
+    visible: "Dune, Frank Herbert.*"
+    timeout: 10000
+- tapOn: "Dune, Frank Herbert.*"
+- extendedWaitUntil:
+    visible: "Want to read"
+    timeout: 10000
+- tapOn: "Want to read"
+- tapOn: "Create account"
+- tapOn:
+    text: "Name"
+    index: 1
+- inputText: "Ada"
+- hideKeyboard
+- tapOn:
+    text: "Email"
+    index: 1
+- inputText: ${output.email}
+- hideKeyboard
+- tapOn:
+    text: "Password"
+    index: 1
+- inputText: "quiet-lantern-47"
+- hideKeyboard
+- tapOn:
+    text: "Create account"
+    index: 1
+- extendedWaitUntil:
+    visible: "Pick your favorite genres"
+    timeout: 10000
+- tapOn: "Skip for now"
+- extendedWaitUntil:
+    visible: "On your shelf: Want to read"
+    timeout: 10000
+- repeat:
+    while:
+      true: ${output.verificationToken == null}
+    commands:
+      - waitForAnimationToEnd:
+          timeout: 1000
+      - runScript:
+          file: scripts/verification-token.js
+          env:
+            EMAIL: ${output.email}
+- openLink:
+    link: ${'https://usedogear.com/verify-email?token=' + output.verificationToken}
+    autoVerify: true
+- extendedWaitUntil:
+    visible: "Email confirmed"
+    timeout: 15000
+- tapOn: "Open profile"
+- extendedWaitUntil:
+    visible: "Log out"
+    timeout: 10000
+- assertNotVisible: "Confirm your email to write reviews and recover your account later."

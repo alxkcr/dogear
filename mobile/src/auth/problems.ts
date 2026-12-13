@@ -1,6 +1,6 @@
 import type { TFunction } from "i18next";
 
-export type Field = "email" | "password" | "displayName";
+export type Field = "email" | "password" | "displayName" | "currentPassword" | "newPassword";
 
 type FieldMessage =
   | "emailRequired"
@@ -14,10 +14,12 @@ type FieldMessage =
   | "passwordRepeated"
   | "passwordCommon"
   | "passwordContext"
+  | "currentPasswordRequired"
+  | "currentPasswordWrong"
   | "invalid";
 
 type FormMessage =
-  | { key: "invalidCredentials" | "existingAccount" | "tooManyAttemptsLater" | "offline" | "unexpected" }
+  | { key: "invalidCredentials" | "existingAccount" | "emailNotVerified" | "tooManyAttemptsLater" | "offline" | "unexpected" }
   | { key: "tooManyAttempts"; minutes: number };
 
 export type Problem = {
@@ -28,7 +30,7 @@ export type Problem = {
 type ProblemBody = { type?: string; errors?: { field?: string; message?: string }[] };
 
 const SECONDS_PER_MINUTE = 60;
-const FIELDS: readonly string[] = ["email", "password", "displayName"] satisfies Field[];
+const FIELDS: readonly string[] = ["email", "password", "displayName", "currentPassword", "newPassword"] satisfies Field[];
 
 const EMAIL = /^[^\s@]+@[^\s@]+$/;
 
@@ -58,6 +60,9 @@ function fieldMessage(field: Field, message: string): FieldMessage {
   if (field === "displayName") {
     return blank ? "nameRequired" : tooLong ? "nameTooLong" : "invalid";
   }
+  if (field === "currentPassword") {
+    return blank ? "currentPasswordRequired" : "invalid";
+  }
   if (blank) return "passwordRequired";
   if (message.includes("at least")) return "passwordTooShort";
   if (tooLong) return "passwordTooLong";
@@ -82,6 +87,9 @@ export function problemFromResponse(response: Response, body: unknown): Problem 
   if (type.endsWith("/invalid-credentials")) {
     return { fields: {}, form: { key: "invalidCredentials" } };
   }
+  if (type.endsWith("/email-not-verified")) {
+    return { fields: {}, form: { key: "emailNotVerified" } };
+  }
   const fields: Problem["fields"] = {};
   for (const error of errors) {
     if (isField(error.field) && !fields[error.field]) {
@@ -98,7 +106,11 @@ export function problemFromError(error: unknown): Problem {
   if (error instanceof ProblemError) {
     return error.problem;
   }
-  return { fields: {}, form: { key: error instanceof TypeError ? "offline" : "unexpected" } };
+  return { fields: {}, form: { key: isNetworkFailure(error) ? "offline" : "unexpected" } };
+}
+
+function isNetworkFailure(error: unknown) {
+  return error instanceof TypeError || (error as { name?: unknown } | null)?.name === "TypeError";
 }
 
 export function fieldText(t: TFunction, message: FieldMessage | undefined) {

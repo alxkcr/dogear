@@ -283,9 +283,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["verifyEmail"];
+        get?: never;
         put?: never;
-        post?: never;
+        post: operations["verifyEmail"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1180,6 +1180,9 @@ export interface components {
             /** @enum {string} */
             visibility?: "PRIVATE" | "PUBLIC";
         };
+        VerifyEmailRequest: {
+            token: string;
+        };
         YearCount: {
             /** Format: int32 */
             booksRead?: number;
@@ -1576,14 +1579,16 @@ export interface operations {
     };
     verifyEmail: {
         parameters: {
-            query: {
-                token: string;
-            };
+            query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerifyEmailRequest"];
+            };
+        };
         responses: {
             /** @description OK */
             200: {

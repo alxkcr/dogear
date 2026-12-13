@@ -1,11 +1,12 @@
 import type { components } from "@dogear/api-client";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../api";
 import { ProblemError, problemFromResponse } from "./problems";
 import { session } from "./session";
 import { useSessionStatus } from "./SessionProvider";
 
 export type Profile = components["schemas"]["ProfileResponse"];
+export type ProfileChanges = components["schemas"]["UpdateProfileRequest"];
 
 type Result<T> = { data?: T; error?: unknown; response: Response };
 
@@ -41,16 +42,25 @@ export async function resendVerification(email: string) {
   accepted(await api.POST("/api/v1/auth/verify-email/resend", { body: { email } }));
 }
 
-export const profileKey = ["me", "profile"] as const;
-
 export async function saveFavoriteGenres(favoriteGenres: NonNullable<Profile["favoriteGenres"]>) {
   return accepted(await api.PATCH("/api/v1/me", { body: { favoriteGenres } }));
 }
 
+export async function verifyEmail(token: string): Promise<"confirmed" | "invalidLink"> {
+  const result = await api.POST("/api/v1/auth/verify-email", { body: { token } });
+  if (result.response.status === 400) {
+    return "invalidLink";
+  }
+  accepted(result);
+  return "confirmed";
+}
+
+export const PROFILE_QUERY_KEY = ["me", "profile"] as const;
+
 export function useProfile() {
   const status = useSessionStatus();
   return useQuery({
-    queryKey: profileKey,
+    queryKey: PROFILE_QUERY_KEY,
     enabled: status === "signedIn",
     queryFn: async ({ signal }) => {
       const { data, response } = await api.GET("/api/v1/me", { signal });
@@ -60,4 +70,26 @@ export function useProfile() {
       return data;
     },
   });
+}
+
+export function useUpdateProfile() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (changes: ProfileChanges) => accepted(await api.PATCH("/api/v1/me", { body: changes })),
+    onSuccess: (profile) => queryClient.setQueryData(PROFILE_QUERY_KEY, profile),
+  });
+}
+
+export async function changePassword(email: string, currentPassword: string, newPassword: string) {
+  const result = await api.PUT("/api/v1/me/password", { body: { currentPassword, newPassword } });
+  if (result.response.status === 403) {
+    throw new ProblemError({ fields: { currentPassword: "currentPasswordWrong" } });
+  }
+  accepted(result);
+  await logIn(email, newPassword).catch(() => undefined);
+}
+
+export async function deleteAccount() {
+  accepted(await api.DELETE("/api/v1/me"));
+  await session.forget();
 }

@@ -57,7 +57,7 @@ class GoogleSignInApiTest extends ApiTest {
     void verifiedGoogleEmailLinksToVerifiedPasswordAccountAndKeepsThePassword() {
         var email = uniqueEmail();
         registerUser(email);
-        EmailVerificationApiTest.follow(EmailVerificationApiTest.linkIn(mailpit.awaitMessageTo(email)))
+        EmailVerificationApiTest.redeem(EmailVerificationApiTest.linkIn(mailpit.awaitMessageTo(email)))
                 .then().statusCode(200);
         var passwordUserId = userIdBehind(accessToken(email, PASSWORD));
 

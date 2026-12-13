@@ -20,7 +20,50 @@
   "shelf": {
     "emptyTitle": "Your shelf is empty",
     "emptyBody": "Books you want to read, are reading and have finished go on your shelf.",
-    "searchBooks": "Search books"
+    "searchBooks": "Search books",
+    "loading": "Loading your shelf",
+    "errorTitle": "Couldn’t load your shelf",
+    "errorBody": "Check your connection and try again.",
+    "statuses": "Shelf status",
+    "tab_one": "{{status}}, {{count}} book",
+    "tab_other": "{{status}}, {{count}} books",
+    "actionsFor": "Shelf actions for {{title}}",
+    "empty": {
+      "WANT_TO_READ": {
+        "title": "Nothing you want to read yet",
+        "body": "Search for a book and put it on your shelf."
+      },
+      "READING": {
+        "title": "Nothing on the go",
+        "body": "Start a book you want to read, and it moves here."
+      },
+      "READ": {
+        "title": "No finished books yet",
+        "body": "Books you finish move here."
+      },
+      "DID_NOT_FINISH": {
+        "title": "No books you didn’t finish",
+        "body": "Books you stop reading move here."
+      }
+    },
+    "start": "Start reading",
+    "finish": "Finish book",
+    "abandon": "Stop reading",
+    "reread": "Read again",
+    "moveTo": "Move to “{{status}}”",
+    "remove": "Remove from shelf",
+    "removeTitle": "Remove “{{title}}” from your shelf?",
+    "removeBody": "Your reading history for this book is removed for good.",
+    "keep": "Keep on shelf",
+    "pages": "Pages",
+    "pagesHint": "How many pages your copy has. Reading progress is measured against it.",
+    "pagesError": "Enter the number of pages, for example 320.",
+    "editions": "Choose your edition",
+    "close": "Close",
+    "back": "Back",
+    "moved": "Moved “{{title}}” to “{{status}}”.",
+    "removed": "Removed “{{title}}” from your shelf.",
+    "actionError": "Couldn’t update your shelf. Try again."
   },
   "discover": {
     "emptyTitle": "No recommendations yet",
@@ -42,6 +85,35 @@
   "profile": {
     "impressum": "Legal notice",
     "privacy": "Privacy policy"
+  },
+  "settings": {
+    "editProfile": "Edit profile",
+    "changePassword": "Change password",
+    "publicProfile": "Public profile",
+    "publicProfileHint": "A public profile shows your name, your shelf, your reviews and the books you read each year. Your email and page progress stay private.",
+    "publicProfileUnverified": "Confirm your email before making your profile public.",
+    "nowPublic": "Your profile is public now.",
+    "nowPrivate": "Your profile is private now.",
+    "about": "About Dogear",
+    "licenses": "Open-source licenses",
+    "version": "Version {{version}}",
+    "deleteAccount": "Delete account",
+    "backToProfile": "Back to profile",
+    "favoriteGenres": "Favorite genres",
+    "favoriteGenresHint": "Suggestions on Discover start from these genres.",
+    "saveProfile": "Save profile",
+    "profileSaved": "Profile saved.",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "passwordChanged": "Password changed. Other devices need to log in again.",
+    "deleteTitle": "Delete your account?",
+    "deleteBody": "Your profile, your shelf, your reading history and your reviews are removed for good. This can’t be undone.",
+    "deleteLoggedInAs": "Logged in as {{email}}",
+    "keepAccount": "Keep account",
+    "deletedTitle": "Account deleted",
+    "deletedBody": "Your shelf, your reading history and your reviews are gone. Searching and browsing books works without an account.",
+    "licensesBody": "Dogear is built with these open-source packages. Open one to read its license on npm.",
+    "licenseOf": "{{name}}, {{license}}"
   },
   "search": {
     "label": "Search books",
@@ -109,6 +181,66 @@
     "pages_other": "{{count}} pages",
     "isbn": "ISBN {{isbn}}",
     "unknownPublisher": "Publisher unknown"
+  },
+  "reviews": {
+    "title": "Reviews",
+    "loading": "Loading reviews",
+    "error": "Couldn’t load the reviews.",
+    "empty": "No one has reviewed this book yet.",
+    "showMore": "Show more reviews",
+    "write": "Write a review",
+    "yours": "Your review",
+    "edit": "Edit review",
+    "rated": "{{rating}} of 5 stars",
+    "unnamed": "Unnamed reader",
+    "spoilerHidden": "This review gives away the plot.",
+    "showSpoiler": "Show spoiler",
+    "showSpoilerBy": "Show the spoiler in the review by {{name}}",
+    "markedSpoiler": "Marked as a spoiler",
+    "report": "Report",
+    "reportBy": "Report the review by {{name}}",
+    "editor": {
+      "loading": "Loading your review",
+      "error": "Couldn’t load your review.",
+      "rating": "Rating",
+      "rate_one": "{{count}} star",
+      "rate_other": "{{count}} stars",
+      "ratingRequired": "Choose a rating from 1 to 5 stars.",
+      "text": "Review",
+      "textHint": "Optional. Say what you thought of the book.",
+      "spoiler": "Contains spoilers",
+      "spoilerHint": "The text stays hidden until a reader taps it.",
+      "post": "Post review",
+      "save": "Save review",
+      "posted": "Review posted.",
+      "saved": "Review saved.",
+      "delete": "Delete review",
+      "deleteTitle": "Delete your review of “{{title}}”?",
+      "deleteBody": "The rating and the text are removed for good.",
+      "keep": "Keep review",
+      "deleted": "Review deleted.",
+      "notStartedTitle": "Start the book first",
+      "notStartedBody": "You can review a book once it’s on your shelf as “Reading”, “Read” or “Didn’t finish”."
+    },
+    "verify": {
+      "title": "Confirm your email first",
+      "review": "Only readers with a confirmed email can write reviews. Open the link in the email sent to {{email}}.",
+      "report": "Only readers with a confirmed email can report reviews. Open the link in the email sent to {{email}}.",
+      "check": "I’ve confirmed it",
+      "unconfirmed": "That email isn’t confirmed yet. Open the link in the email, then try again."
+    },
+    "reporting": {
+      "title": "Report the review by {{name}}",
+      "body": "Say what’s wrong with this review, for example an insult or a spoiler that isn’t marked.",
+      "reason": "Reason",
+      "reasonRequired": "Say what’s wrong with the review.",
+      "send": "Send report",
+      "sentTitle": "Report sent",
+      "sentBody": "After three reports a review is hidden until someone at Dogear has checked it.",
+      "back": "Back to the book",
+      "alreadyReported": "You’ve already reported this review.",
+      "gone": "This review is no longer there."
+    }
   },
   "author": {
     "loading": "Loading the author",
@@ -180,7 +312,8 @@
     "reason": {
       "shelve": "Log in or create an account to put “{{title}}” on your shelf.",
       "track": "Log in or create an account to track your reading of “{{title}}”.",
-      "review": "Log in or create an account to review “{{title}}”."
+      "review": "Log in or create an account to review “{{title}}”.",
+      "report": "Log in or create an account to report a review of “{{title}}”."
     },
     "name": "Name",
     "nameHint": "Other readers see this name on your reviews.",
@@ -202,6 +335,8 @@
       "passwordRepeated": "Choose a password that isn’t one character repeated.",
       "passwordCommon": "This password is too common. Choose one that’s harder to guess.",
       "passwordContext": "Choose a password without your email address or “dogear” in it.",
+      "currentPasswordRequired": "Enter your current password.",
+      "currentPasswordWrong": "That doesn’t match your current password. Check it and try again.",
       "invalid": "Check this field."
     },
     "problem": {
@@ -210,6 +345,7 @@
       "tooManyAttempts_one": "Too many attempts. Try again in {{count}} minute.",
       "tooManyAttempts_other": "Too many attempts. Try again in {{count}} minutes.",
       "tooManyAttemptsLater": "Too many attempts. Wait a few minutes and try again.",
+      "emailNotVerified": "Confirm your email first. The link is in the email from Dogear.",
       "offline": "Can’t reach Dogear. Check your connection and try again.",
       "unexpected": "Something went wrong on Dogear’s side. Try again in a moment."
     },
@@ -225,6 +361,21 @@
     "body": "Confirm your email to write reviews and recover your account later.",
     "resend": "Resend email",
     "sent": "Email sent to {{email}}."
+  },
+  "verifyEmail": {
+    "confirming": "Confirming your email",
+    "confirmed": {
+      "title": "Email confirmed",
+      "body": "You can now write reviews and recover your account if you forget your password."
+    },
+    "invalid": {
+      "title": "This link doesn’t work",
+      "body": "It has expired or was already used.",
+      "alreadyConfirmed": "It has expired or was already used. {{email}} is already confirmed.",
+      "signedOut": "It has expired or was already used. Log in to send a new one from your profile."
+    },
+    "error": "Couldn’t confirm your email",
+    "openProfile": "Open profile"
   },
   "shelving": {
     "wantToRead": "Want to read",

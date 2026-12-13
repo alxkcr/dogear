@@ -1,0 +1,13 @@
+---
+import VerifyEmailPage from "../components/VerifyEmailPage.astro";
+import { keepLinkPrivate, verification } from "../lib/verifyEmail";
+
+const outcome = await verification(Astro.request, Astro.url);
+if ("redirect" in outcome) {
+  return Astro.redirect(outcome.redirect, 303);
+}
+Astro.response.status = outcome.status;
+keepLinkPrivate(Astro.response.headers);
+---
+
+<VerifyEmailPage language="en" view={outcome.view} />

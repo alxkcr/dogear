@@ -7,6 +7,9 @@ const variant = process.env.APP_VARIANT ?? "development";
 const isDevelopment = variant === "development";
 const release = releaseOf(version);
 
+const LINK_HOST = "usedogear.com";
+const APP_LINK_PATHS = ["/verify-email"];
+
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: "Dogear",
@@ -22,10 +25,19 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     supportsTablet: false,
     config: { usesNonExemptEncryption: false },
     infoPlist: { CFBundleAllowMixedLocalizations: true },
+    associatedDomains: [`applinks:${LINK_HOST}`],
   },
   android: {
     package: "com.usedogear.app",
     versionCode: release.buildNumber,
+    intentFilters: [
+      {
+        action: "VIEW",
+        autoVerify: true,
+        data: APP_LINK_PATHS.map((path) => ({ scheme: "https", host: LINK_HOST, path })),
+        category: ["BROWSABLE", "DEFAULT"],
+      },
+    ],
   },
   updates: process.env.EAS_PROJECT_ID
     ? { url: `https://u.expo.dev/${process.env.EAS_PROJECT_ID}` }

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Platform, Pressable, ScrollView, View } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
-import { profileKey, saveFavoriteGenres } from "../auth/account";
+import { PROFILE_QUERY_KEY, saveFavoriteGenres } from "../auth/account";
 import type { Genre } from "../books/queries";
 import { GENRES } from "../search/filters";
 import { Button } from "../ui/Button";
@@ -30,7 +30,7 @@ export function FavoriteGenresScreen({ returnAfterSaving }: { returnAfterSaving:
   const save = useMutation({
     mutationFn: () => saveFavoriteGenres(GENRES.filter((genre) => picked.has(genre))),
     onSuccess: (profile) => {
-      queryClient.setQueryData(profileKey, profile);
+      queryClient.setQueryData(PROFILE_QUERY_KEY, profile);
       queryClient.invalidateQueries({ queryKey: ["me", "recommendations"] });
       if (!router.canGoBack()) {
         router.replace("/discover");

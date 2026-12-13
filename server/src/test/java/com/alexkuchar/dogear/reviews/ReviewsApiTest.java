@@ -238,8 +238,19 @@ class ReviewsApiTest extends ReviewApiTest {
     }
 
     @Test
-    void reviewsRequireAuthentication() {
-        given().when().get("/api/v1/books/{bookId}/reviews", bookId(DUNE)).then().statusCode(401);
+    void guestsCanReadABooksReviews() {
+        var book = bookId(DUNE);
+        var reader = verifiedReader();
+        shelve(reader, book, "READ");
+        post(reader, book, review(4, "Open to everyone.", false)).then().statusCode(201);
+
+        given().when().get("/api/v1/books/{bookId}/reviews", book)
+                .then().statusCode(200)
+                .body("content.text", hasItem("Open to everyone."));
+    }
+
+    @Test
+    void writingAReviewRequiresAuthentication() {
         given().contentType(ContentType.JSON).body(review(5, null, false))
                 .when().post("/api/v1/books/{bookId}/reviews", bookId(DUNE))
                 .then().statusCode(401);

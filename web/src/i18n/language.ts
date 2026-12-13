@@ -26,6 +26,14 @@ export function legalPaths(page: LegalPage): Record<Language, string> {
   return { en: legalPath("en", page), de: legalPath("de", page) };
 }
 
+export function verifyEmailPath(language: Language) {
+  return language === "en" ? "/verify-email" : `/${language}/verify-email`;
+}
+
+export function verifyEmailPaths(): Record<Language, string> {
+  return { en: verifyEmailPath("en"), de: verifyEmailPath("de") };
+}
+
 export function preferredLanguage(acceptLanguage: string | null): Language {
   const ranked = (acceptLanguage ?? "")
     .split(",")

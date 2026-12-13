@@ -1422,6 +1422,19 @@
         },
         "type": "object"
       },
+      "VerifyEmailRequest": {
+        "properties": {
+          "token": {
+            "maxLength": 128,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "type": "object"
+      },
       "YearCount": {
         "properties": {
           "booksRead": {
@@ -1940,18 +1953,18 @@
       }
     },
     "/api/v1/auth/verify-email": {
-      "get": {
+      "post": {
         "operationId": "verifyEmail",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "token",
-            "required": true,
-            "schema": {
-              "type": "string"
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyEmailRequest"
+              }
             }
-          }
-        ],
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "content": {

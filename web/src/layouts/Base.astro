@@ -8,13 +8,14 @@ import "../styles/global.css";
 interface Props {
   language: Language;
   paths: Record<Language, string>;
+  switchPaths?: Record<Language, string>;
   title: string;
   description: string;
   socialImage: string;
   socialImageAlt: string;
 }
 
-const { language, paths, title, description, socialImage, socialImageAlt } = Astro.props;
+const { language, paths, switchPaths = paths, title, description, socialImage, socialImageAlt } = Astro.props;
 const absolute = (path: string) => new URL(path, Astro.site).href;
 const text = copy[language];
 const alternateLanguage = text.switchTo.language;
@@ -47,7 +48,7 @@ const alternateLanguage = text.switchTo.language;
   </head>
   <body>
     <a class="skip-link" href="#content">{text.skipToContent}</a>
-    <SiteHeader language={language} alternate={paths[alternateLanguage]} />
+    <SiteHeader language={language} alternate={switchPaths[alternateLanguage]} />
     <main id="content">
       <slot />
     </main>

@@ -30,18 +30,18 @@ class SecurityConfiguration {
                 .authorizeHttpRequests(requests -> requests
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/register", "/api/v1/auth/login",
                                 "/api/v1/auth/refresh", "/api/v1/auth/logout",
+                                AuthController.BASE_PATH + AuthController.VERIFY_EMAIL_PATH,
                                 AuthController.BASE_PATH + AuthController.RESEND_VERIFICATION_PATH,
                                 AuthController.BASE_PATH + AuthController.PASSWORD_RESET_PATH,
                                 AuthController.BASE_PATH + AuthController.CONFIRM_PASSWORD_RESET_PATH,
                                 AuthController.BASE_PATH + SocialLoginController.GOOGLE_PATH,
                                 AuthController.BASE_PATH + SocialLoginController.APPLE_PATH,
                                 AuthController.BASE_PATH + AppleNotificationController.NOTIFICATIONS_PATH).permitAll()
-                        .requestMatchers(HttpMethod.GET, AuthController.BASE_PATH + AuthController.VERIFY_EMAIL_PATH)
-                        .permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/books/search", "/api/v1/books/search/open-library",
                                 "/api/v1/books/{id}",
                                 "/api/v1/books/isbn/{isbn}", "/api/v1/books/open-library/works/{workId}",
-                                "/api/v1/books/{bookId}/editions", "/api/v1/authors/{id}", "/api/v1/authors/{id}/books",
+                                "/api/v1/books/{bookId}/editions", "/api/v1/books/{bookId}/reviews",
+                                "/api/v1/authors/{id}", "/api/v1/authors/{id}/books",
                                 "/api/v1/genres", "/api/v1/genres/{genre}/books").permitAll()
                         .requestMatchers("/actuator/health/**", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/error").permitAll()
                         .requestMatchers("/api/v1/admin/**").hasRole(Role.ADMIN.name())

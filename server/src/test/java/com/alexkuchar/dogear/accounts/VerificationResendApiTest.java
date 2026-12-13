@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import static com.alexkuchar.dogear.accounts.EmailVerificationApiTest.assertInvalidLink;
-import static com.alexkuchar.dogear.accounts.EmailVerificationApiTest.follow;
+import static com.alexkuchar.dogear.accounts.EmailVerificationApiTest.redeem;
 import static com.alexkuchar.dogear.accounts.EmailVerificationApiTest.linkIn;
 import static io.restassured.RestAssured.given;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -33,8 +33,8 @@ class VerificationResendApiTest extends ApiTest {
 
         var secondLink = linkIn(mailpit.awaitMessagesTo(email, 2).getLast());
         assertThat(secondLink).isNotEqualTo(firstLink);
-        assertInvalidLink(follow(firstLink));
-        follow(secondLink).then().statusCode(200);
+        assertInvalidLink(redeem(firstLink));
+        redeem(secondLink).then().statusCode(200);
     }
 
     @Test
@@ -44,7 +44,7 @@ class VerificationResendApiTest extends ApiTest {
         mailpit.awaitMessageTo(unverified);
         var verified = uniqueEmail();
         registerUser(verified);
-        follow(linkIn(mailpit.awaitMessageTo(verified))).then().statusCode(200);
+        redeem(linkIn(mailpit.awaitMessageTo(verified))).then().statusCode(200);
 
         var forUnverified = resend(unverified);
         var forVerified = resend(verified);
@@ -61,7 +61,7 @@ class VerificationResendApiTest extends ApiTest {
     void sendsNothingToVerifiedOrUnknownEmails() {
         var verified = uniqueEmail();
         registerUser(verified);
-        follow(linkIn(mailpit.awaitMessageTo(verified))).then().statusCode(200);
+        redeem(linkIn(mailpit.awaitMessageTo(verified))).then().statusCode(200);
         var unknown = uniqueEmail();
         var unverified = uniqueEmail();
         registerUser(unverified);
