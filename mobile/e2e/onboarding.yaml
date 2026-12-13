@@ -1,0 +1,51 @@
+appId: com.usedogear.app
+name: A new reader picks favorite genres after signing up and gets recommendations in Discover
+---
+- launchApp:
+    clearState: true
+- evalScript: ${output.email = 'reader-' + Date.now() + '@example.com'}
+- tapOn: "Discover"
+- extendedWaitUntil:
+    visible: "Log in to get recommendations based on the books you read and rate."
+    timeout: 10000
+- tapOn: "Log in"
+- tapOn: "Create account"
+- tapOn:
+    text: "Name"
+    index: 1
+- inputText: "Ada"
+- hideKeyboard
+- tapOn:
+    text: "Email"
+    index: 1
+- inputText: ${output.email}
+- hideKeyboard
+- tapOn:
+    text: "Password"
+    index: 1
+- inputText: "quiet-lantern-47"
+- hideKeyboard
+- tapOn:
+    text: "Create account"
+    index: 1
+- extendedWaitUntil:
+    visible: "Pick your favorite genres"
+    timeout: 10000
+- tapOn: "Science fiction"
+- scrollUntilVisible:
+    element: "Poetry"
+- tapOn: "Poetry"
+- tapOn: "Save genres"
+- extendedWaitUntil:
+    visible: "Genre"
+    timeout: 10000
+- extendedWaitUntil:
+    visible: ".+, .+"
+    timeout: 10000
+- assertNotVisible: "No recommendations yet"
+- tapOn: "Genre"
+- tapOn: "Science fiction"
+- assertVisible: "Genre: Science fiction"
+- extendedWaitUntil:
+    visible: ".+, .+"
+    timeout: 10000

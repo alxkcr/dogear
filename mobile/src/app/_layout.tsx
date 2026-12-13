@@ -58,6 +58,7 @@ function RootLayout() {
         <StatusBar style="auto" />
         <Stack screenOptions={{ headerShown: false }}>
           <Stack.Screen name="sign-in" options={{ presentation: "modal" }} />
+          <Stack.Screen name="favorite-genres" options={{ presentation: "modal" }} />
           {DETAIL_ROUTES.map((name) => (
             <Stack.Screen
               key={name}

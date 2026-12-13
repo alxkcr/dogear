@@ -20,7 +20,7 @@ class RecommendationQueriesTest {
 
     @Test
     void findsBooksLikeTheLikedOnesOverGenresSubjectsAuthorsAndDescription() {
-        var query = RecommendationQueries.similar(Set.of(LIKED), Set.of(), Set.of(LIKED));
+        var query = RecommendationQueries.similar(Set.of(LIKED), Set.of(), Set.of(LIKED), Set.of());
 
         var similar = query.bool().must().getFirst().moreLikeThis();
         assertThat(similar.fields()).containsExactlyInAnyOrder("genres", "subjects", "authors.name", "description");
@@ -29,7 +29,7 @@ class RecommendationQueriesTest {
 
     @Test
     void downRanksBooksLikeTheDislikedOnes() {
-        var query = RecommendationQueries.similar(Set.of(LIKED), Set.of(DISLIKED), Set.of(LIKED, DISLIKED));
+        var query = RecommendationQueries.similar(Set.of(LIKED), Set.of(DISLIKED), Set.of(LIKED, DISLIKED), Set.of());
 
         var boosting = query.bool().must().getFirst().boosting();
         assertThat(likedIds(boosting.positive().moreLikeThis())).containsExactly(LIKED.toString());
@@ -39,19 +39,31 @@ class RecommendationQueriesTest {
 
     @Test
     void excludesShelvedBooksFromSimilarBooks() {
-        var query = RecommendationQueries.similar(Set.of(LIKED), Set.of(DISLIKED), Set.of(LIKED, DISLIKED, SHELVED));
+        var query = RecommendationQueries.similar(Set.of(LIKED), Set.of(DISLIKED), Set.of(LIKED, DISLIKED, SHELVED), Set.of());
 
         assertThat(excludedIds(query))
                 .containsExactlyInAnyOrder(LIKED.toString(), DISLIKED.toString(), SHELVED.toString());
     }
 
     @Test
+    void similarBooksKeepToTheGivenGenres() {
+        var query = RecommendationQueries.similar(Set.of(LIKED), Set.of(), Set.of(LIKED), Set.of(Genre.FANTASY));
+
+        assertThat(genres(query)).containsExactly("FANTASY");
+    }
+
+    @Test
+    void similarBooksWithoutGenresCoverTheWholeCatalog() {
+        var query = RecommendationQueries.similar(Set.of(LIKED), Set.of(), Set.of(LIKED), Set.of());
+
+        assertThat(query.bool().filter()).isEmpty();
+    }
+
+    @Test
     void topRatedKeepsToTheFavoriteGenresAndExcludesShelvedBooks() {
         var query = RecommendationQueries.topRated(Set.of(Genre.FANTASY, Genre.HORROR), Set.of(SHELVED));
 
-        var genres = query.bool().filter().getFirst().terms().terms().value().stream()
-                .map(value -> value.stringValue()).toList();
-        assertThat(genres).containsExactlyInAnyOrder("FANTASY", "HORROR");
+        assertThat(genres(query)).containsExactlyInAnyOrder("FANTASY", "HORROR");
         assertThat(excludedIds(query)).containsExactly(SHELVED.toString());
     }
 
@@ -71,6 +83,11 @@ class RecommendationQueriesTest {
                 .containsExactly("averageRating", "reviewCount", "id");
         assertThat(sort).extracting(option -> option.field().order())
                 .containsExactly(SortOrder.Desc, SortOrder.Desc, SortOrder.Asc);
+    }
+
+    private static List<String> genres(Query query) {
+        return query.bool().filter().getFirst().terms().terms().value().stream()
+                .map(value -> value.stringValue()).toList();
     }
 
     private static List<String> likedIds(MoreLikeThisQuery query) {

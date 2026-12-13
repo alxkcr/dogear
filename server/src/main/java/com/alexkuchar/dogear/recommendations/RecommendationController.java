@@ -1,5 +1,6 @@
 package com.alexkuchar.dogear.recommendations;
 
+import com.alexkuchar.dogear.catalog.Genre;
 import com.alexkuchar.dogear.search.SimilarBooks.Book;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -29,6 +30,7 @@ class RecommendationController {
 
     @GetMapping("/api/v1/me/recommendations")
     PagedModel<Book> recommendations(
+            @RequestParam(required = false) Genre genre,
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size,
             @AuthenticationPrincipal Jwt jwt) throws IOException {
@@ -36,7 +38,7 @@ class RecommendationController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Only the first " + MAX_RESULT_WINDOW + " recommendations can be paged through.");
         }
-        var found = recommendations.forReader(UUID.fromString(jwt.getSubject()), page, size);
+        var found = recommendations.forReader(UUID.fromString(jwt.getSubject()), genre, page, size);
         return new PagedModel<>(new PageImpl<>(found.books(), PageRequest.of(page, size), found.total()));
     }
 }

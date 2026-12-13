@@ -42,6 +42,10 @@ export async function resendVerification(email: string) {
   accepted(await api.POST("/api/v1/auth/verify-email/resend", { body: { email } }));
 }
 
+export async function saveFavoriteGenres(favoriteGenres: NonNullable<Profile["favoriteGenres"]>) {
+  return accepted(await api.PATCH("/api/v1/me", { body: { favoriteGenres } }));
+}
+
 export async function verifyEmail(token: string): Promise<"confirmed" | "invalidLink"> {
   const result = await api.POST("/api/v1/auth/verify-email", { body: { token } });
   if (result.response.status === 400) {

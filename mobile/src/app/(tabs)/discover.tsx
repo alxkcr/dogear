@@ -1,5 +1,5 @@
-import { EmptyTab } from "../../ui/EmptyTab";
+import { DiscoverScreen } from "../../discover/DiscoverScreen";
 
 export default function DiscoverTab() {
-  return <EmptyTab tab="discover" />;
+  return <DiscoverScreen />;
 }

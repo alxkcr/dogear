@@ -46,6 +46,7 @@ describe("account", () => {
     await fill("Email", " ada@example.com ");
     await fill("Password", "quiet-lantern-47");
     await fireEvent.press(screen.getByRole("button", { name: "Create account" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Skip for now" }));
 
     expect(await screen.findByText("ada@example.com")).toBeOnTheScreen();
     expect(registered).toEqual([{ displayName: "Ada", email: "ada@example.com", password: "quiet-lantern-47" }]);

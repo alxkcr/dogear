@@ -66,8 +66,21 @@
     "actionError": "Couldn’t update your shelf. Try again."
   },
   "discover": {
-    "emptyTitle": "No suggestions yet",
-    "emptyBody": "Rate a few books, and suggestions based on them show up here."
+    "emptyTitle": "No recommendations yet",
+    "emptyBody": "Put books on your shelf and rate the ones you’ve read. Recommendations based on them show up here.",
+    "emptyGenreTitle": "No recommendations in this genre",
+    "emptyGenreBody": "Try another genre.",
+    "showAllGenres": "Show all genres",
+    "errorTitle": "Couldn’t load recommendations",
+    "guestInvite": "Log in to get recommendations based on the books you read and rate."
+  },
+  "onboarding": {
+    "title": "Pick your favorite genres",
+    "body": "Discover starts with the top-rated books in these genres.",
+    "save": "Save genres",
+    "skip": "Skip for now",
+    "pickOne": "Pick at least one genre, or skip for now.",
+    "saveError": "Couldn’t save your genres. Check your connection and try again."
   },
   "profile": {
     "impressum": "Legal notice",

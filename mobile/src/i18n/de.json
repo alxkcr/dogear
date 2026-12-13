@@ -66,8 +66,21 @@
     "actionError": "Dein Regal konnte nicht geändert werden. Versuch es noch einmal."
   },
   "discover": {
-    "emptyTitle": "Noch keine Vorschläge",
-    "emptyBody": "Bewerte ein paar Bücher, dann findest du hier passende Vorschläge."
+    "emptyTitle": "Noch keine Empfehlungen",
+    "emptyBody": "Stell Bücher in dein Regal und bewerte, was du gelesen hast. Dann findest du hier passende Empfehlungen.",
+    "emptyGenreTitle": "Keine Empfehlungen in diesem Genre",
+    "emptyGenreBody": "Probier ein anderes Genre.",
+    "showAllGenres": "Alle Genres anzeigen",
+    "errorTitle": "Empfehlungen konnten nicht geladen werden",
+    "guestInvite": "Melde dich an, dann bekommst du Empfehlungen passend zu den Büchern, die du liest und bewertest."
+  },
+  "onboarding": {
+    "title": "Wähl deine Lieblingsgenres",
+    "body": "Unter „Entdecken“ siehst du zuerst die bestbewerteten Bücher aus diesen Genres.",
+    "save": "Genres speichern",
+    "skip": "Vorerst überspringen",
+    "pickOne": "Wähl mindestens ein Genre aus oder überspring den Schritt vorerst.",
+    "saveError": "Deine Genres konnten nicht gespeichert werden. Prüf deine Verbindung und versuch es noch einmal."
   },
   "profile": {
     "impressum": "Impressum",

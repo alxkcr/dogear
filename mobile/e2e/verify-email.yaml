@@ -38,6 +38,10 @@ env:
     text: "Create account"
     index: 1
 - extendedWaitUntil:
+    visible: "Pick your favorite genres"
+    timeout: 10000
+- tapOn: "Skip for now"
+- extendedWaitUntil:
     visible: "On your shelf: Want to read"
     timeout: 10000
 - repeat:

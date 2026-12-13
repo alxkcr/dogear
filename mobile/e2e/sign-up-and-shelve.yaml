@@ -1,5 +1,5 @@
 appId: com.usedogear.app
-name: A guest signs up from a book page, lands back on it with the book shelved, and stays signed in
+name: A guest signs up from a book page, skips the favorite genres, lands back on the book page with the book shelved, and stays signed in
 ---
 - launchApp:
     clearState: true
@@ -34,6 +34,10 @@ name: A guest signs up from a book page, lands back on it with the book shelved,
 - tapOn:
     text: "Create account"
     index: 1
+- extendedWaitUntil:
+    visible: "Pick your favorite genres"
+    timeout: 10000
+- tapOn: "Skip for now"
 - extendedWaitUntil:
     visible: "On your shelf: Want to read"
     timeout: 10000

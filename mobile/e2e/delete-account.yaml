@@ -27,6 +27,10 @@ name: A reader signs up, deletes the account after confirming, and can no longer
     text: "Create account"
     index: 1
 - extendedWaitUntil:
+    visible: "Pick your favorite genres"
+    timeout: 10000
+- tapOn: "Skip for now"
+- extendedWaitUntil:
     visible: "Log out"
     timeout: 10000
 - scrollUntilVisible:

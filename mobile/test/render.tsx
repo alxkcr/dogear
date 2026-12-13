@@ -4,11 +4,13 @@ import { ExpoRoot, Stack } from "expo-router";
 import { getMockContext } from "expo-router/testing-library";
 import { useState, type ReactNode } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import DiscoverRoute from "../src/app/(tabs)/discover";
 import ProfileRoute from "../src/app/(tabs)/profile";
 import SearchRoute from "../src/app/(tabs)/search";
 import ShelfRoute from "../src/app/(tabs)/shelf";
 import AuthorRoute from "../src/app/author/[id]";
 import BookRoute from "../src/app/book/[id]";
+import FavoriteGenresRoute from "../src/app/favorite-genres";
 import ChangePasswordRoute from "../src/app/change-password";
 import DeleteAccountRoute from "../src/app/delete-account";
 import EditProfileRoute from "../src/app/edit-profile";
@@ -50,6 +52,8 @@ const routes = getMockContext({
   shelf: ShelfRoute,
   "sign-in": SignInRoute,
   "forgot-password": ForgotPasswordRoute,
+  discover: DiscoverRoute,
+  "favorite-genres": FavoriteGenresRoute,
   "edit-profile": EditProfileRoute,
   "change-password": ChangePasswordRoute,
   "delete-account": DeleteAccountRoute,

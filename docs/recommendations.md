@@ -5,10 +5,10 @@ Readers get Book recommendations based on what they liked and disliked (ADR 0009
 ## Endpoint
 
 ```sh
-curl -H "Authorization: Bearer $TOKEN" "http://localhost:8080/api/v1/me/recommendations?page=0&size=20"
+curl -H "Authorization: Bearer $TOKEN" "http://localhost:8080/api/v1/me/recommendations?genre=FANTASY&page=0&size=20"
 ```
 
-The response is a page of Books with `id`, `title`, `authors`, `firstPublishYear`, `genres`, `averageRating` and `reviewCount`. `page` starts at zero and `size` can be 1–100. Only the first 10,000 recommendations can be paged through. Before the first index is built, the page is empty.
+The response is a page of Books with `id`, `title`, `authors`, `firstPublishYear`, `genres`, `averageRating` and `reviewCount`. `genre` is optional and keeps the recommendations to Books of that genre; an unknown genre is a 400. `page` starts at zero and `size` can be 1–100. Only the first 10,000 recommendations can be paged through. Before the first index is built, the page is empty.
 
 ## Taste profile
 
@@ -27,7 +27,7 @@ With at least one liked Book, recommendations come from an Elasticsearch `more_l
 
 ## Cold start
 
-A reader without liked Books gets the top-rated Books in their favorite genres (`PATCH /api/v1/me` with `favoriteGenres`), ordered by average rating, then review count. Books without reviews come last. A reader without favorite genres gets the top-rated Books of the whole catalog.
+A reader without liked Books gets the top-rated Books in their favorite genres (`PATCH /api/v1/me` with `favoriteGenres`), ordered by average rating, then review count. Books without reviews come last. A reader without favorite genres gets the top-rated Books of the whole catalog. A `genre` in the request replaces the favorite genres.
 
 ## Index
 
@@ -35,4 +35,4 @@ The index mapping gained `description` and `subjects` for this. After deploying 
 
 ## Tests
 
-`TasteProfileTest` covers the liked/disliked classification, the exclusion of shelved Books and the profile limit. `RecommendationQueriesTest` covers the query: fields, down-ranking, exclusion, genre filter and sort order. `RecommendationsApiTest` seeds Books into Postgres, reindexes and checks the scenarios end to end: likes, dislikes from `DID_NOT_FINISH` and low ratings, cold start, exclusion and paging.
+`TasteProfileTest` covers the liked/disliked classification, the exclusion of shelved Books and the profile limit. `RecommendationQueriesTest` covers the query: fields, down-ranking, exclusion, genre filter and sort order. `RecommendationsApiTest` seeds Books into Postgres, reindexes and checks the scenarios end to end: likes, dislikes from `DID_NOT_FINISH` and low ratings, cold start, the genre filter, exclusion and paging.
