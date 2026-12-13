@@ -20,7 +20,50 @@
   "shelf": {
     "emptyTitle": "Dein Regal ist leer",
     "emptyBody": "Hier stehen die Bücher, die du lesen willst, gerade liest und ausgelesen hast.",
-    "searchBooks": "Bücher suchen"
+    "searchBooks": "Bücher suchen",
+    "loading": "Dein Regal wird geladen",
+    "errorTitle": "Dein Regal konnte nicht geladen werden",
+    "errorBody": "Prüf deine Verbindung und versuch es noch einmal.",
+    "statuses": "Status im Regal",
+    "tab_one": "{{status}}, {{count}} Buch",
+    "tab_other": "{{status}}, {{count}} Bücher",
+    "actionsFor": "Aktionen im Regal für {{title}}",
+    "empty": {
+      "WANT_TO_READ": {
+        "title": "Noch nichts, das du lesen willst",
+        "body": "Such ein Buch und stell es ins Regal."
+      },
+      "READING": {
+        "title": "Gerade liest du nichts",
+        "body": "Fang ein Buch an, das du lesen willst, dann steht es hier."
+      },
+      "READ": {
+        "title": "Noch nichts ausgelesen",
+        "body": "Ausgelesene Bücher stehen hier."
+      },
+      "DID_NOT_FINISH": {
+        "title": "Nichts abgebrochen",
+        "body": "Bücher, die du abbrichst, stehen hier."
+      }
+    },
+    "start": "Lesen beginnen",
+    "finish": "Buch beenden",
+    "abandon": "Lesen abbrechen",
+    "reread": "Noch einmal lesen",
+    "moveTo": "Nach „{{status}}“ verschieben",
+    "remove": "Aus dem Regal nehmen",
+    "removeTitle": "„{{title}}“ aus dem Regal nehmen?",
+    "removeBody": "Dein Leseverlauf zu diesem Buch wird endgültig entfernt.",
+    "keep": "Im Regal lassen",
+    "pages": "Seiten",
+    "pagesHint": "So viele Seiten hat deine Ausgabe. Daran wird dein Lesefortschritt gemessen.",
+    "pagesError": "Gib die Seitenzahl ein, zum Beispiel 320.",
+    "editions": "Deine Ausgabe wählen",
+    "close": "Schließen",
+    "back": "Zurück",
+    "moved": "„{{title}}“ steht jetzt unter „{{status}}“.",
+    "removed": "„{{title}}“ steht nicht mehr in deinem Regal.",
+    "actionError": "Dein Regal konnte nicht geändert werden. Versuch es noch einmal."
   },
   "discover": {
     "emptyTitle": "Noch keine Vorschläge",
@@ -126,6 +169,66 @@
     "isbn": "ISBN {{isbn}}",
     "unknownPublisher": "Verlag unbekannt"
   },
+  "reviews": {
+    "title": "Rezensionen",
+    "loading": "Rezensionen werden geladen",
+    "error": "Die Rezensionen konnten nicht geladen werden.",
+    "empty": "Dieses Buch hat noch niemand rezensiert.",
+    "showMore": "Mehr Rezensionen anzeigen",
+    "write": "Rezension schreiben",
+    "yours": "Deine Rezension",
+    "edit": "Rezension bearbeiten",
+    "rated": "{{rating}} von 5 Sternen",
+    "unnamed": "Ohne Namen",
+    "spoilerHidden": "Diese Rezension verrät etwas von der Handlung.",
+    "showSpoiler": "Spoiler anzeigen",
+    "showSpoilerBy": "Spoiler in der Rezension von {{name}} anzeigen",
+    "markedSpoiler": "Als Spoiler markiert",
+    "report": "Melden",
+    "reportBy": "Rezension von {{name}} melden",
+    "editor": {
+      "loading": "Deine Rezension wird geladen",
+      "error": "Deine Rezension konnte nicht geladen werden.",
+      "rating": "Bewertung",
+      "rate_one": "{{count}} Stern",
+      "rate_other": "{{count}} Sterne",
+      "ratingRequired": "Wähl eine Bewertung von 1 bis 5 Sternen.",
+      "text": "Rezension",
+      "textHint": "Freiwillig. Schreib, wie du das Buch fandest.",
+      "spoiler": "Enthält Spoiler",
+      "spoilerHint": "Der Text bleibt verborgen, bis jemand ihn antippt.",
+      "post": "Rezension veröffentlichen",
+      "save": "Rezension speichern",
+      "posted": "Rezension veröffentlicht.",
+      "saved": "Rezension gespeichert.",
+      "delete": "Rezension löschen",
+      "deleteTitle": "Deine Rezension zu „{{title}}“ löschen?",
+      "deleteBody": "Bewertung und Text werden endgültig entfernt.",
+      "keep": "Rezension behalten",
+      "deleted": "Rezension gelöscht.",
+      "notStartedTitle": "Fang das Buch erst an",
+      "notStartedBody": "Du kannst ein Buch rezensieren, sobald es als „Lese ich gerade“, „Gelesen“ oder „Abgebrochen“ in deinem Regal steht."
+    },
+    "verify": {
+      "title": "Bestätige erst deine E-Mail-Adresse",
+      "review": "Rezensionen schreiben kann nur, wer seine E-Mail-Adresse bestätigt hat. Öffne den Link in der E-Mail an {{email}}.",
+      "report": "Rezensionen melden kann nur, wer seine E-Mail-Adresse bestätigt hat. Öffne den Link in der E-Mail an {{email}}.",
+      "check": "Ich habe sie bestätigt",
+      "unconfirmed": "Diese E-Mail-Adresse ist noch nicht bestätigt. Öffne den Link in der E-Mail und versuch es dann noch einmal."
+    },
+    "reporting": {
+      "title": "Rezension von {{name}} melden",
+      "body": "Schreib, was an dieser Rezension nicht in Ordnung ist, zum Beispiel eine Beleidigung oder ein Spoiler ohne Markierung.",
+      "reason": "Grund",
+      "reasonRequired": "Schreib, was an der Rezension nicht in Ordnung ist.",
+      "send": "Meldung senden",
+      "sentTitle": "Meldung gesendet",
+      "sentBody": "Nach drei Meldungen wird eine Rezension ausgeblendet, bis jemand von Dogear sie geprüft hat.",
+      "back": "Zurück zum Buch",
+      "alreadyReported": "Du hast diese Rezension schon gemeldet.",
+      "gone": "Diese Rezension gibt es nicht mehr."
+    }
+  },
   "author": {
     "loading": "Autorenseite wird geladen",
     "books": "Bücher",
@@ -196,7 +299,8 @@
     "reason": {
       "shelve": "Melde dich an oder erstelle ein Konto, um „{{title}}“ in dein Regal zu stellen.",
       "track": "Melde dich an oder erstelle ein Konto, um festzuhalten, wie weit du in „{{title}}“ bist.",
-      "review": "Melde dich an oder erstelle ein Konto, um „{{title}}“ zu rezensieren."
+      "review": "Melde dich an oder erstelle ein Konto, um „{{title}}“ zu rezensieren.",
+      "report": "Melde dich an oder erstelle ein Konto, um eine Rezension zu „{{title}}“ zu melden."
     },
     "name": "Name",
     "nameHint": "Diesen Namen sehen andere bei deinen Rezensionen.",
@@ -244,6 +348,21 @@
     "body": "Bestätige deine E-Mail-Adresse, damit du Rezensionen schreiben und dein Konto später wiederherstellen kannst.",
     "resend": "E-Mail erneut senden",
     "sent": "E-Mail an {{email}} gesendet."
+  },
+  "verifyEmail": {
+    "confirming": "E-Mail-Adresse wird bestätigt",
+    "confirmed": {
+      "title": "E-Mail-Adresse bestätigt",
+      "body": "Du kannst jetzt Rezensionen schreiben und dein Konto wiederherstellen, falls du dein Passwort vergisst."
+    },
+    "invalid": {
+      "title": "Dieser Link funktioniert nicht",
+      "body": "Er ist abgelaufen oder wurde schon benutzt.",
+      "alreadyConfirmed": "Er ist abgelaufen oder wurde schon benutzt. {{email}} ist bereits bestätigt.",
+      "signedOut": "Er ist abgelaufen oder wurde schon benutzt. Melde dich an, dann kannst du in deinem Profil einen neuen senden."
+    },
+    "error": "E-Mail-Adresse konnte nicht bestätigt werden",
+    "openProfile": "Profil öffnen"
   },
   "shelving": {
     "wantToRead": "Will ich lesen",

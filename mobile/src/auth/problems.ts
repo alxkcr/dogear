@@ -106,7 +106,11 @@ export function problemFromError(error: unknown): Problem {
   if (error instanceof ProblemError) {
     return error.problem;
   }
-  return { fields: {}, form: { key: error instanceof TypeError ? "offline" : "unexpected" } };
+  return { fields: {}, form: { key: isNetworkFailure(error) ? "offline" : "unexpected" } };
+}
+
+function isNetworkFailure(error: unknown) {
+  return error instanceof TypeError || (error as { name?: unknown } | null)?.name === "TypeError";
 }
 
 export function fieldText(t: TFunction, message: FieldMessage | undefined) {

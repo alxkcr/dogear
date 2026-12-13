@@ -2,7 +2,7 @@ import { useRouter } from "expo-router";
 import { useCallback } from "react";
 import { session } from "./session";
 
-export type SignInReason = "shelve" | "track" | "review";
+export type SignInReason = "shelve" | "track" | "review" | "report";
 
 let pendingAction: (() => void) | null = null;
 

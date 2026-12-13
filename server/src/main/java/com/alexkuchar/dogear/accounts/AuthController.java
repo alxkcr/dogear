@@ -8,12 +8,10 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.WebDataBinder;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -83,9 +81,9 @@ class AuthController {
     }
 
     @SecurityRequirements
-    @GetMapping(VERIFY_EMAIL_PATH)
-    Message verifyEmail(@RequestParam String token) {
-        emailVerification.verify(token);
+    @PostMapping(VERIFY_EMAIL_PATH)
+    Message verifyEmail(@Valid @RequestBody VerifyEmailRequest request) {
+        emailVerification.verify(request.token());
         return new Message("Your email address is verified.");
     }
 
@@ -122,6 +120,14 @@ class AuthController {
     }
 
     record Message(String message) {
+    }
+
+    record VerifyEmailRequest(@NotBlank @Size(max = 128) String token) {
+
+        @Override
+        public String toString() {
+            return "VerifyEmailRequest[token=[REDACTED]]";
+        }
     }
 
     record ResendVerificationRequest(@NotBlank @Email @Size(max = 254) String email) {
