@@ -19,6 +19,14 @@ interface Copy {
   tabs: { heading: string; items: { name: string; body: string }[] };
   source: { heading: string; body: string; link: string };
   footer: { openLibrary: string; source: string; impressum: string; privacy: string };
+  verifyEmail: {
+    title: string;
+    description: string;
+    ask: { heading: string; body: string; action: string };
+    confirmed: { heading: string; body: string };
+    invalid: { heading: string; body: string };
+    unavailable: { heading: string; body: string; action: string };
+  };
   legal: {
     updated: string;
     email: string;
@@ -74,6 +82,28 @@ const en: Copy = {
     source: "Source on GitHub",
     impressum: "Legal notice",
     privacy: "Privacy policy",
+  },
+  verifyEmail: {
+    title: "Confirm your email · Dogear",
+    description: "Confirm the email address of your Dogear account.",
+    ask: {
+      heading: "Confirm your email",
+      body: "Confirm the email address of your Dogear account here. After that you can write reviews and recover your account if you forget your password.",
+      action: "Confirm email",
+    },
+    confirmed: {
+      heading: "Email confirmed",
+      body: "You can now write reviews and recover your account if you forget your password. Close this page and go back to the Dogear app.",
+    },
+    invalid: {
+      heading: "This link doesn’t work",
+      body: "It has expired, was already used or is incomplete. To get a new one, open Profile in the Dogear app and tap “Resend email”.",
+    },
+    unavailable: {
+      heading: "Couldn’t confirm your email",
+      body: "Dogear can’t be reached right now. Your link still works: try again in a moment.",
+      action: "Try again",
+    },
   },
   legal: {
     updated: "Last updated: December 2026",
@@ -133,6 +163,28 @@ const de: Copy = {
     source: "Quellcode auf GitHub",
     impressum: "Impressum",
     privacy: "Datenschutzerklärung",
+  },
+  verifyEmail: {
+    title: "E-Mail bestätigen · Dogear",
+    description: "Bestätige die E-Mail-Adresse deines Dogear-Kontos.",
+    ask: {
+      heading: "E-Mail bestätigen",
+      body: "Bestätige hier die E-Mail-Adresse deines Dogear-Kontos. Danach kannst du Rezensionen schreiben und dein Konto wiederherstellen, falls du dein Passwort vergisst.",
+      action: "E-Mail bestätigen",
+    },
+    confirmed: {
+      heading: "E-Mail-Adresse bestätigt",
+      body: "Du kannst jetzt Rezensionen schreiben und dein Konto wiederherstellen, falls du dein Passwort vergisst. Schließ diese Seite und geh zurück in die Dogear-App.",
+    },
+    invalid: {
+      heading: "Dieser Link funktioniert nicht",
+      body: "Er ist abgelaufen, wurde schon benutzt oder ist unvollständig. Einen neuen bekommst du in der Dogear-App: Öffne dein Profil und tippe auf „E-Mail erneut senden“.",
+    },
+    unavailable: {
+      heading: "E-Mail-Adresse konnte nicht bestätigt werden",
+      body: "Dogear ist gerade nicht erreichbar. Dein Link gilt weiter: Versuch es gleich noch einmal.",
+      action: "Noch einmal versuchen",
+    },
   },
   legal: {
     updated: "Stand: Dezember 2026",

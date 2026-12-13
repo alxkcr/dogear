@@ -13,7 +13,7 @@ services:
       DOGEAR_ADMIN_EMAIL: admin@dogear.local
       SPRING_MAIL_HOST: mailpit
       SPRING_MAIL_PORT: "1025"
-      DOGEAR_MAIL_LINK_BASE_URL: http://localhost:8080
+      DOGEAR_MAIL_LINK_BASE_URL: http://localhost:4321
       DOGEAR_CATALOG_IMPORT_DUMPBASEURL: http://openlibrary-dumps/data/
       DOGEAR_CATALOG_IMPORT_TOPWORKS: "1000"
       DOGEAR_COVERS_STORAGE_ENDPOINT: http://silo:9000

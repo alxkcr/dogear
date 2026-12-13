@@ -1,7 +1,20 @@
 import { defineMiddleware } from "astro:middleware";
-import { LANGUAGE_COOKIE, homePath, isLanguage, preferredLanguage } from "./i18n/language";
+import {
+  LANGUAGE_COOKIE,
+  homePath,
+  isLanguage,
+  preferredLanguage,
+  verifyEmailPath,
+  type Language,
+} from "./i18n/language";
+import { keepLinkPrivate } from "./lib/verifyEmail";
 
 const ONE_YEAR_IN_SECONDS = 60 * 60 * 24 * 365;
+
+const BY_READER_LANGUAGE: Record<string, (language: Language) => string> = {
+  [homePath("en")]: homePath,
+  [verifyEmailPath("en")]: verifyEmailPath,
+};
 
 export const onRequest = defineMiddleware(async (context, next) => {
   const { url, cookies, request, redirect } = context;
@@ -19,14 +32,18 @@ export const onRequest = defineMiddleware(async (context, next) => {
     return redirect(url.pathname + url.search, 302);
   }
 
-  if (url.pathname !== "/") {
+  const localized = BY_READER_LANGUAGE[url.pathname];
+  if (!localized || request.method !== "GET") {
     return next();
   }
 
   const remembered = cookies.get(LANGUAGE_COOKIE)?.value;
   const language = isLanguage(remembered) ? remembered : preferredLanguage(request.headers.get("accept-language"));
   if (language !== "en") {
-    const response = redirect(homePath(language), 302);
+    const response = redirect(localized(language) + url.search, 302);
+    if (url.searchParams.has("token")) {
+      keepLinkPrivate(response.headers);
+    }
     varyByLanguage(response);
     return response;
   }
@@ -37,5 +54,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
 function varyByLanguage(response: Response) {
   response.headers.append("Vary", "Accept-Language, Cookie");
-  response.headers.set("Cache-Control", "private, no-cache");
+  if (!response.headers.has("Cache-Control")) {
+    response.headers.set("Cache-Control", "private, no-cache");
+  }
 }

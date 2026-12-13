@@ -248,8 +248,9 @@ class RecommendationsApiTest extends ApiTest {
         var matcher = VERIFICATION_LINK.matcher(mailpit.awaitMessageTo(email).text());
         assertThat(matcher.find()).isTrue();
         var link = URI.create(matcher.group());
-        given().urlEncodingEnabled(false)
-                .when().get(link.getRawPath() + "?" + link.getRawQuery())
+        given().contentType(ContentType.JSON)
+                .body(Map.of("token", link.getRawQuery().replaceFirst("^token=", "")))
+                .when().post("/api/v1/auth/verify-email")
                 .then().statusCode(200);
         return accessToken(email, PASSWORD);
     }

@@ -11,7 +11,7 @@ import org.springframework.mail.SimpleMailMessage;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
-import static com.alexkuchar.dogear.accounts.EmailVerificationApiTest.follow;
+import static com.alexkuchar.dogear.accounts.EmailVerificationApiTest.redeem;
 import static com.alexkuchar.dogear.accounts.EmailVerificationApiTest.linkIn;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -39,7 +39,7 @@ class VerificationMailRetryApiTest extends ApiTest {
 
         registerUser(email);
 
-        follow(linkIn(mailpit.awaitMessageTo(email))).then().statusCode(200);
+        redeem(linkIn(mailpit.awaitMessageTo(email))).then().statusCode(200);
         assertThat(failuresLeft).hasNegativeValue();
     }
 }
