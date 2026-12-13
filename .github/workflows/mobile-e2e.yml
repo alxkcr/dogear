@@ -23,21 +23,44 @@ jobs:
       EXPO_PUBLIC_API_URL: http://localhost:8080
       SENTRY_DISABLE_AUTO_UPLOAD: "true"
       ORG_GRADLE_PROJECT_reactNativeArchitectures: x86_64
+      APK: mobile/android/app/build/outputs/apk/release/app-release.apk
     steps:
       - uses: actions/checkout@v7
 
+      - name: Reuse the APK when nothing that goes into it changed
+        id: apk
+        uses: actions/cache@v6
+        with:
+          path: ${{ env.APK }}
+          key: >-
+            e2e-apk-${{ runner.os }}-${{ hashFiles('package.json', 'package-lock.json', 'packages/**', 'mobile/**',
+            '!mobile/e2e/**', '!mobile/README.md', '.github/workflows/mobile-e2e.yml') }}
+
       - uses: actions/setup-node@v7
+        if: steps.apk.outputs.cache-hit != 'true'
         with:
           node-version-file: .nvmrc
           cache: npm
 
       - name: Set up Java 17 for the Android Gradle build
+        if: steps.apk.outputs.cache-hit != 'true'
         uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "17"
 
+      - name: Reuse Gradle downloads and task outputs
+        if: steps.apk.outputs.cache-hit != 'true'
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: e2e-gradle-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: e2e-gradle-${{ runner.os }}-
+
       - name: Install
+        if: steps.apk.outputs.cache-hit != 'true'
         run: npm ci
 
       - name: Start the local stack
@@ -48,10 +71,11 @@ jobs:
         run: mobile/e2e/seed-local-stack.sh
 
       - name: Build a release APK of the development variant, which allows plain HTTP to the local stack
+        if: steps.apk.outputs.cache-hit != 'true'
         working-directory: mobile
         run: |
           npx expo prebuild --platform android --no-install
-          cd android && ./gradlew assembleRelease --no-daemon
+          cd android && ./gradlew assembleRelease --no-daemon --build-cache
 
       - name: Install Maestro
         run: |
@@ -75,7 +99,7 @@ jobs:
           script: |
             adb shell settings put global hide_error_dialogs 1
             adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS
-            adb install mobile/android/app/build/outputs/apk/release/app-release.apk
+            adb install "$APK"
             adb shell pm set-app-links-user-selection --user 0 --package com.usedogear.app true usedogear.com
             maestro test mobile/e2e --format junit --output maestro-report.xml
 
