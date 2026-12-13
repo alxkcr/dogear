@@ -140,6 +140,66 @@
     "isbn": "ISBN {{isbn}}",
     "unknownPublisher": "Publisher unknown"
   },
+  "reviews": {
+    "title": "Reviews",
+    "loading": "Loading reviews",
+    "error": "Couldn’t load the reviews.",
+    "empty": "No one has reviewed this book yet.",
+    "showMore": "Show more reviews",
+    "write": "Write a review",
+    "yours": "Your review",
+    "edit": "Edit review",
+    "rated": "{{rating}} of 5 stars",
+    "unnamed": "Unnamed reader",
+    "spoilerHidden": "This review gives away the plot.",
+    "showSpoiler": "Show spoiler",
+    "showSpoilerBy": "Show the spoiler in the review by {{name}}",
+    "markedSpoiler": "Marked as a spoiler",
+    "report": "Report",
+    "reportBy": "Report the review by {{name}}",
+    "editor": {
+      "loading": "Loading your review",
+      "error": "Couldn’t load your review.",
+      "rating": "Rating",
+      "rate_one": "{{count}} star",
+      "rate_other": "{{count}} stars",
+      "ratingRequired": "Choose a rating from 1 to 5 stars.",
+      "text": "Review",
+      "textHint": "Optional. Say what you thought of the book.",
+      "spoiler": "Contains spoilers",
+      "spoilerHint": "The text stays hidden until a reader taps it.",
+      "post": "Post review",
+      "save": "Save review",
+      "posted": "Review posted.",
+      "saved": "Review saved.",
+      "delete": "Delete review",
+      "deleteTitle": "Delete your review of “{{title}}”?",
+      "deleteBody": "The rating and the text are removed for good.",
+      "keep": "Keep review",
+      "deleted": "Review deleted.",
+      "notStartedTitle": "Start the book first",
+      "notStartedBody": "You can review a book once it’s on your shelf as “Reading”, “Read” or “Didn’t finish”."
+    },
+    "verify": {
+      "title": "Confirm your email first",
+      "review": "Only readers with a confirmed email can write reviews. Open the link in the email sent to {{email}}.",
+      "report": "Only readers with a confirmed email can report reviews. Open the link in the email sent to {{email}}.",
+      "check": "I’ve confirmed it",
+      "unconfirmed": "That email isn’t confirmed yet. Open the link in the email, then try again."
+    },
+    "reporting": {
+      "title": "Report the review by {{name}}",
+      "body": "Say what’s wrong with this review, for example an insult or a spoiler that isn’t marked.",
+      "reason": "Reason",
+      "reasonRequired": "Say what’s wrong with the review.",
+      "send": "Send report",
+      "sentTitle": "Report sent",
+      "sentBody": "After three reports a review is hidden until someone at Dogear has checked it.",
+      "back": "Back to the book",
+      "alreadyReported": "You’ve already reported this review.",
+      "gone": "This review is no longer there."
+    }
+  },
   "author": {
     "loading": "Loading the author",
     "books": "Books",
@@ -210,7 +270,8 @@
     "reason": {
       "shelve": "Log in or create an account to put “{{title}}” on your shelf.",
       "track": "Log in or create an account to track your reading of “{{title}}”.",
-      "review": "Log in or create an account to review “{{title}}”."
+      "review": "Log in or create an account to review “{{title}}”.",
+      "report": "Log in or create an account to report a review of “{{title}}”."
     },
     "name": "Name",
     "nameHint": "Other readers see this name on your reviews.",

@@ -9,7 +9,7 @@ The app uses development builds, not Expo Go. You need Node 26 (`.nvmrc`), and X
 ```sh
 npm install                      # from the repo root
 cd server && docker compose up -d --build --wait && cd ..
-mobile/e2e/seed-local-stack.sh   # import the 1,000-book sample catalog
+mobile/e2e/seed-local-stack.sh   # import the 1,000-book sample catalog, prepare a reader who may review
 
 cd mobile
 npm run ios                      # or: npm run android
@@ -39,7 +39,7 @@ CI runs all four on every pull request that touches the app.
 
 ### End to end
 
-The [Maestro](https://maestro.mobile.dev) flows in `e2e/`: `search.yaml` searches, filters by genre and clears the search; `browse.yaml` opens a book from the results and then its author. `sign-up-and-shelve.yaml` creates an account from a book page, shelves the book and logs out again. `start-reading.yaml` shelves a book as a new reader and starts a reading session from the Shelf tab. `verify-email.yaml` signs up, reads the verification link from Mailpit, opens it as `https://usedogear.com/verify-email` and checks that the app confirms the email and the profile stops asking. The emulator build is not signed with the certificate in `assetlinks.json`, so the workflow approves the domain for the app with `pm set-app-links-user-selection`. They run on an Android emulator against the local stack on every push to `main` and nightly (`.github/workflows/mobile-e2e.yml`). To run them locally, start the stack, seed it, install a build on a running emulator or simulator and run:
+The [Maestro](https://maestro.mobile.dev) flows in `e2e/`: `search.yaml` searches, filters by genre and clears the search; `browse.yaml` opens a book from the results and then its author. `sign-up-and-shelve.yaml` creates an account from a book page, shelves the book and logs out again. `start-reading.yaml` shelves a book as a new reader and starts a reading session from the Shelf tab. `verify-email.yaml` signs up, reads the verification link from Mailpit, opens it as `https://usedogear.com/verify-email` and checks that the app confirms the email and the profile stops asking. The emulator build is not signed with the certificate in `assetlinks.json`, so the workflow approves the domain for the app with `pm set-app-links-user-selection`. `write-review.yaml` logs in as the reader the seed script prepares (confirmed email, “Dune” read) and posts a review. They run on an Android emulator against the local stack on every push to `main` and nightly (`.github/workflows/mobile-e2e.yml`). To run them locally, start the stack, seed it, install a build on a running emulator or simulator and run:
 
 ```sh
 maestro test e2e

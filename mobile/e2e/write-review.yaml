@@ -1,0 +1,50 @@
+appId: com.usedogear.app
+name: A reader with a confirmed email logs in from a book they have read and posts a review with a spoiler flag
+---
+- launchApp:
+    clearState: true
+- tapOn: "Search books"
+- inputText: "dune"
+- extendedWaitUntil:
+    visible: "Dune, Frank Herbert.*"
+    timeout: 10000
+- tapOn: "Dune, Frank Herbert.*"
+- extendedWaitUntil:
+    visible: "Frank Herbert"
+    timeout: 10000
+- scrollUntilVisible:
+    element: "Write a review"
+- tapOn: "Write a review"
+- assertVisible: "Log in or create an account to review “Dune”."
+- tapOn:
+    text: "Email"
+    index: 1
+- inputText: "reviewer@dogear.local"
+- hideKeyboard
+- tapOn:
+    text: "Password"
+    index: 1
+- inputText: "margin-notes-kindly-83"
+- hideKeyboard
+- tapOn:
+    text: "Log in"
+    index: 1
+- extendedWaitUntil:
+    visible: "Post review"
+    timeout: 10000
+- tapOn: "4 stars"
+- tapOn:
+    text: "Review"
+    index: 1
+- inputText: "The desert does the talking."
+- hideKeyboard
+- tapOn: "Contains spoilers"
+- scrollUntilVisible:
+    element: "Post review"
+- tapOn: "Post review"
+- scrollUntilVisible:
+    element: "Your review"
+    timeout: 10000
+- assertVisible: "The desert does the talking."
+- assertVisible: "Marked as a spoiler"
+- assertVisible: "Edit review"

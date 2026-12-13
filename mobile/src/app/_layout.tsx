@@ -27,6 +27,8 @@ const DETAIL_ROUTES = [
   "book/[id]",
   "author/[id]",
   "genre/[genre]",
+  "review/[bookId]",
+  "report-review",
   "forgot-password",
   "scan",
 ];
