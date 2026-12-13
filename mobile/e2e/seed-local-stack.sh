@@ -35,7 +35,8 @@ seed_reviewer() {
       echo "No verification email for $REVIEWER_EMAIL reached Mailpit at $MAILPIT_URL" >&2
       exit 1
     fi
-    curl -sf "$API_URL/api/v1/auth/verify-email?$token" > /dev/null
+    curl -sf -X POST "$API_URL/api/v1/auth/verify-email" -H 'Content-Type: application/json' \
+      -d "{\"token\":\"${token#token=}\"}" > /dev/null
   fi
   curl -s -o /dev/null -X POST -H "Authorization: Bearer $access" -H 'Content-Type: application/json' \
     -d "{\"bookId\":\"$book_id\",\"status\":\"READ\"}" "$API_URL/api/v1/me/shelf"
