@@ -32,7 +32,15 @@ The landing page shows covers from the Classics genre. When the API fails, refus
 | `OPERATOR_NAME`, `OPERATOR_STREET`, `OPERATOR_POSTAL_CODE`, `OPERATOR_CITY` | `[OPERATOR_NAME]` and so on | Operator in the Impressum and privacy policy; must be an address where legal documents can be served |
 | `OPERATOR_COUNTRY` | `[OPERATOR_COUNTRY]` | Operator's country as an ISO code such as `DE`, shown in the page's language |
 | `OPERATOR_PHONE` | none | Optional phone number in the Impressum |
+| `APPLE_TEAM_ID` | `[APPLE_TEAM_ID]` | Apple Developer Team ID in `/.well-known/apple-app-site-association`; Universal Links stay off until it is set |
+| `ANDROID_SHA256_CERT_FINGERPRINTS` | `[ANDROID_SHA256_CERT_FINGERPRINTS]` | Comma-separated SHA-256 fingerprints of the Android signing certificates in `/.well-known/assetlinks.json`; App Links stay off until they are set |
 | `HOST`, `PORT` | `localhost`, `4321` | Address the Node server listens on |
+
+## Verification links
+
+Verification emails link to `/verify-email?token=…`. With the app installed, the link opens the app (ADR-0018), which the two association files under `/.well-known/` allow for `com.usedogear.app`. Without it, the page asks for one click and only then posts the token to the API, so a mail scanner that follows the link uses nothing up.
+
+The form is only accepted from the site's own origin. In production the reverse proxy must pass the `Host` header and `X-Forwarded-Proto: https`, or the site refuses the form with 403.
 
 ## Check and test
 

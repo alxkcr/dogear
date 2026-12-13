@@ -256,6 +256,21 @@
     "resend": "E-Mail erneut senden",
     "sent": "E-Mail an {{email}} gesendet."
   },
+  "verifyEmail": {
+    "confirming": "E-Mail-Adresse wird bestätigt",
+    "confirmed": {
+      "title": "E-Mail-Adresse bestätigt",
+      "body": "Du kannst jetzt Rezensionen schreiben und dein Konto wiederherstellen, falls du dein Passwort vergisst."
+    },
+    "invalid": {
+      "title": "Dieser Link funktioniert nicht",
+      "body": "Er ist abgelaufen oder wurde schon benutzt.",
+      "alreadyConfirmed": "Er ist abgelaufen oder wurde schon benutzt. {{email}} ist bereits bestätigt.",
+      "signedOut": "Er ist abgelaufen oder wurde schon benutzt. Melde dich an, dann kannst du in deinem Profil einen neuen senden."
+    },
+    "error": "E-Mail-Adresse konnte nicht bestätigt werden",
+    "openProfile": "Profil öffnen"
+  },
   "shelving": {
     "wantToRead": "Will ich lesen",
     "onShelf": "In deinem Regal: {{status}}",

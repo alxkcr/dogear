@@ -1,0 +1,81 @@
+---
+import Base from "../layouts/Base.astro";
+import { copy } from "../i18n/copy";
+import { verifyEmailPaths, type Language } from "../i18n/language";
+import type { VerificationView } from "../lib/verifyEmail";
+
+interface Props {
+  language: Language;
+  view: VerificationView;
+}
+
+const { language, view } = Astro.props;
+const text = copy[language];
+const pageText = text.verifyEmail;
+const stateText = pageText[view.state];
+const paths = verifyEmailPaths();
+const token = "token" in view ? view.token : null;
+const withToken = (path: string) => (token ? `${path}?${new URLSearchParams({ token })}` : path);
+---
+
+<Base
+  language={language}
+  paths={paths}
+  switchPaths={{ en: withToken(paths.en), de: withToken(paths.de) }}
+  title={pageText.title}
+  description={pageText.description}
+  socialImage={`/og/landing-${language}.png`}
+  socialImageAlt={text.socialImageAlt}
+>
+  <article class="wrap verify" aria-labelledby="verify-heading">
+    <h1 id="verify-heading">{stateText.heading}</h1>
+    <p>{stateText.body}</p>
+    {
+      token && "action" in stateText ? (
+        <form method="post" action={paths[language]}>
+          <input type="hidden" name="token" value={token} />
+          <button type="submit">{stateText.action}</button>
+        </form>
+      ) : null
+    }
+  </article>
+</Base>
+
+<style>
+  .verify {
+    padding-block: var(--space-xl) var(--space-xxxl);
+  }
+
+  .verify > * {
+    max-width: var(--measure-max);
+  }
+
+  h1 {
+    font-family: var(--type-display-font);
+    font-size: var(--type-display-size);
+    line-height: var(--type-display-line-height);
+    font-weight: var(--type-display-weight);
+  }
+
+  p {
+    margin-top: var(--space-sm);
+  }
+
+  form {
+    margin-top: var(--space-lg);
+  }
+
+  button {
+    min-height: var(--size-control);
+    padding: var(--space-xs) var(--space-lg);
+    border: 0;
+    border-radius: var(--radius-control);
+    background: var(--color-fill-accent);
+    color: var(--color-onFill-accent);
+    font: inherit;
+    font-size: var(--type-label-size);
+    line-height: var(--type-label-line-height);
+    font-weight: var(--type-label-weight);
+    cursor: pointer;
+  }
+</style>
