@@ -69,7 +69,7 @@ class PasswordMailer {
                 Hi,
 
                 someone asked to reset the password of your Dogear account. To choose a new password, open this \
-                link within 24 hours on the phone where the Dogear app is installed:
+                link within 24 hours on the device where the Dogear app is installed:
 
                 %s
 

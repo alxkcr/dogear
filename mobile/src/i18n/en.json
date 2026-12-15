@@ -379,7 +379,7 @@
   },
   "resetPassword": {
     "title": "Choose a new password",
-    "body": "Enter the email of your Dogear account and a new password. Then you’re logged in on this device.",
+    "body": "Enter your account’s email and a new password. Dogear then logs you in on this device.",
     "save": "Save new password",
     "saved": {
       "title": "New password saved",
@@ -389,7 +389,7 @@
     "invalid": {
       "title": "This link doesn’t work",
       "body": "It has expired or was already used. Ask for a new one.",
-      "action": "Send a new link"
+      "action": "Ask for a new link"
     }
   },
   "shelving": {

@@ -116,8 +116,8 @@ const en: Copy = {
     title: "Choose a new password · Dogear",
     description: "Finish resetting your Dogear password in the app.",
     heading: "Choose your new password in the app",
-    body: "Open the link in the email on the phone where the Dogear app is installed. The app opens and asks for your new password.",
-    noApp: "Don’t have the app yet? Install it on your phone, then open the link in the email there again. It works for 24 hours after the email was sent.",
+    body: "Open the link in the email on the device where the Dogear app is installed. The app opens and asks for your new password.",
+    noApp: "Don’t have the app yet? Install it on your phone or tablet, then open the link in the email there again. It works for 24 hours after the email was sent.",
   },
   legal: {
     updated: "Last updated: December 2026",
@@ -204,8 +204,8 @@ const de: Copy = {
     title: "Neues Passwort festlegen · Dogear",
     description: "Setz dein Dogear-Passwort in der App zurück.",
     heading: "Neues Passwort in der App festlegen",
-    body: "Öffne den Link aus der E-Mail auf dem Handy, auf dem die Dogear-App installiert ist. Die App öffnet sich und fragt nach deinem neuen Passwort.",
-    noApp: "Du hast die App noch nicht? Installier sie auf deinem Handy und öffne den Link aus der E-Mail dort noch einmal. Er gilt 24 Stunden ab dem Versand der E-Mail.",
+    body: "Öffne den Link aus der E-Mail auf dem Gerät, auf dem die Dogear-App installiert ist. Die App öffnet sich und fragt nach deinem neuen Passwort.",
+    noApp: "Du hast die App noch nicht? Installier sie auf deinem Handy oder Tablet und öffne den Link aus der E-Mail dort noch einmal. Er gilt 24 Stunden ab dem Versand der E-Mail.",
   },
   legal: {
     updated: "Stand: Dezember 2026",

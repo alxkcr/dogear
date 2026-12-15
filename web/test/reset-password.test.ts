@@ -29,7 +29,7 @@ describe("opening the reset link without the app", () => {
     expect(response.status).toBe(200);
     expect(html).toContain('<html lang="en"');
     expect(html).toMatch(/<h1[^>]*>Choose your new password in the app<\/h1>/);
-    expect(main(html)).toContain("on the phone where the Dogear app is installed");
+    expect(main(html)).toContain("on the device where the Dogear app is installed");
     expect(main(html)).toContain(`href="${APP_STORE_URL}"`);
     expect(main(html)).toContain(`href="${PLAY_STORE_URL}"`);
     expect(main(html)).not.toContain("<form");

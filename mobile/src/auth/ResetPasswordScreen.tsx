@@ -10,20 +10,19 @@ import { StateMessage } from "../ui/StateMessage";
 import { Text } from "../ui/Text";
 import { TextField } from "../ui/TextField";
 import { resetPassword } from "./account";
-import { emailProblem, fieldText, formText, problemFromError, type Field } from "./problems";
+import { emailProblem, fieldText, formText, newPasswordProblem, problemFromError, type Field } from "./problems";
 
 type ResetField = Extract<Field, "email" | "newPassword">;
 
-const MIN_PASSWORD_LENGTH = 12;
-
 export function ResetPasswordScreen({ token }: { token?: string }) {
   const { t } = useTranslation();
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [touched, setTouched] = useState<ReadonlySet<ResetField>>(new Set());
   const reset = useMutation({
-    mutationFn: (input: { link: string; email: string; newPassword: string }) =>
-      resetPassword(input.link, input.email, input.newPassword),
+    mutationFn: (input: { token: string; email: string; newPassword: string }) =>
+      resetPassword(input.token, input.email, input.newPassword),
     onSuccess: (outcome) =>
       AccessibilityInfo.announceForAccessibility(
         t(outcome === "invalidLink" ? "resetPassword.invalid.title" : "resetPassword.saved.title"),
@@ -41,7 +40,7 @@ export function ResetPasswordScreen({ token }: { token?: string }) {
   const formError = formText(t, problem?.form);
   const localErrors: Record<ResetField, Parameters<typeof fieldText>[1]> = {
     email: emailProblem(email.trim()),
-    newPassword: [...newPassword].length < MIN_PASSWORD_LENGTH ? "passwordTooShort" : undefined,
+    newPassword: newPasswordProblem(newPassword),
   };
   const errorFor = (field: ResetField) =>
     fieldText(t, (touched.has(field) && localErrors[field]) || problem?.fields[field]);
@@ -54,7 +53,7 @@ export function ResetPasswordScreen({ token }: { token?: string }) {
   const onSubmit = () => {
     setTouched(new Set<ResetField>(["email", "newPassword"]));
     if (!localErrors.email && !localErrors.newPassword) {
-      reset.mutate({ link: token, email: email.trim(), newPassword });
+      reset.mutate({ token, email: email.trim(), newPassword });
     }
   };
 
@@ -96,7 +95,10 @@ export function ResetPasswordScreen({ token }: { token?: string }) {
         />
       </View>
       {formError ? <Notice tone="error" message={formError} /> : null}
-      <Button label={t("resetPassword.save")} onPress={onSubmit} busy={reset.isPending} stretch />
+      <View style={styles.actions}>
+        <Button label={t("resetPassword.save")} onPress={onSubmit} busy={reset.isPending} stretch />
+        <Button kind="plain" label={t("auth.reset.backToLogIn")} onPress={() => router.replace("/sign-in")} />
+      </View>
     </ScrollView>
   );
 }
@@ -153,6 +155,9 @@ const styles = StyleSheet.create((theme, runtime) => ({
   },
   fields: {
     gap: theme.space.md,
+  },
+  actions: {
+    gap: theme.space.sm,
   },
   state: {
     flex: 1,

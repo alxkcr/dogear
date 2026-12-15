@@ -128,7 +128,7 @@ describe("opening a reset link in the app", () => {
     expect(await screen.findByRole("header", { name: "This link doesn’t work" })).toBeOnTheScreen();
     expect(screen.getByText("It has expired or was already used. Ask for a new one.")).toBeOnTheScreen();
 
-    await fireEvent.press(screen.getByRole("button", { name: "Send a new link" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Ask for a new link" }));
 
     expect(await screen.findByRole("header", { name: "Reset password" })).toBeOnTheScreen();
   });
