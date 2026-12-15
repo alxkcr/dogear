@@ -36,11 +36,11 @@ The landing page shows covers from the Classics genre. When the API fails, refus
 | `ANDROID_SHA256_CERT_FINGERPRINTS` | `[ANDROID_SHA256_CERT_FINGERPRINTS]` | Comma-separated SHA-256 fingerprints of the Android signing certificates in `/.well-known/assetlinks.json`; App Links stay off until they are set |
 | `HOST`, `PORT` | `localhost`, `4321` | Address the Node server listens on |
 
-## Verification links
+## Email links
 
-Verification emails link to `/verify-email?token=…`. With the app installed, the link opens the app (ADR-0018), which the two association files under `/.well-known/` allow for `com.usedogear.app`. Without it, the page asks for one click and only then posts the token to the API, so a mail scanner that follows the link uses nothing up.
+Verification emails link to `/verify-email?token=…` and reset emails to `/reset-password?token=…`. With the app installed, both open the app (ADR-0018), which the two association files under `/.well-known/` allow for `com.usedogear.app`. Without it, the verification page asks for one click and only then posts the token to the API, so a mail scanner that follows the link uses nothing up. The reset page never touches the token: it explains how to choose the new password in the app and links to both stores.
 
-The form is only accepted from the site's own origin. In production the reverse proxy must pass the `Host` header and `X-Forwarded-Proto: https`, or the site refuses the form with 403.
+The verification form is only accepted from the site's own origin. In production the reverse proxy must pass the `Host` header and `X-Forwarded-Proto: https`, or the site refuses the form with 403.
 
 ## Check and test
 

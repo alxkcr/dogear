@@ -6,7 +6,7 @@ env:
 - launchApp:
     clearState: true
 - evalScript: ${output.email = 'verifier-' + Date.now() + '@example.com'}
-- evalScript: ${output.verificationToken = null}
+- evalScript: ${output.linkToken = null}
 - evalScript: ${output.tokenAttempts = 0}
 - tapOn: "Search books"
 - inputText: "dune"
@@ -46,16 +46,17 @@ env:
     timeout: 10000
 - repeat:
     while:
-      true: ${output.verificationToken == null}
+      true: ${output.linkToken == null}
     commands:
       - waitForAnimationToEnd:
           timeout: 1000
       - runScript:
-          file: scripts/verification-token.js
+          file: scripts/link-token.js
           env:
             EMAIL: ${output.email}
+            LINK_PATH: verify-email
 - openLink:
-    link: ${'https://usedogear.com/verify-email?token=' + output.verificationToken}
+    link: ${'https://usedogear.com/verify-email?token=' + output.linkToken}
     autoVerify: true
 - extendedWaitUntil:
     visible: "Email confirmed"

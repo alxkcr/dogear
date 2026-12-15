@@ -8,7 +8,7 @@ const isDevelopment = variant === "development";
 const release = releaseOf(version);
 
 const LINK_HOST = "usedogear.com";
-const APP_LINK_PATHS = ["/verify-email"];
+const APP_LINK_PATHS = ["/verify-email", "/reset-password"];
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,

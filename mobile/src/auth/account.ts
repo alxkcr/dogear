@@ -38,6 +38,23 @@ export async function requestPasswordReset(email: string) {
   accepted(await api.POST("/api/v1/auth/password-reset", { body: { email } }));
 }
 
+export async function resetPassword(
+  token: string,
+  email: string,
+  newPassword: string,
+): Promise<"signedIn" | "changed" | "invalidLink"> {
+  const result = await api.POST("/api/v1/auth/password-reset/confirm", { body: { token, newPassword } });
+  const problem = result.error as { type?: string } | undefined;
+  if (problem?.type?.endsWith("/invalid-reset-link")) {
+    return "invalidLink";
+  }
+  accepted(result);
+  return logIn(email, newPassword).then(
+    () => "signedIn",
+    () => "changed",
+  );
+}
+
 export async function resendVerification(email: string) {
   accepted(await api.POST("/api/v1/auth/verify-email/resend", { body: { email } }));
 }
