@@ -6,11 +6,13 @@ import { useState, type ReactNode } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import DiscoverRoute from "../src/app/(tabs)/discover";
 import ProfileRoute from "../src/app/(tabs)/profile";
+import ReadingRoute from "../src/app/(tabs)/reading";
 import SearchRoute from "../src/app/(tabs)/search";
 import ShelfRoute from "../src/app/(tabs)/shelf";
 import PublicProfileRoute from "../src/app/u/[id]";
 import AuthorRoute from "../src/app/author/[id]";
 import BookRoute from "../src/app/books/[id]";
+import IndexRoute from "../src/app/index";
 import FavoriteGenresRoute from "../src/app/favorite-genres";
 import ChangePasswordRoute from "../src/app/change-password";
 import DeleteAccountRoute from "../src/app/delete-account";
@@ -43,6 +45,8 @@ function Providers({ children }: { children?: ReactNode }) {
 
 const routes = getMockContext({
   _layout: () => <Stack screenOptions={{ headerShown: false }} />,
+  index: IndexRoute,
+  reading: ReadingRoute,
   search: SearchRoute,
   "books/[id]": BookRoute,
   "u/[id]": PublicProfileRoute,
