@@ -84,4 +84,9 @@ npx eas-cli env:create --environment production --name EXPO_PUBLIC_GOOGLE_WEB_CL
 npx eas-cli env:create --environment production --name EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID --value <ios-client-id> --visibility plaintext
 ```
 
-For local builds put both into `mobile/.env.local`. Creating the clients, the Apple capability, the server settings and the manual device checks are in [Social login](../docs/social-login.md#mobile-app).
+Setup, in short ([details](../docs/social-login.md#setting-up-google)):
+
+1. In the Google Cloud console create a *Web application* client (its ID is `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`), an *iOS* client for `com.usedogear.app` (`EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`) and one *Android* client per signing certificate's SHA-1.
+2. Add both IDs to each EAS environment as above, or to `mobile/.env.local` for local builds, and rebuild natively after changing the iOS ID.
+3. Set `DOGEAR_GOOGLE_CLIENT_IDS=<web-client-id>,<ios-client-id>` on the API.
+4. Apple needs no client ID in the app: EAS enables *Sign in with Apple* on the App ID; the API's Apple keys are in [Setting up Apple](../docs/social-login.md#setting-up-apple).
