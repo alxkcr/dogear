@@ -9,7 +9,7 @@ describe("reviews on a book", () => {
   it("lists other readers' reviews with their rating and date", async () => {
     serveDune([bensReview]);
     await signInAs();
-    await renderAt(`/book/${DUNE_ID}`);
+    await renderAt(`/books/${DUNE_ID}`);
 
     expect(await screen.findByText("The desert does the talking.")).toBeOnTheScreen();
     expect(screen.getByText("Ben")).toBeOnTheScreen();
@@ -20,7 +20,7 @@ describe("reviews on a book", () => {
   it("keeps a spoiler hidden until the reader asks for it", async () => {
     serveDune([cleosSpoiler]);
     await signInAs();
-    await renderAt(`/book/${DUNE_ID}`);
+    await renderAt(`/books/${DUNE_ID}`);
 
     expect(await screen.findByText("This review gives away the plot.")).toBeOnTheScreen();
     expect(screen.queryByText("Paul drinks the Water of Life.")).not.toBeOnTheScreen();
@@ -34,7 +34,7 @@ describe("reviews on a book", () => {
   it("says when nobody has reviewed the book", async () => {
     serveDune([]);
     await signInAs();
-    await renderAt(`/book/${DUNE_ID}`);
+    await renderAt(`/books/${DUNE_ID}`);
 
     expect(await screen.findByText("No one has reviewed this book yet.")).toBeOnTheScreen();
   });
@@ -48,7 +48,7 @@ describe("reviews on a book", () => {
         fail ? new HttpResponse(null, { status: 503 }) : HttpResponse.json(page([bensReview])),
       ),
     );
-    await renderAt(`/book/${DUNE_ID}`);
+    await renderAt(`/books/${DUNE_ID}`);
     expect(await screen.findByText("Couldn’t load the reviews.")).toBeOnTheScreen();
 
     fail = false;
@@ -69,7 +69,7 @@ describe("reviews on a book", () => {
         });
       }),
     );
-    await renderAt(`/book/${DUNE_ID}`);
+    await renderAt(`/books/${DUNE_ID}`);
     await screen.findByText("Ben");
 
     await fireEvent.press(screen.getByRole("button", { name: "Show more reviews" }));
@@ -81,7 +81,7 @@ describe("reviews on a book", () => {
   it("shows the reader's own review apart from the others, with no way to report it", async () => {
     serveDune([adasReview, bensReview]);
     await signInAs({ review: adasReview });
-    await renderAt(`/book/${DUNE_ID}`);
+    await renderAt(`/books/${DUNE_ID}`);
 
     expect(await screen.findByText("Your review")).toBeOnTheScreen();
     expect(await screen.findByText("Ben")).toBeOnTheScreen();
@@ -105,7 +105,7 @@ describe("reviews on a book", () => {
         return HttpResponse.json(adasReview);
       }),
     );
-    await renderAt(`/book/${DUNE_ID}`);
+    await renderAt(`/books/${DUNE_ID}`);
     await screen.findByText("Reviews");
     await act(async () => new Promise((resolve) => setTimeout(resolve, 50)));
 
@@ -118,7 +118,7 @@ describe("reviews on a book", () => {
 
   it("shows a guest the reviews, and asks them to log in before reporting one", async () => {
     serveDune([bensReview, cleosSpoiler]);
-    await renderAt(`/book/${DUNE_ID}`);
+    await renderAt(`/books/${DUNE_ID}`);
 
     expect(await screen.findByText("The desert does the talking.")).toBeOnTheScreen();
     expect(screen.getByText("Ben")).toBeOnTheScreen();
@@ -131,7 +131,7 @@ describe("reviews on a book", () => {
 
   it("asks a guest to log in before writing a review", async () => {
     serveDune([bensReview]);
-    await renderAt(`/book/${DUNE_ID}`);
+    await renderAt(`/books/${DUNE_ID}`);
 
     await fireEvent.press(await screen.findByRole("button", { name: "Write a review" }));
 
@@ -144,7 +144,7 @@ describe("reviews on a book", () => {
     });
     serveDune([cleosSpoiler]);
     await signInAs();
-    await renderAt(`/book/${DUNE_ID}`);
+    await renderAt(`/books/${DUNE_ID}`);
 
     expect(await screen.findByText("Diese Rezension verrät etwas von der Handlung.")).toBeOnTheScreen();
     expect(screen.getByLabelText("2 von 5 Sternen")).toBeOnTheScreen();

@@ -7,7 +7,7 @@ import { API, DUNE_ID, bensReview, problem, reader, serveDune, signInAs } from "
 
 async function openReport(button = "Report the review by Ben") {
   serveDune([bensReview]);
-  await renderAt(`/book/${DUNE_ID}`);
+  await renderAt(`/books/${DUNE_ID}`);
   await fireEvent.press(await screen.findByRole("button", { name: button }));
 }
 

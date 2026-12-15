@@ -9,7 +9,7 @@ afterEach(async () => {
 });
 
 describe("the Universal Links association file", () => {
-  it("lets com.usedogear.app open verification and reset links", async () => {
+  it("lets com.usedogear.app open verification, reset, book and profile links", async () => {
     site = await startSite({ APPLE_TEAM_ID: "A1B2C3D4E5" });
 
     const response = await site.get("/.well-known/apple-app-site-association");
@@ -18,7 +18,12 @@ describe("the Universal Links association file", () => {
     expect(response.headers.get("content-type")).toBe("application/json");
     expect(await response.json()).toEqual({
       applinks: {
-        details: [{ appIDs: ["A1B2C3D4E5.com.usedogear.app"], components: [{ "/": "/verify-email" }, { "/": "/reset-password" }] }],
+        details: [
+          {
+            appIDs: ["A1B2C3D4E5.com.usedogear.app"],
+            components: [{ "/": "/verify-email" }, { "/": "/reset-password" }, { "/": "/books/*" }, { "/": "/u/*" }],
+          },
+        ],
       },
     });
   });

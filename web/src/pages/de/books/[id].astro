@@ -1,0 +1,11 @@
+---
+import BookSharePage from "../../../components/share/BookSharePage.astro";
+import { sharedBook, sharePageHeaders, shareStatus } from "../../../lib/sharePages";
+
+const id = Astro.params.id ?? "";
+const shared = await sharedBook(id);
+Astro.response.status = shareStatus(shared);
+sharePageHeaders(Astro.response.headers, shared);
+---
+
+<BookSharePage language="de" id={id} shared={shared} />

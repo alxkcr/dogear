@@ -1,0 +1,44 @@
+---
+import { copy } from "../../i18n/copy";
+import type { Language } from "../../i18n/language";
+import StoreLinks from "../StoreLinks.astro";
+
+interface Props {
+  language: Language;
+  appPath: string;
+}
+
+const { language, appPath } = Astro.props;
+const text = copy[language].share;
+---
+
+<div class="open-in-app">
+  <a class="open" href={`dogear:/${appPath}`}>{text.openInApp}</a>
+  <p>{text.noApp}</p>
+  <StoreLinks language={language} />
+</div>
+
+<style>
+  .open-in-app {
+    margin-top: var(--space-lg);
+  }
+
+  .open {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--size-control);
+    padding: var(--space-xs) var(--space-lg);
+    border-radius: var(--radius-control);
+    background: var(--color-fill-accent);
+    color: var(--color-onFill-accent);
+    text-decoration: none;
+    font-size: var(--type-label-size);
+    line-height: var(--type-label-line-height);
+    font-weight: var(--type-label-weight);
+  }
+
+  p {
+    margin-top: var(--space-lg);
+    color: var(--color-text-secondary);
+  }
+</style>

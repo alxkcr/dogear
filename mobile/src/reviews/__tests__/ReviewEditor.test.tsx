@@ -7,7 +7,7 @@ import { server } from "../../../test/server";
 import { API, DUNE_ID, adasReview, dune, bensReview, problem, reader, serveDune, signInAs } from "../../../test/reviews";
 
 async function openEditor(button = "Write a review") {
-  await renderAt(`/book/${DUNE_ID}`);
+  await renderAt(`/books/${DUNE_ID}`);
   await fireEvent.press(await screen.findByRole("button", { name: button }));
 }
 
@@ -78,7 +78,7 @@ describe("writing a review", () => {
         HttpResponse.json({ ...dune, averageRating: 4, reviewCount: 1 + sent.length }),
       ),
     );
-    await renderAt("/book/OL893415W");
+    await renderAt("/books/OL893415W");
     expect(await screen.findByText("1 review")).toBeOnTheScreen();
     await fireEvent.press(await screen.findByRole("button", { name: "Write a review" }));
 

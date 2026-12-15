@@ -78,7 +78,7 @@ describe("favorite genres after sign-up", () => {
         return HttpResponse.json({ status: "WANT_TO_READ", book: dune }, { status: 201 });
       }),
     );
-    await renderAt(`/book/${DUNE_ID}`);
+    await renderAt(`/books/${DUNE_ID}`);
     await fireEvent.press(await screen.findByRole("button", { name: "Want to read" }));
     await fireEvent.press(await screen.findByRole("button", { name: "Create account" }));
     await createAccount();
@@ -99,7 +99,7 @@ describe("favorite genres after sign-up", () => {
       http.get(`${API}/me/shelf/${DUNE_ID}`, () => HttpResponse.json({}, { status: 404 })),
       http.post(`${API}/me/shelf`, () => HttpResponse.json({ status: "WANT_TO_READ", book: dune }, { status: 201 })),
     );
-    await renderAt(`/book/${DUNE_ID}`);
+    await renderAt(`/books/${DUNE_ID}`);
     await fireEvent.press(await screen.findByRole("button", { name: "Want to read" }));
     await fireEvent.press(await screen.findByRole("button", { name: "Create account" }));
     await createAccount();

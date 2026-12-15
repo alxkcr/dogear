@@ -42,6 +42,10 @@ Verification emails link to `/verify-email?token=…` and reset emails to `/rese
 
 The verification form is only accepted from the site's own origin. In production the reverse proxy must pass the `Host` header and `X-Forwarded-Proto: https`, or the site refuses the form with 403.
 
+## Share links
+
+The app shares books as `/books/{id}` and public profiles as `/u/{userId}`. With the app installed, the association files let these links open the app. Without it, the pages show the book (cover, title, authors, rating, description) or the profile (shelves, books read each year) with Open Graph and Twitter card tags, so messengers preview the cover. "Open in Dogear" uses the app's `dogear://` scheme, because a link to the same site does not open the app from the browser; the store links below it cover readers without the app. German readers are redirected to `/de/…`. Found pages are cacheable for five minutes; unknown books and private or unknown profiles return 404.
+
 ## Check and test
 
 ```sh
@@ -65,10 +69,10 @@ docker run --rm -p 4321:4321 -e DOGEAR_API_URL=http://host.docker.internal:8080 
 
 | Path | What |
 |---|---|
-| `src/pages/` | Routes: landing, `impressum` and `privacy` in English, the same under `de/` in German |
-| `src/components/`, `src/layouts/` | Landing page, legal pages, header, footer and the shared page shell |
+| `src/pages/` | Routes: landing, `impressum`, `privacy`, `verify-email` and the share pages `books/[id]` and `u/[id]` in English, the same under `de/` in German |
+| `src/components/`, `src/layouts/` | Landing page, legal pages, verification page, share pages (`share/`), store links, header, footer and the shared page shell |
 | `src/i18n/` | English and German copy, language detection |
-| `src/lib/` | API reads and environment configuration |
+| `src/lib/` | API reads (landing covers, verification, share pages), app-link association files and environment configuration |
 | `src/middleware.ts` | Language redirect and the remembered choice |
 | `public/` | Favicon and Open Graph images |
 | `test/` | Page tests and the fake API harness |

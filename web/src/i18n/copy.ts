@@ -27,6 +27,27 @@ interface Copy {
     invalid: { heading: string; body: string };
     unavailable: { heading: string; body: string; action: string };
   };
+  share: {
+    openInApp: string;
+    noApp: string;
+    coverAlt: (title: string) => string;
+    byline: (title: string, authors: string) => string;
+    rating: (rating: string, count: number) => string;
+    noReviews: string;
+    firstPublished: (year: number) => string;
+    bookNotFound: { title: string; heading: string; body: string };
+    bookUnavailable: { title: string; heading: string; body: string };
+    profileTitle: (name: string) => string;
+    profileDescription: (name: string) => string;
+    readingNow: (titles: string) => string;
+    booksReadIn: (count: number, year: number) => string;
+    yearCount: (count: number, year: number) => string;
+    yearsHeading: string;
+    shelves: Record<"WANT_TO_READ" | "READING" | "READ" | "DID_NOT_FINISH", string>;
+    emptyShelves: string;
+    profileNotFound: { title: string; heading: string; body: string };
+    profileUnavailable: { title: string; heading: string; body: string };
+  };
   resetPassword: {
     title: string;
     description: string;
@@ -110,6 +131,43 @@ const en: Copy = {
       heading: "Couldn’t confirm your email",
       body: "Dogear can’t be reached right now. Your link still works: try again in a moment.",
       action: "Try again",
+    },
+  },
+  share: {
+    openInApp: "Open in Dogear",
+    noApp: "Don’t have Dogear yet? Get the app:",
+    coverAlt: (title) => `Cover of ${title}`,
+    byline: (title, authors) => (authors ? `${title} by ${authors}` : title),
+    rating: (rating, count) => `Rated ${rating} from ${count} ${count === 1 ? "review" : "reviews"}`,
+    noReviews: "No reviews yet",
+    firstPublished: (year) => `First published ${year}`,
+    bookNotFound: {
+      title: "Book not found · Dogear",
+      heading: "Couldn’t find this book",
+      body: "The link may be incomplete. Search for the book by title in the Dogear app.",
+    },
+    bookUnavailable: {
+      title: "Couldn’t load this book · Dogear",
+      heading: "Couldn’t load this book",
+      body: "Dogear can’t be reached right now. The link still works: try again in a moment.",
+    },
+    profileTitle: (name) => `${name}’s shelves on Dogear`,
+    profileDescription: (name) => `The books ${name} wants to read, is reading and has read.`,
+    readingNow: (titles) => `Reading ${titles}.`,
+    booksReadIn: (count, year) => `${count} ${count === 1 ? "book" : "books"} read in ${year}.`,
+    yearCount: (count, year) => `${year}: ${count} ${count === 1 ? "book" : "books"} read`,
+    yearsHeading: "Books read each year",
+    shelves: { WANT_TO_READ: "Want to read", READING: "Reading", READ: "Read", DID_NOT_FINISH: "Didn’t finish" },
+    emptyShelves: "No books on these shelves yet.",
+    profileNotFound: {
+      title: "Profile not public · Dogear",
+      heading: "This profile isn’t public",
+      body: "Its owner keeps their shelves private, or the link is incomplete.",
+    },
+    profileUnavailable: {
+      title: "Couldn’t load this profile · Dogear",
+      heading: "Couldn’t load this profile",
+      body: "Dogear can’t be reached right now. The link still works: try again in a moment.",
     },
   },
   resetPassword: {
@@ -198,6 +256,43 @@ const de: Copy = {
       heading: "E-Mail-Adresse konnte nicht bestätigt werden",
       body: "Dogear ist gerade nicht erreichbar. Dein Link gilt weiter: Versuch es gleich noch einmal.",
       action: "Noch einmal versuchen",
+    },
+  },
+  share: {
+    openInApp: "In Dogear öffnen",
+    noApp: "Noch kein Dogear? Hol dir die App:",
+    coverAlt: (title) => `Cover von ${title}`,
+    byline: (title, authors) => (authors ? `${title} von ${authors}` : title),
+    rating: (rating, count) => `Bewertet mit ${rating} aus ${count} ${count === 1 ? "Rezension" : "Rezensionen"}`,
+    noReviews: "Noch keine Rezensionen",
+    firstPublished: (year) => `Erstmals erschienen ${year}`,
+    bookNotFound: {
+      title: "Buch nicht gefunden · Dogear",
+      heading: "Buch nicht gefunden",
+      body: "Der Link ist vielleicht unvollständig. Such in der Dogear-App nach dem Titel.",
+    },
+    bookUnavailable: {
+      title: "Buch konnte nicht geladen werden · Dogear",
+      heading: "Buch konnte nicht geladen werden",
+      body: "Dogear ist gerade nicht erreichbar. Der Link funktioniert weiter: Versuch es gleich noch einmal.",
+    },
+    profileTitle: (name) => `${name}${/[sßxz]$/i.test(name) ? "’" : "s"} Regal auf Dogear`,
+    profileDescription: (name) => `Die Bücher, die ${name} lesen will, gerade liest und gelesen hat.`,
+    readingNow: (titles) => `Liest gerade ${titles}.`,
+    booksReadIn: (count, year) => `${year}: ${count} ${count === 1 ? "Buch" : "Bücher"} gelesen.`,
+    yearCount: (count, year) => `${year}: ${count} ${count === 1 ? "Buch" : "Bücher"} gelesen`,
+    yearsHeading: "Gelesene Bücher pro Jahr",
+    shelves: { WANT_TO_READ: "Will ich lesen", READING: "Lese ich gerade", READ: "Gelesen", DID_NOT_FINISH: "Abgebrochen" },
+    emptyShelves: "Noch keine Bücher im Regal.",
+    profileNotFound: {
+      title: "Profil nicht öffentlich · Dogear",
+      heading: "Dieses Profil ist nicht öffentlich",
+      body: "Das Regal ist privat, oder der Link ist unvollständig.",
+    },
+    profileUnavailable: {
+      title: "Profil konnte nicht geladen werden · Dogear",
+      heading: "Profil konnte nicht geladen werden",
+      body: "Dogear ist gerade nicht erreichbar. Der Link funktioniert weiter: Versuch es gleich noch einmal.",
     },
   },
   resetPassword: {

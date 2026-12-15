@@ -849,6 +849,10 @@
             },
             "type": "array"
           },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
           "visibility": {
             "enum": [
               "PRIVATE",

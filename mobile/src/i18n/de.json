@@ -411,5 +411,20 @@
     "logOut": "Abmelden",
     "loading": "Dein Profil wird geladen",
     "error": "Dein Profil konnte nicht geladen werden."
+  },
+  "share": {
+    "book": "Buch teilen",
+    "profile": "Profil teilen"
+  },
+  "publicProfile": {
+    "view": "Öffentliches Profil ansehen",
+    "loading": "Profil wird geladen",
+    "notFoundTitle": "Dieses Profil ist nicht öffentlich",
+    "notFoundBody": "Das Regal ist privat, oder der Link ist unvollständig.",
+    "errorTitle": "Profil konnte nicht geladen werden",
+    "errorBody": "Prüf deine Verbindung und versuch es noch einmal.",
+    "yearCount_one": "{{year}}: {{count}} Buch gelesen",
+    "yearCount_other": "{{year}}: {{count}} Bücher gelesen",
+    "empty": "Noch keine Bücher im Regal."
   }
 }
