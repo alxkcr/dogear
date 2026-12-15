@@ -24,7 +24,7 @@ const fonts = {
 };
 
 const DETAIL_ROUTES = [
-  "book/[id]",
+  "books/[id]",
   "author/[id]",
   "genre/[genre]",
   "review/[bookId]",

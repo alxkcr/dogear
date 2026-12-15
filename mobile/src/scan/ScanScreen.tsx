@@ -112,7 +112,7 @@ function Lookup({ isbn, onScanAgain }: { isbn: string; onScanAgain: () => void }
 
   useEffect(() => {
     if (lookup.data) {
-      router.replace({ pathname: "/book/[id]", params: { id: lookup.data } });
+      router.replace({ pathname: "/books/[id]", params: { id: lookup.data } });
     }
   }, [lookup.data, router]);
 

@@ -48,7 +48,7 @@ describe("sign-in prompt", () => {
           : HttpResponse.json({ type: "https://api.usedogear.com/problems/invalid-credentials" }, { status: 401 });
       }),
     );
-    await renderAt(`/book/${DUNE_ID}`);
+    await renderAt(`/books/${DUNE_ID}`);
 
     await fireEvent.press(await screen.findByRole("button", { name: "Want to read" }));
 
