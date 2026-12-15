@@ -4,6 +4,8 @@ import { useTranslation } from "react-i18next";
 import { ActivityIndicator, View } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { Reviews } from "../reviews/Reviews";
+import { bookLink } from "../share/links";
+import { ShareButton } from "../share/ShareButton";
 import { ShelveButton } from "../shelf/ShelveButton";
 import { Button } from "../ui/Button";
 import { Cover } from "../ui/Cover";
@@ -87,6 +89,11 @@ function BookPage({ book }: { book: BookDetails }) {
         </View>
         <Rating rating={book.averageRating} reviewCount={book.reviewCount ?? 0} />
         {book.id ? <ShelveButton bookId={book.id} title={title} /> : null}
+        {book.id ? (
+          <View style={styles.share}>
+            <ShareButton label={t("share.book")} url={bookLink(book.id)} />
+          </View>
+        ) : null}
       </View>
 
       {book.description ? <Text>{book.description}</Text> : null}
@@ -245,6 +252,9 @@ const styles = StyleSheet.create((theme) => ({
   },
   headline: {
     gap: theme.space.xxs,
+  },
+  share: {
+    alignItems: "flex-start",
   },
   authors: {
     flexDirection: "row",

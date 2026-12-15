@@ -8,6 +8,7 @@ import DiscoverRoute from "../src/app/(tabs)/discover";
 import ProfileRoute from "../src/app/(tabs)/profile";
 import SearchRoute from "../src/app/(tabs)/search";
 import ShelfRoute from "../src/app/(tabs)/shelf";
+import PublicProfileRoute from "../src/app/u/[id]";
 import AuthorRoute from "../src/app/author/[id]";
 import BookRoute from "../src/app/books/[id]";
 import FavoriteGenresRoute from "../src/app/favorite-genres";
@@ -43,6 +44,7 @@ const routes = getMockContext({
   _layout: () => <Stack screenOptions={{ headerShown: false }} />,
   search: SearchRoute,
   "books/[id]": BookRoute,
+  "u/[id]": PublicProfileRoute,
   "author/[id]": AuthorRoute,
   "genre/[genre]": GenreRoute,
   scan: ScanRoute,

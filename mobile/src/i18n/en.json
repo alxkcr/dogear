@@ -396,5 +396,20 @@
     "logOut": "Log out",
     "loading": "Loading your profile",
     "error": "Couldn’t load your profile."
+  },
+  "share": {
+    "book": "Share book",
+    "profile": "Share profile"
+  },
+  "publicProfile": {
+    "view": "View public profile",
+    "loading": "Loading the profile",
+    "notFoundTitle": "This profile isn’t public",
+    "notFoundBody": "Its owner keeps their shelves private, or the link is incomplete.",
+    "errorTitle": "Couldn’t load this profile",
+    "errorBody": "Check your connection and try again.",
+    "yearCount_one": "{{year}}: {{count}} book read",
+    "yearCount_other": "{{year}}: {{count}} books read",
+    "empty": "No books on these shelves yet."
   }
 }
