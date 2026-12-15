@@ -3,7 +3,8 @@ import Base from "../layouts/Base.astro";
 import { copy } from "../i18n/copy";
 import { homePaths, type Language } from "../i18n/language";
 import { landingCovers } from "../lib/api";
-import { repositoryUrl, storeUrls } from "../lib/config";
+import { repositoryUrl } from "../lib/config";
+import StoreLinks from "./StoreLinks.astro";
 
 interface Props {
   language: Language;
@@ -11,7 +12,6 @@ interface Props {
 
 const { language } = Astro.props;
 const text = copy[language];
-const stores = storeUrls();
 const covers = await landingCovers();
 ---
 
@@ -27,14 +27,7 @@ const covers = await landingCovers();
     <div class="pitch">
       <h1 id="headline">{text.headline}</h1>
       <p class="lead">{text.lead}</p>
-      <ul class="stores" aria-label={text.storesLabel}>
-        <li>
-          <a class="store" href={stores.appStore}><small>{text.appStore.prefix}</small> {text.appStore.name}</a>
-        </li>
-        <li>
-          <a class="store" href={stores.playStore}><small>{text.playStore.prefix}</small> {text.playStore.name}</a>
-        </li>
-      </ul>
+      <StoreLinks language={language} />
     </div>
     {
       covers.length > 0 && (
@@ -122,36 +115,6 @@ const covers = await landingCovers();
     max-width: var(--measure-max);
     margin-top: var(--space-md);
     color: var(--color-text-secondary);
-  }
-
-  .stores {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-sm);
-    margin-top: var(--space-lg);
-    padding: 0;
-    list-style: none;
-  }
-
-  .store {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    min-height: var(--size-control);
-    padding: var(--space-xs) var(--space-md);
-    border-radius: var(--radius-control);
-    background: var(--color-fill-inverse);
-    color: var(--color-onFill-inverse);
-    text-decoration: none;
-    font-size: var(--type-label-size);
-    line-height: var(--type-label-line-height);
-    font-weight: var(--type-label-weight);
-  }
-
-  .store small {
-    font-size: var(--type-caption-size);
-    line-height: var(--type-caption-line-height);
-    font-weight: var(--type-body-weight);
   }
 
   .covers ul {

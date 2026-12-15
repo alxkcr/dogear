@@ -34,6 +34,14 @@ export function verifyEmailPaths(): Record<Language, string> {
   return { en: verifyEmailPath("en"), de: verifyEmailPath("de") };
 }
 
+export function resetPasswordPath(language: Language) {
+  return language === "en" ? "/reset-password" : `/${language}/reset-password`;
+}
+
+export function resetPasswordPaths(): Record<Language, string> {
+  return { en: resetPasswordPath("en"), de: resetPasswordPath("de") };
+}
+
 export function preferredLanguage(acceptLanguage: string | null): Language {
   const ranked = (acceptLanguage ?? "")
     .split(",")
