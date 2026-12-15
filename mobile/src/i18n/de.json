@@ -15,7 +15,35 @@
   "reading": {
     "emptyTitle": "Gerade liest du nichts",
     "emptyBody": "Bücher, die du anfängst, stehen hier mit der Seite, bis zu der du gekommen bist.",
-    "searchBooks": "Bücher suchen"
+    "searchBooks": "Bücher suchen",
+    "seeRecommendations": "Empfehlungen ansehen",
+    "loading": "Deine aktuellen Bücher werden geladen",
+    "errorTitle": "Deine aktuellen Bücher konnten nicht geladen werden",
+    "errorBody": "Prüf deine Verbindung und versuch es noch einmal.",
+    "progress": "Seite {{page}} von {{total}} · {{percent}}",
+    "progressLabel": "Seite {{page}} von {{total}}, {{percent}}",
+    "row": "Fortschritt bei {{title}} eintragen, {{details}}",
+    "lastRead": {
+      "justNow": "Gerade eben gelesen",
+      "minutes_one": "Zuletzt gelesen vor {{count}} Minute",
+      "minutes_other": "Zuletzt gelesen vor {{count}} Minuten",
+      "hours_one": "Zuletzt gelesen vor {{count}} Stunde",
+      "hours_other": "Zuletzt gelesen vor {{count}} Stunden",
+      "yesterday": "Zuletzt gelesen gestern",
+      "days_one": "Zuletzt gelesen vor {{count}} Tag",
+      "days_other": "Zuletzt gelesen vor {{count}} Tagen",
+      "date": "Zuletzt gelesen am {{date}}"
+    },
+    "page": "Bis zu Seite",
+    "pageHint": "Von {{total}} Seiten.",
+    "pageError": "Gib eine Seite von 0 bis {{total}} ein.",
+    "savePage": "Seite speichern",
+    "finish": "Buch beenden",
+    "openBook": "Buchseite öffnen",
+    "close": "Schließen",
+    "saved": "Seite {{page}} von „{{title}}“ gespeichert.",
+    "finished": "„{{title}}“ ausgelesen. Es steht jetzt unter „Gelesen“ in deinem Regal.",
+    "saveError": "Das hat nicht geklappt. Prüf deine Verbindung und versuch es noch einmal."
   },
   "shelf": {
     "emptyTitle": "Dein Regal ist leer",
@@ -395,6 +423,8 @@
     "shelfGuestBody": "Melde dich an, um die Bücher zu sammeln, die du lesen willst, gerade liest und ausgelesen hast.",
     "logOut": "Abmelden",
     "loading": "Dein Profil wird geladen",
-    "error": "Dein Profil konnte nicht geladen werden."
+    "error": "Dein Profil konnte nicht geladen werden.",
+    "readingGuestTitle": "Halte deine Seiten fest",
+    "readingGuestBody": "Melde dich an, um deine aktuellen Bücher zu sehen und die Seite zu speichern, bis zu der du gekommen bist."
   }
 }

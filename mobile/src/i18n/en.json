@@ -15,7 +15,35 @@
   "reading": {
     "emptyTitle": "Nothing on the go",
     "emptyBody": "Books you start show up here with the page you reached.",
-    "searchBooks": "Search books"
+    "searchBooks": "Search books",
+    "seeRecommendations": "See recommendations",
+    "loading": "Loading the books you’re reading",
+    "errorTitle": "Couldn’t load the books you’re reading",
+    "errorBody": "Check your connection and try again.",
+    "progress": "Page {{page}} of {{total}} · {{percent}}",
+    "progressLabel": "page {{page}} of {{total}}, {{percent}}",
+    "row": "Update progress of {{title}}, {{details}}",
+    "lastRead": {
+      "justNow": "Last read just now",
+      "minutes_one": "Last read {{count}} minute ago",
+      "minutes_other": "Last read {{count}} minutes ago",
+      "hours_one": "Last read {{count}} hour ago",
+      "hours_other": "Last read {{count}} hours ago",
+      "yesterday": "Last read yesterday",
+      "days_one": "Last read {{count}} day ago",
+      "days_other": "Last read {{count}} days ago",
+      "date": "Last read on {{date}}"
+    },
+    "page": "Page you reached",
+    "pageHint": "Out of {{total}} pages.",
+    "pageError": "Enter a page from 0 to {{total}}.",
+    "savePage": "Save page",
+    "finish": "Finish book",
+    "openBook": "Open book page",
+    "close": "Close",
+    "saved": "Saved page {{page}} of “{{title}}”.",
+    "finished": "Finished “{{title}}”. It’s on your shelf under “Read”.",
+    "saveError": "Couldn’t save that. Check your connection and try again."
   },
   "shelf": {
     "emptyTitle": "Your shelf is empty",
@@ -395,6 +423,8 @@
     "shelfGuestBody": "Log in to collect the books you want to read, are reading and have finished.",
     "logOut": "Log out",
     "loading": "Loading your profile",
-    "error": "Couldn’t load your profile."
+    "error": "Couldn’t load your profile.",
+    "readingGuestTitle": "Track your pages",
+    "readingGuestBody": "Log in to see the books you’re reading and save the page you reached."
   }
 }

@@ -6,14 +6,14 @@ import { Screen } from "../ui/Screen";
 import { StateMessage } from "../ui/StateMessage";
 
 type Props = {
-  tab: "shelf" | "profile";
+  tab: "reading" | "shelf" | "profile";
   footer?: ReactNode;
 };
 
 export function SignInInvite({ tab, footer }: Props) {
   const { t } = useTranslation();
   const router = useRouter();
-  const copy = tab === "shelf" ? "shelfGuest" : "guest";
+  const copy = tab === "profile" ? "guest" : (`${tab}Guest` as const);
   return (
     <Screen title={t(`tabs.${tab}`)}>
       <StateMessage
