@@ -24,10 +24,20 @@ export class ProviderFailure extends Error {
   }
 }
 
+export type ProviderCredential =
+  | { provider: "google"; body: { idToken: string } }
+  | { provider: "apple"; body: AppleCredential };
+
+export const PROVIDERS: readonly Provider[] = ["apple", "google"];
+
 const PROVIDER_NAMES: Record<Provider, string> = { google: "Google", apple: "Apple" };
 
 export function providerName(provider: Provider) {
   return PROVIDER_NAMES[provider];
+}
+
+export function providerOf(identity: { provider?: "GOOGLE" | "APPLE" }): Provider {
+  return identity.provider === "APPLE" ? "apple" : "google";
 }
 
 const NONCE_BYTES = 32;
@@ -45,7 +55,7 @@ function configureGoogle() {
   }
 }
 
-export async function googleIdToken(): Promise<string | null> {
+async function googleIdToken(): Promise<string | null> {
   configureGoogle();
   try {
     if (Platform.OS === "android") {
@@ -77,7 +87,7 @@ function hex(bytes: Uint8Array) {
   return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
-export async function appleCredential(): Promise<AppleCredential | null> {
+async function appleCredential(): Promise<AppleCredential | null> {
   const nonce = hex(getRandomBytes(NONCE_BYTES));
   try {
     const credential = await AppleAuthentication.signInAsync({
@@ -100,4 +110,13 @@ export async function appleCredential(): Promise<AppleCredential | null> {
     }
     throw new ProviderFailure("apple", error);
   }
+}
+
+export async function providerCredential(provider: Provider): Promise<ProviderCredential | null> {
+  if (provider === "google") {
+    const idToken = await googleIdToken();
+    return idToken ? { provider, body: { idToken } } : null;
+  }
+  const body = await appleCredential();
+  return body ? { provider, body } : null;
 }

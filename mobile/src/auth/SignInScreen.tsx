@@ -11,7 +11,8 @@ import { Text } from "../ui/Text";
 import { TextField } from "../ui/TextField";
 import { continueWith, logIn, signUp } from "./account";
 import { emailProblem, fieldText, formText, problemFromError, type Field } from "./problems";
-import { ProviderButtons, useProviders } from "./ProviderButtons";
+import { ProviderButtons } from "./ProviderButtons";
+import { useProviders } from "./useProviders";
 import type { Provider } from "./providers";
 import { dropPendingAction, takePendingAction, type SignInReason } from "./useRequireSignIn";
 

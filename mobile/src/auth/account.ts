@@ -2,7 +2,7 @@ import type { components } from "@dogear/api-client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../api";
 import { ProblemError, problemFromResponse } from "./problems";
-import { appleCredential, googleIdToken, type Provider } from "./providers";
+import { providerCredential, type Provider } from "./providers";
 import { session } from "./session";
 import { useSessionStatus } from "./SessionProvider";
 
@@ -37,20 +37,16 @@ export async function signUp(displayName: string, email: string, password: strin
 
 export type ProviderSignIn = "cancelled" | "signedIn" | "newReader";
 
-async function providerTokens(provider: Provider) {
-  if (provider === "google") {
-    const idToken = await googleIdToken();
-    return idToken ? accepted(await api.POST("/api/v1/auth/oauth/google", { body: { idToken } })) : null;
-  }
-  const credential = await appleCredential();
-  return credential ? accepted(await api.POST("/api/v1/auth/oauth/apple", { body: credential })) : null;
-}
-
 export async function continueWith(provider: Provider): Promise<ProviderSignIn> {
-  const tokens = await providerTokens(provider);
-  if (!tokens) {
+  const credential = await providerCredential(provider);
+  if (!credential) {
     return "cancelled";
   }
+  const tokens = accepted(
+    await (credential.provider === "google"
+      ? api.POST("/api/v1/auth/oauth/google", { body: credential.body })
+      : api.POST("/api/v1/auth/oauth/apple", { body: credential.body })),
+  );
   await session.signIn(tokens);
   const profile = await api.GET("/api/v1/me").catch(() => undefined);
   return profile?.data?.favoriteGenres?.length === 0 ? "newReader" : "signedIn";
@@ -136,12 +132,15 @@ export function useIdentities() {
 }
 
 export async function linkIdentity(provider: Provider): Promise<Identity | null> {
-  if (provider === "google") {
-    const idToken = await googleIdToken();
-    return idToken ? accepted(await api.POST("/api/v1/me/identities/google", { body: { idToken } })) : null;
+  const credential = await providerCredential(provider);
+  if (!credential) {
+    return null;
   }
-  const credential = await appleCredential();
-  return credential ? accepted(await api.POST("/api/v1/me/identities/apple", { body: credential })) : null;
+  return accepted(
+    await (credential.provider === "google"
+      ? api.POST("/api/v1/me/identities/google", { body: credential.body })
+      : api.POST("/api/v1/me/identities/apple", { body: credential.body })),
+  );
 }
 
 export async function unlinkIdentity(id: string) {
