@@ -18,6 +18,7 @@ import ForgotPasswordRoute from "../src/app/forgot-password";
 import GenreRoute from "../src/app/genre/[genre]";
 import LicensesRoute from "../src/app/licenses";
 import ReportReviewRoute from "../src/app/report-review";
+import ResetPasswordRoute from "../src/app/reset-password";
 import ReviewRoute from "../src/app/review/[bookId]";
 import ScanRoute from "../src/app/scan";
 import SignInRoute from "../src/app/sign-in";
@@ -59,6 +60,7 @@ const routes = getMockContext({
   "delete-account": DeleteAccountRoute,
   licenses: LicensesRoute,
   "verify-email": VerifyEmailRoute,
+  "reset-password": ResetPasswordRoute,
 });
 
 export function renderAt(initialUrl: string) {
