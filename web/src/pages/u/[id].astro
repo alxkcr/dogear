@@ -1,0 +1,11 @@
+---
+import ProfileSharePage from "../../components/share/ProfileSharePage.astro";
+import { sharedProfile, sharePageHeaders, shareStatus } from "../../lib/sharePages";
+
+const id = Astro.params.id ?? "";
+const shared = await sharedProfile(id);
+Astro.response.status = shareStatus(shared);
+sharePageHeaders(Astro.response.headers, shared);
+---
+
+<ProfileSharePage language="en" id={id} shared={shared} />

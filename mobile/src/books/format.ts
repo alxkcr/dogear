@@ -23,8 +23,8 @@ export function languageName(code: string | undefined, t: TFunction) {
 
 export function bookHref(book: { id?: string; openLibraryKey?: string }) {
   if (book.id) {
-    return `/book/${book.id}` as const;
+    return `/books/${book.id}` as const;
   }
   const workId = book.openLibraryKey?.split("/").pop();
-  return workId ? (`/book/${workId}` as const) : undefined;
+  return workId ? (`/books/${workId}` as const) : undefined;
 }

@@ -46,7 +46,7 @@ function serveDune() {
 describe("BookScreen", () => {
   it("shows the book with its authors, genres, subjects, rating and editions", async () => {
     serveDune();
-    await renderAt(`/book/${DUNE_ID}`);
+    await renderAt(`/books/${DUNE_ID}`);
 
     expect(await screen.findByRole("header", { name: "Dune" })).toBeOnTheScreen();
     expect(screen.getByRole("link", { name: "Frank Herbert" })).toBeOnTheScreen();
@@ -68,7 +68,7 @@ describe("BookScreen", () => {
         return HttpResponse.json(dune);
       }),
     );
-    await renderAt("/book/OL893415W");
+    await renderAt("/books/OL893415W");
 
     expect(await screen.findByRole("header", { name: "Dune" })).toBeOnTheScreen();
     expect(imported).toEqual(["OL893415W"]);
@@ -77,7 +77,7 @@ describe("BookScreen", () => {
 
   it("says when a book doesn't exist and offers search", async () => {
     server.use(http.get(`${API}/books/:id`, () => new HttpResponse(null, { status: 404 })));
-    await renderAt(`/book/${DUNE_ID}`);
+    await renderAt(`/books/${DUNE_ID}`);
 
     expect(await screen.findByText("Couldn’t find this book")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Search books" })).toBeOnTheScreen();
@@ -91,7 +91,7 @@ describe("BookScreen", () => {
         fail ? new HttpResponse(null, { status: 503 }) : HttpResponse.json(dune),
       ),
     );
-    await renderAt(`/book/${DUNE_ID}`);
+    await renderAt(`/books/${DUNE_ID}`);
     expect(await screen.findByText("Couldn’t load this book")).toBeOnTheScreen();
 
     fail = false;
@@ -105,7 +105,7 @@ describe("BookScreen", () => {
       http.get(`${API}/books/${DUNE_ID}`, () => HttpResponse.json({ ...dune, averageRating: undefined, reviewCount: 0 })),
       http.get(`${API}/books/${DUNE_ID}/editions`, () => HttpResponse.json(editions)),
     );
-    await renderAt(`/book/${DUNE_ID}`);
+    await renderAt(`/books/${DUNE_ID}`);
 
     expect(await screen.findByText("No reviews yet")).toBeOnTheScreen();
   });
@@ -122,7 +122,7 @@ describe("BookScreen", () => {
         return HttpResponse.json(editions);
       }),
     );
-    await renderAt(`/book/${DUNE_ID}`);
+    await renderAt(`/books/${DUNE_ID}`);
     await screen.findByRole("header", { name: "Dune" });
     expect(screen.queryByLabelText("Loading editions")).not.toBeOnTheScreen();
 
@@ -138,7 +138,7 @@ describe("BookScreen", () => {
       ),
       http.get(`${API}/books/${DUNE_ID}/editions`, () => HttpResponse.json(editions)),
     );
-    await renderAt(`/book/${DUNE_ID}`);
+    await renderAt(`/books/${DUNE_ID}`);
 
     expect(await screen.findByRole("link", { name: "Frank Herbert" })).toBeOnTheScreen();
     expect(screen.getByText("Brian Herbert")).toBeOnTheScreen();
@@ -147,7 +147,7 @@ describe("BookScreen", () => {
 
   it("shows the large cover and falls back to the placeholder when it fails to load", async () => {
     serveDune();
-    await renderAt(`/book/${DUNE_ID}`);
+    await renderAt(`/books/${DUNE_ID}`);
     await screen.findByRole("header", { name: "Dune" });
 
     const image = screen.getByTestId("cover-image", { includeHiddenElements: true });
@@ -164,7 +164,7 @@ describe("BookScreen", () => {
       http.get(`${API}/books/${DUNE_ID}`, () => HttpResponse.json({ ...dune, cover: undefined })),
       http.get(`${API}/books/${DUNE_ID}/editions`, () => HttpResponse.json(editions)),
     );
-    await renderAt(`/book/${DUNE_ID}`);
+    await renderAt(`/books/${DUNE_ID}`);
     await screen.findByRole("header", { name: "Dune" });
 
     expect(screen.queryByTestId("cover-image", { includeHiddenElements: true })).toBeNull();
@@ -183,7 +183,7 @@ describe("BookScreen", () => {
         });
       }),
     );
-    await renderAt(`/book/${DUNE_ID}`);
+    await renderAt(`/books/${DUNE_ID}`);
     await screen.findByText("Ace Books, 1990");
 
     await fireEvent.press(screen.getByRole("button", { name: "Show more editions" }));
@@ -197,7 +197,7 @@ describe("BookScreen", () => {
       await i18n.changeLanguage("de");
     });
     serveDune();
-    await renderAt(`/book/${DUNE_ID}`);
+    await renderAt(`/books/${DUNE_ID}`);
 
     expect(await screen.findByText("Erstmals erschienen 1965")).toBeOnTheScreen();
     expect(screen.getByLabelText("Bewertet mit 4,3 aus 12 Rezensionen")).toBeOnTheScreen();

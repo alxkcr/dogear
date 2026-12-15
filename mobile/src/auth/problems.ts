@@ -52,12 +52,17 @@ const PROVIDER_PROBLEMS: Record<string, ProviderMessage | undefined> = {
 };
 
 const EMAIL = /^[^\s@]+@[^\s@]+$/;
+const MIN_PASSWORD_LENGTH = 12;
 
 export function emailProblem(email: string): FieldMessage | undefined {
   if (!email) {
     return "emailRequired";
   }
   return EMAIL.test(email) ? undefined : "emailInvalid";
+}
+
+export function newPasswordProblem(password: string): FieldMessage | undefined {
+  return [...password].length < MIN_PASSWORD_LENGTH ? "passwordTooShort" : undefined;
 }
 
 export class ProblemError extends Error {

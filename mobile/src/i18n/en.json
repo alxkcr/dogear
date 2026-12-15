@@ -3,7 +3,8 @@
     "retry": "Try again",
     "searchBooks": "Search books",
     "loadingBooks": "Loading books",
-    "loadMoreError": "Couldn’t load more books."
+    "loadMoreError": "Couldn’t load more books.",
+    "openProfile": "Open profile"
   },
   "tabs": {
     "reading": "Reading",
@@ -15,7 +16,35 @@
   "reading": {
     "emptyTitle": "Nothing on the go",
     "emptyBody": "Books you start show up here with the page you reached.",
-    "searchBooks": "Search books"
+    "searchBooks": "Search books",
+    "seeRecommendations": "See recommendations",
+    "loading": "Loading the books you’re reading",
+    "errorTitle": "Couldn’t load the books you’re reading",
+    "errorBody": "Check your connection and try again.",
+    "progress": "Page {{page}} of {{total}} · {{percent}}",
+    "progressLabel": "page {{page}} of {{total}}, {{percent}}",
+    "row": "Update progress of {{title}}, {{details}}",
+    "lastRead": {
+      "justNow": "Last read just now",
+      "minutes_one": "Last read {{count}} minute ago",
+      "minutes_other": "Last read {{count}} minutes ago",
+      "hours_one": "Last read {{count}} hour ago",
+      "hours_other": "Last read {{count}} hours ago",
+      "yesterday": "Last read yesterday",
+      "days_one": "Last read {{count}} day ago",
+      "days_other": "Last read {{count}} days ago",
+      "date": "Last read on {{date}}"
+    },
+    "page": "Page you reached",
+    "pageHint": "Out of {{total}} pages.",
+    "pageError": "Enter a page from 0 to {{total}}.",
+    "savePage": "Save page",
+    "finish": "Finish book",
+    "openBook": "Open book page",
+    "close": "Close",
+    "saved": "Saved page {{page}} of “{{title}}”.",
+    "finished": "Finished “{{title}}”. It’s on your shelf under “Read”.",
+    "saveError": "Couldn’t save that. Check your connection and try again."
   },
   "shelf": {
     "emptyTitle": "Your shelf is empty",
@@ -399,8 +428,22 @@
       "alreadyConfirmed": "It has expired or was already used. {{email}} is already confirmed.",
       "signedOut": "It has expired or was already used. Log in to send a new one from your profile."
     },
-    "error": "Couldn’t confirm your email",
-    "openProfile": "Open profile"
+    "error": "Couldn’t confirm your email"
+  },
+  "resetPassword": {
+    "title": "Choose a new password",
+    "body": "Enter your account’s email and a new password. Dogear then logs you in on this device.",
+    "save": "Save new password",
+    "saved": {
+      "title": "New password saved",
+      "signedIn": "You’re logged in. Other devices need to log in again.",
+      "changed": "Log in with your email and the new password."
+    },
+    "invalid": {
+      "title": "This link doesn’t work",
+      "body": "It has expired or was already used. Ask for a new one.",
+      "action": "Ask for a new link"
+    }
   },
   "shelving": {
     "wantToRead": "Want to read",
@@ -420,6 +463,23 @@
     "shelfGuestBody": "Log in to collect the books you want to read, are reading and have finished.",
     "logOut": "Log out",
     "loading": "Loading your profile",
-    "error": "Couldn’t load your profile."
+    "error": "Couldn’t load your profile.",
+    "readingGuestTitle": "Track your pages",
+    "readingGuestBody": "Log in to see the books you’re reading and save the page you reached."
+  },
+  "share": {
+    "book": "Share book",
+    "profile": "Share profile"
+  },
+  "publicProfile": {
+    "view": "View public profile",
+    "loading": "Loading the profile",
+    "notFoundTitle": "This profile isn’t public",
+    "notFoundBody": "Its owner keeps their shelves private, or the link is incomplete.",
+    "errorTitle": "Couldn’t load this profile",
+    "errorBody": "Check your connection and try again.",
+    "yearCount_one": "{{year}}: {{count}} book read",
+    "yearCount_other": "{{year}}: {{count}} books read",
+    "empty": "No books on these shelves yet."
   }
 }

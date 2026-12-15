@@ -19,7 +19,12 @@ const googleSignIn: [string, { iosUrlScheme: string }][] = googleIosClientId?.en
   : [];
 
 const LINK_HOST = "usedogear.com";
-const APP_LINK_PATHS = ["/verify-email"];
+const APP_LINK_PATHS = [
+  { path: "/verify-email" },
+  { path: "/reset-password" },
+  { pathPrefix: "/books/" },
+  { pathPrefix: "/u/" },
+];
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
@@ -46,7 +51,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       {
         action: "VIEW",
         autoVerify: true,
-        data: APP_LINK_PATHS.map((path) => ({ scheme: "https", host: LINK_HOST, path })),
+        data: APP_LINK_PATHS.map((path) => ({ scheme: "https", host: LINK_HOST, ...path })),
         category: ["BROWSABLE", "DEFAULT"],
       },
     ],

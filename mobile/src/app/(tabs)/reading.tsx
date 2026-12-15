@@ -1,7 +1,14 @@
-import { useTranslation } from "react-i18next";
-import { EmptyTab } from "../../ui/EmptyTab";
+import { useSessionStatus } from "../../auth/SessionProvider";
+import { SignInInvite } from "../../auth/SignInInvite";
+import { ReadingScreen } from "../../reading/ReadingScreen";
 
 export default function ReadingTab() {
-  const { t } = useTranslation();
-  return <EmptyTab tab="reading" searchAction={t("reading.searchBooks")} />;
+  const status = useSessionStatus();
+  if (status === "signedOut") {
+    return <SignInInvite tab="reading" />;
+  }
+  if (status === "restoring") {
+    return null;
+  }
+  return <ReadingScreen />;
 }

@@ -49,12 +49,6 @@ async function redeem(token: string, url: URL): Promise<VerificationOutcome> {
   }
 }
 
-export function keepLinkPrivate(headers: Headers) {
-  headers.set("Cache-Control", "no-store");
-  headers.set("Referrer-Policy", "no-referrer");
-  headers.set("X-Robots-Tag", "noindex");
-}
-
 function invalid(): VerificationOutcome {
   return { view: { state: "invalid" }, status: 400 };
 }

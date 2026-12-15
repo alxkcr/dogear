@@ -110,7 +110,7 @@ function WayOut({ signedIn, kind }: { signedIn: boolean; kind?: "secondary" }) {
   const { t } = useTranslation();
   const router = useRouter();
   return signedIn ? (
-    <Button kind={kind} label={t("verifyEmail.openProfile")} onPress={() => router.replace("/profile")} />
+    <Button kind={kind} label={t("common.openProfile")} onPress={() => router.replace("/profile")} />
   ) : (
     <Button kind={kind} label={t("common.searchBooks")} onPress={() => router.replace("/search")} />
   );

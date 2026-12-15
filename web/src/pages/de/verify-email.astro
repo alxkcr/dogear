@@ -1,6 +1,7 @@
 ---
 import VerifyEmailPage from "../../components/VerifyEmailPage.astro";
-import { keepLinkPrivate, verification } from "../../lib/verifyEmail";
+import { keepLinkPrivate } from "../../lib/privateLink";
+import { verification } from "../../lib/verifyEmail";
 
 const outcome = await verification(Astro.request, Astro.url);
 if ("redirect" in outcome) {

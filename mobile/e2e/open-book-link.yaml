@@ -1,0 +1,21 @@
+appId: com.usedogear.app
+name: A shared book link opens the book in the app, ready to share again
+env:
+  API_URL: ${API_URL || 'http://localhost:8080'}
+---
+- launchApp:
+    clearState: true
+- runScript:
+    file: scripts/book-id.js
+    env:
+      QUERY: "dune"
+      TITLE: "Dune"
+- openLink:
+    link: ${'https://usedogear.com/books/' + output.bookId}
+    autoVerify: true
+- extendedWaitUntil:
+    visible: "Frank Herbert"
+    timeout: 15000
+- assertVisible:
+    text: "Dune"
+- assertVisible: "Share book"

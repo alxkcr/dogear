@@ -67,6 +67,9 @@ function Account() {
               <SettingsRow label={t("settings.changePassword")} href="/change-password" />
             </View>
             <PublicProfileSwitch profile={data} />
+            {data.visibility === "PUBLIC" && data.id ? (
+              <SettingsRow label={t("publicProfile.view")} href={`/u/${data.id}`} />
+            ) : null}
             {logOut}
             {deleteAccount}
           </>

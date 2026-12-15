@@ -979,6 +979,8 @@ export interface components {
             email?: string;
             emailVerified?: boolean;
             favoriteGenres?: ("FANTASY" | "SCIENCE_FICTION" | "MYSTERY" | "THRILLER" | "HORROR" | "ROMANCE" | "HISTORICAL_FICTION" | "ADVENTURE" | "HUMOR" | "CLASSICS" | "POETRY" | "DRAMA" | "COMICS" | "YOUNG_ADULT" | "CHILDREN" | "BIOGRAPHY" | "HISTORY" | "SCIENCE" | "PSYCHOLOGY" | "PHILOSOPHY" | "RELIGION" | "SELF_HELP" | "BUSINESS" | "POLITICS" | "TRAVEL" | "COOKING")[];
+            /** Format: uuid */
+            id?: string;
             /** @enum {string} */
             visibility?: "PRIVATE" | "PUBLIC";
         };

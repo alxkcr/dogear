@@ -1,0 +1,131 @@
+---
+import Base from "../../layouts/Base.astro";
+import { copy } from "../../i18n/copy";
+import { bookPath, bookPaths, type Language } from "../../i18n/language";
+import { authorNames, type Shared, type SharedBook } from "../../lib/sharePages";
+import OpenInApp from "./OpenInApp.astro";
+import ShareMessage from "./ShareMessage.astro";
+
+interface Props {
+  language: Language;
+  id: string;
+  shared: Shared<SharedBook>;
+}
+
+const { language, id, shared } = Astro.props;
+const text = copy[language];
+const share = text.share;
+const paths = bookPaths(id);
+const book = shared.state === "found" ? shared.value : null;
+const title = book?.title ?? "";
+const authors = authorNames(book?.authors);
+const cover = book?.cover?.large ?? book?.cover?.medium;
+const reviewCount = book?.reviewCount ?? 0;
+const rating =
+  book?.averageRating !== undefined && reviewCount > 0
+    ? share.rating(
+        new Intl.NumberFormat(language, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(book.averageRating),
+        reviewCount,
+      )
+    : share.noReviews;
+const message = shared.state === "notFound" ? share.bookNotFound : share.bookUnavailable;
+const description = book?.description?.trim() || [share.byline(title, authors), rating].join(". ");
+---
+
+{
+  book ? (
+    <Base
+      language={language}
+      paths={paths}
+      title={share.byline(title, authors)}
+      description={description.length > 200 ? `${description.slice(0, 199).trimEnd()}…` : description}
+      socialImage={cover ?? `/og/landing-${language}.png`}
+      socialImageAlt={cover ? share.coverAlt(title) : text.socialImageAlt}
+      socialImageSize={cover ? null : undefined}
+      card={cover ? "summary" : "summary_large_image"}
+      pageType="book"
+    >
+      <article class="wrap book" aria-labelledby="book-title">
+        <div class="cover">
+          {cover ? <img src={cover} alt={share.coverAlt(title)} width="320" height="480" /> : <div class="placeholder" />}
+        </div>
+        <div class="details">
+          <h1 id="book-title">{title}</h1>
+          {authors ? <p class="authors">{authors}</p> : null}
+          {book.firstPublishYear ? <p class="meta">{share.firstPublished(book.firstPublishYear)}</p> : null}
+          <p class="meta">{rating}</p>
+          <OpenInApp language={language} appPath={bookPath("en", id)} />
+          {book.description ? <p class="description">{book.description}</p> : null}
+        </div>
+      </article>
+    </Base>
+  ) : (
+    <Base
+      language={language}
+      paths={paths}
+      title={message.title}
+      description={message.body}
+      socialImage={`/og/landing-${language}.png`}
+      socialImageAlt={text.socialImageAlt}
+      noindex
+    >
+      <ShareMessage
+        language={language}
+        heading={message.heading}
+        body={message.body}
+        appPath={shared.state === "unavailable" ? bookPath("en", id) : undefined}
+      />
+    </Base>
+  )
+}
+
+<style>
+  .book {
+    display: grid;
+    gap: var(--space-xl);
+    padding-block: var(--space-xl) var(--space-xxxl);
+  }
+
+  @media (min-width: 48em) {
+    .book {
+      grid-template-columns: var(--size-cover-detail) minmax(0, var(--measure-max));
+      align-items: start;
+    }
+  }
+
+  .cover img,
+  .placeholder {
+    width: var(--size-cover-detail);
+    height: auto;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    border-radius: var(--radius-cover);
+    background: var(--color-cover-placeholder);
+    opacity: var(--cover-opacity);
+  }
+
+  h1 {
+    font-family: var(--type-display-font);
+    font-size: var(--type-display-size);
+    line-height: var(--type-display-line-height);
+    font-weight: var(--type-display-weight);
+  }
+
+  .authors {
+    margin-top: var(--space-xs);
+    font-size: var(--type-callout-size);
+    line-height: var(--type-callout-line-height);
+  }
+
+  .meta {
+    margin-top: var(--space-xxs);
+    color: var(--color-text-secondary);
+    font-size: var(--type-footnote-size);
+    line-height: var(--type-footnote-line-height);
+  }
+
+  .description {
+    margin-top: var(--space-xl);
+    white-space: pre-line;
+  }
+</style>

@@ -1,0 +1,28 @@
+appId: com.usedogear.app
+name: A reader opens the app on Reading, saves the page they reached and finishes the book
+---
+- runFlow: start-reading.yaml
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "Update progress of Dune.*"
+    timeout: 10000
+- assertVisible: "Page 0 of 612 · 0%"
+- tapOn: "Update progress of Dune.*"
+- tapOn:
+    text: "Page you reached"
+    index: 1
+- inputText: "153"
+- hideKeyboard
+- tapOn: "Save page"
+- extendedWaitUntil:
+    visible: "Saved page 153 of “Dune”."
+    timeout: 10000
+- assertVisible: "Page 153 of 612 · 25%"
+- assertVisible: "Last read just now"
+- tapOn: "Update progress of Dune.*"
+- tapOn: "Finish book"
+- extendedWaitUntil:
+    visible: "Finished “Dune”. It’s on your shelf under “Read”."
+    timeout: 10000
+- assertVisible: "Nothing on the go"

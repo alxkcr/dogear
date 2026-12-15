@@ -71,11 +71,11 @@ class ProfileController {
         }
     }
 
-    record ProfileResponse(String email, boolean emailVerified, String displayName, List<Genre> favoriteGenres,
+    record ProfileResponse(UUID id, String email, boolean emailVerified, String displayName, List<Genre> favoriteGenres,
             ProfileVisibility visibility) {
 
         static ProfileResponse of(User user) {
-            return new ProfileResponse(user.email(), user.emailVerified(), user.displayName(), user.favoriteGenres(),
+            return new ProfileResponse(user.id(), user.email(), user.emailVerified(), user.displayName(), user.favoriteGenres(),
                     user.profileVisibility());
         }
     }
