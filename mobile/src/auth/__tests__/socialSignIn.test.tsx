@@ -1,4 +1,4 @@
-import { fireEvent, screen } from "@testing-library/react-native";
+import { fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { http, HttpResponse } from "msw";
 import { createHash } from "node:crypto";
 import i18n from "../../i18n";
@@ -36,6 +36,36 @@ describe("Google sign-in", () => {
     expect(await screen.findByRole("header", { name: "Ada" })).toBeOnTheScreen();
     expect(posted).toEqual([{ idToken: "google-id-token" }]);
     expect(JSON.parse(peekSecureStore("dogear.session") ?? "{}")).toMatchObject({ refreshToken: "refresh-1" });
+  });
+});
+
+describe("while a provider login runs", () => {
+  it("marks the provider buttons busy and ignores further presses", async () => {
+    let finish = () => {};
+    const posted: unknown[] = [];
+    server.use(
+      http.post(`${API}/auth/oauth/google`, async ({ request }) => {
+        posted.push(await request.json());
+        await new Promise<void>((resolve) => {
+          finish = resolve;
+        });
+        return HttpResponse.json(tokens);
+      }),
+      http.get(`${API}/me`, () => HttpResponse.json(profile)),
+    );
+    googleAccount.picks("google-id-token");
+    await renderAt("/sign-in");
+    await fireEvent.press(await screen.findByRole("button", { name: "Continue with Google" }));
+
+    try {
+      await waitFor(() => expect(posted).toHaveLength(1));
+      expect(screen.getByRole("button", { name: "Continue with Google" })).toBeBusy();
+      expect(screen.getByRole("button", { name: "Continue with Google" })).toBeDisabled();
+      await fireEvent.press(screen.getByRole("button", { name: "Continue with Apple" }));
+      expect(appleAccount.requests).toEqual([]);
+    } finally {
+      finish();
+    }
   });
 });
 

@@ -114,11 +114,11 @@
     "deletedBody": "Your shelf, your reading history and your reviews are gone. Searching and browsing books works without an account.",
     "licensesBody": "Dogear is built with these open-source packages. Open one to read its license on npm.",
     "licenseOf": "{{name}}, {{license}}",
-    "signInMethods": "Sign-in methods",
-    "signInMethodsBody": "Log in with a linked Google or Apple account instead of your email and password.",
-    "signInMethodsError": "Couldn’t load your sign-in methods.",
-    "signInMethodsLoading": "Loading your sign-in methods",
-    "noSignInMethods": "Google and Apple can’t be linked on this device.",
+    "loginMethods": "Ways to log in",
+    "loginMethodsBody": "Log in with a linked Google or Apple account instead of your email and password.",
+    "loginMethodsError": "Couldn’t load your ways to log in.",
+    "loginMethodsLoading": "Loading your ways to log in",
+    "noLoginMethods": "Google and Apple can’t be linked on this device.",
     "linkedSince": "Linked on {{date}}",
     "notLinked": "Not linked",
     "link": "Link",
@@ -126,7 +126,10 @@
     "linkProvider": "Link {{provider}}",
     "unlinkProvider": "Unlink {{provider}}",
     "providerLinked": "{{provider}} is linked. You can log in with it now.",
-    "providerUnlinked": "{{provider}} is unlinked."
+    "providerUnlinked": "{{provider}} is unlinked.",
+    "linkAgain": "Link again",
+    "linking": "Linking {{provider}}",
+    "unlinking": "Unlinking {{provider}}"
   },
   "search": {
     "label": "Search books",
@@ -364,9 +367,9 @@
       "providerFailed": "Couldn’t log in with {{provider}}. Try again, or use your email and password.",
       "providerRejected": "Dogear couldn’t confirm your {{provider}} login. Try again.",
       "providerUnavailable": "Logging in with {{provider}} isn’t available right now. Try again later, or use your email and password.",
-      "providerEmailUnverified": "{{provider}} hasn’t confirmed the email of this account, so it can’t open the Dogear account with that email. Log in with your email and password, then link {{provider}} under Sign-in methods.",
+      "providerEmailUnverified": "{{provider}} hasn’t confirmed the email of this account, so it can’t open the Dogear account with that email. Log in with your email and password, then link {{provider}} under “Ways to log in”.",
       "identityLinkedElsewhere": "This {{provider}} account is already linked to another Dogear account.",
-      "lastLoginMethod": "{{provider}} is the only way to log in to your account, so it stays linked. Link another sign-in method first."
+      "lastLoginMethod": "{{provider}} is the only way to log in to your account, so it stays linked. Link another way to log in first."
     },
     "reset": {
       "title": "Reset password",
@@ -377,7 +380,7 @@
     },
     "continueWithGoogle": "Continue with Google",
     "or": "or",
-    "signingIn": "Logging in"
+    "loggingIn": "Logging in"
   },
   "verifyBanner": {
     "body": "Confirm your email to write reviews and recover your account later.",

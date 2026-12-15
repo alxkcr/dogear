@@ -114,11 +114,11 @@
     "deletedBody": "Dein Regal, dein Leseverlauf und deine Rezensionen sind entfernt. Bücher suchen und stöbern kannst du auch ohne Konto.",
     "licensesBody": "Dogear baut auf diesen Open-Source-Paketen auf. Öffne eins, um seine Lizenz bei npm zu lesen.",
     "licenseOf": "{{name}}, {{license}}",
-    "signInMethods": "Anmeldemethoden",
-    "signInMethodsBody": "Mit einem verknüpften Google- oder Apple-Konto meldest du dich ohne E-Mail-Adresse und Passwort an.",
-    "signInMethodsError": "Deine Anmeldemethoden konnten nicht geladen werden.",
-    "signInMethodsLoading": "Anmeldemethoden werden geladen",
-    "noSignInMethods": "Google und Apple lassen sich auf diesem Gerät nicht verknüpfen.",
+    "loginMethods": "Anmeldemethoden",
+    "loginMethodsBody": "Mit einem verknüpften Google- oder Apple-Konto meldest du dich ohne E-Mail-Adresse und Passwort an.",
+    "loginMethodsError": "Deine Anmeldemethoden konnten nicht geladen werden.",
+    "loginMethodsLoading": "Anmeldemethoden werden geladen",
+    "noLoginMethods": "Google und Apple lassen sich auf diesem Gerät nicht verknüpfen.",
     "linkedSince": "Verknüpft am {{date}}",
     "notLinked": "Nicht verknüpft",
     "link": "Verknüpfen",
@@ -126,7 +126,10 @@
     "linkProvider": "{{provider}} verknüpfen",
     "unlinkProvider": "{{provider}} trennen",
     "providerLinked": "{{provider}} ist verknüpft. Du kannst dich jetzt damit anmelden.",
-    "providerUnlinked": "{{provider}} ist nicht mehr verknüpft."
+    "providerUnlinked": "{{provider}} ist nicht mehr verknüpft.",
+    "linkAgain": "Wieder verknüpfen",
+    "linking": "{{provider}} wird verknüpft",
+    "unlinking": "{{provider}} wird getrennt"
   },
   "search": {
     "label": "Bücher suchen",
@@ -366,7 +369,7 @@
       "providerUnavailable": "Die Anmeldung mit {{provider}} geht gerade nicht. Versuch es später noch einmal oder nutz E-Mail-Adresse und Passwort.",
       "providerEmailUnverified": "{{provider}} hat die E-Mail-Adresse dieses Kontos nicht bestätigt. Darum öffnet es nicht das Dogear-Konto mit dieser Adresse. Melde dich mit E-Mail-Adresse und Passwort an und verknüpfe {{provider}} dann unter „Anmeldemethoden“.",
       "identityLinkedElsewhere": "Dieses {{provider}}-Konto ist schon mit einem anderen Dogear-Konto verknüpft.",
-      "lastLoginMethod": "Über {{provider}} meldest du dich als Einziges an, darum bleibt es verknüpft. Verknüpfe zuerst eine andere Anmeldemethode."
+      "lastLoginMethod": "{{provider}} ist deine einzige Anmeldemethode, darum bleibt es verknüpft. Verknüpfe zuerst eine andere."
     },
     "reset": {
       "title": "Passwort zurücksetzen",
@@ -377,7 +380,7 @@
     },
     "continueWithGoogle": "Weiter mit Google",
     "or": "oder",
-    "signingIn": "Anmeldung läuft"
+    "loggingIn": "Anmeldung läuft"
   },
   "verifyBanner": {
     "body": "Bestätige deine E-Mail-Adresse, damit du Rezensionen schreiben und dein Konto später wiederherstellen kannst.",

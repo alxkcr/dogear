@@ -1,35 +1,16 @@
 import * as AppleAuthentication from "expo-apple-authentication";
-import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, Pressable, View } from "react-native";
+import { AccessibilityInfo, ActivityIndicator, Pressable, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { Text } from "../ui/Text";
-import { appleAvailable, googleConfigured, type Provider } from "./providers";
+import type { Provider } from "./providers";
+import { useProviders } from "./useProviders";
 
 type Props = {
   onPress: (provider: Provider) => void;
   busy: boolean;
 };
-
-export function useAppleAvailable() {
-  const [available, setAvailable] = useState(false);
-  useEffect(() => {
-    let mounted = true;
-    appleAvailable()
-      .then((value) => mounted && setAvailable(value))
-      .catch(() => undefined);
-    return () => {
-      mounted = false;
-    };
-  }, []);
-  return available;
-}
-
-export function useProviders(): Provider[] {
-  const apple = useAppleAvailable();
-  return [...(apple ? (["apple"] as const) : []), ...(googleConfigured ? (["google"] as const) : [])];
-}
 
 export function ProviderButtons({ onPress, busy }: Props) {
   const { t } = useTranslation();
@@ -37,6 +18,7 @@ export function ProviderButtons({ onPress, busy }: Props) {
   const providers = useProviders();
   const press = (provider: Provider) => () => {
     if (!busy) {
+      AccessibilityInfo.announceForAccessibility(t("auth.loggingIn"));
       onPress(provider);
     }
   };
@@ -53,10 +35,11 @@ export function ProviderButtons({ onPress, busy }: Props) {
           buttonStyle={
             rt.themeName === "dark"
               ? AppleAuthentication.AppleAuthenticationButtonStyle.WHITE
-              : AppleAuthentication.AppleAuthenticationButtonStyle.BLACK
+              : AppleAuthentication.AppleAuthenticationButtonStyle.WHITE_OUTLINE
           }
           cornerRadius={theme.radius.control}
           style={styles.apple}
+          accessibilityState={{ busy, disabled: busy }}
           onPress={press("apple")}
         />
       ) : null}
@@ -64,15 +47,19 @@ export function ProviderButtons({ onPress, busy }: Props) {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t("auth.continueWithGoogle")}
+          accessibilityState={{ busy, disabled: busy }}
+          disabled={busy}
           onPress={press("google")}
-          style={({ pressed }) => [styles.google, pressed && styles.pressed]}
+          style={({ pressed }) => [styles.google, (pressed || busy) && styles.pressed]}
         >
           <GoogleMark />
-          <Text variant="label">{t("auth.continueWithGoogle")}</Text>
+          <Text variant="label" tone={busy ? "secondary" : undefined}>
+            {t("auth.continueWithGoogle")}
+          </Text>
         </Pressable>
       ) : null}
       {busy ? (
-        <ActivityIndicator color={theme.colors.text.secondary} accessibilityLabel={t("auth.signingIn")} />
+        <ActivityIndicator color={theme.colors.text.secondary} accessibilityLabel={t("auth.loggingIn")} />
       ) : null}
     </View>
   );

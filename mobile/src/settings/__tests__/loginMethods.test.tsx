@@ -42,13 +42,13 @@ function serveIdentities(initial: object[]) {
   return requests;
 }
 
-describe("sign-in methods", () => {
+describe("ways to log in", () => {
   it("opens from the profile and lists linked identities", async () => {
     await signedIn();
     serveIdentities([google]);
     await renderAt("/profile");
 
-    await fireEvent.press(await screen.findByRole("link", { name: "Sign-in methods" }));
+    await fireEvent.press(await screen.findByRole("link", { name: "Ways to log in" }));
 
     expect(await screen.findByText("Linked on Dec 1, 2026")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Unlink Google" })).toBeOnTheScreen();
@@ -60,7 +60,7 @@ describe("sign-in methods", () => {
     await signedIn();
     const requests = serveIdentities([]);
     googleAccount.picks("google-id-token");
-    await renderAt("/sign-in-methods");
+    await renderAt("/login-methods");
 
     await fireEvent.press(await screen.findByRole("button", { name: "Link Google" }));
 
@@ -73,7 +73,7 @@ describe("sign-in methods", () => {
     await signedIn();
     const requests = serveIdentities([]);
     appleAccount.approves({ idToken: "apple-id-token", authorizationCode: "apple-code" });
-    await renderAt("/sign-in-methods");
+    await renderAt("/login-methods");
 
     await fireEvent.press(await screen.findByRole("button", { name: "Link Apple" }));
 
@@ -87,13 +87,26 @@ describe("sign-in methods", () => {
   it("unlinks an identity", async () => {
     await signedIn();
     const requests = serveIdentities([google, apple]);
-    await renderAt("/sign-in-methods");
+    await renderAt("/login-methods");
 
     await fireEvent.press(await screen.findByRole("button", { name: "Unlink Apple" }));
 
     expect(await screen.findByText("Apple is unlinked.")).toBeOnTheScreen();
     expect(await screen.findByRole("button", { name: "Link Apple" })).toBeOnTheScreen();
     expect(requests).toEqual([{ method: "DELETE", path: APPLE_ID }]);
+  });
+
+  it("links an unlinked identity again from the confirmation", async () => {
+    await signedIn();
+    const requests = serveIdentities([google, apple]);
+    appleAccount.approves({ idToken: "apple-id-token", authorizationCode: "apple-code" });
+    await renderAt("/login-methods");
+    await fireEvent.press(await screen.findByRole("button", { name: "Unlink Apple" }));
+
+    await fireEvent.press(await screen.findByRole("button", { name: "Link again" }));
+
+    expect(await screen.findByText("Apple is linked. You can log in with it now.")).toBeOnTheScreen();
+    expect(requests.map(({ method, path }) => `${method} ${path}`)).toEqual([`DELETE ${APPLE_ID}`, "POST apple"]);
   });
 
   it("keeps the last way to log in linked and says why", async () => {
@@ -104,13 +117,13 @@ describe("sign-in methods", () => {
         HttpResponse.json({ type: "https://api.usedogear.com/problems/last-login-method" }, { status: 409 }),
       ),
     );
-    await renderAt("/sign-in-methods");
+    await renderAt("/login-methods");
 
     await fireEvent.press(await screen.findByRole("button", { name: "Unlink Google" }));
 
     expect(
       await screen.findByText(
-        "Google is the only way to log in to your account, so it stays linked. Link another sign-in method first.",
+        "Google is the only way to log in to your account, so it stays linked. Link another way to log in first.",
       ),
     ).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Unlink Google" })).toBeOnTheScreen();
@@ -125,7 +138,7 @@ describe("sign-in methods", () => {
       ),
     );
     googleAccount.picks("google-id-token");
-    await renderAt("/sign-in-methods");
+    await renderAt("/login-methods");
 
     await fireEvent.press(await screen.findByRole("button", { name: "Link Google" }));
 
@@ -134,7 +147,7 @@ describe("sign-in methods", () => {
     ).toBeOnTheScreen();
   });
 
-  it("offers a retry when the sign-in methods can’t be loaded", async () => {
+  it("offers a retry when the ways to log in can’t be loaded", async () => {
     await signedIn();
     let fail = true;
     server.use(
@@ -142,9 +155,9 @@ describe("sign-in methods", () => {
         fail ? HttpResponse.json({}, { status: 500 }) : HttpResponse.json([google]),
       ),
     );
-    await renderAt("/sign-in-methods");
+    await renderAt("/login-methods");
 
-    expect(await screen.findByText("Couldn’t load your sign-in methods.")).toBeOnTheScreen();
+    expect(await screen.findByText("Couldn’t load your ways to log in.")).toBeOnTheScreen();
     fail = false;
     await fireEvent.press(screen.getByRole("button", { name: "Try again" }));
 

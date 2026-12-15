@@ -1,5 +1,5 @@
-import { SignInMethodsScreen } from "../settings/SignInMethodsScreen";
+import { LoginMethodsScreen } from "../settings/LoginMethodsScreen";
 
-export default function SignInMethodsRoute() {
-  return <SignInMethodsScreen />;
+export default function LoginMethodsRoute() {
+  return <LoginMethodsScreen />;
 }

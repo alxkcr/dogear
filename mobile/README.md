@@ -77,15 +77,11 @@ Production builds send crashes to Sentry in the EU region (`de.sentry.io`): no p
 
 ## Google and Apple sign-in
 
-The sign-in screen offers *Continue with Apple* on iOS and *Continue with Google* on both platforms, and Profile → Sign-in methods links and unlinks them. The app gets an ID token natively and posts it to the API ([Social login](../docs/social-login.md)); Apple's authorization code and a nonce go along, so the API can redeem the code and check the token was issued for this request. The Apple button is Apple's own and comes first, as the App Store asks for apps that offer other social logins.
-
-Each EAS build profile reads its own EAS environment (`development`, `preview`, `production` in `eas.json`), so every profile can carry its own Google client IDs. The IDs are not secret: add them with *plain text* visibility.
+Each EAS build profile reads its own EAS environment (`development`, `preview`, `production` in `eas.json`), so every profile carries its own Google client IDs. They are not secret: add them as plain text, once per environment.
 
 ```sh
 npx eas-cli env:create --environment production --name EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID --value <web-client-id> --visibility plaintext
 npx eas-cli env:create --environment production --name EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID --value <ios-client-id> --visibility plaintext
 ```
 
-Repeat for `preview` and `development`. For local builds put both into `mobile/.env.local`, which git ignores. A native rebuild is needed after changing the iOS client ID, because it ends up in `Info.plist`. The API must accept the same client IDs as audiences: set `DOGEAR_GOOGLE_CLIENT_IDS=<web-client-id>,<ios-client-id>` on the server.
-
-Setting up the Google Cloud clients and the Apple capability is described in [Social login](../docs/social-login.md#setting-up-google). Native sign-in needs a development build on a real device or simulator; the Jest tests replace both native SDKs with fakes in `test/`.
+For local builds put both into `mobile/.env.local`. Creating the clients, the Apple capability, the server settings and the manual device checks are in [Social login](../docs/social-login.md#mobile-app).

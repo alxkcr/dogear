@@ -63,7 +63,7 @@ function Account() {
             </View>
             <View>
               <SettingsRow label={t("settings.editProfile")} href="/edit-profile" />
-              <SettingsRow label={t("settings.signInMethods")} href="/sign-in-methods" />
+              <SettingsRow label={t("settings.loginMethods")} href="/login-methods" />
               <SettingsRow label={t("settings.changePassword")} href="/change-password" />
             </View>
             <PublicProfileSwitch profile={data} />
