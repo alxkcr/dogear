@@ -47,3 +47,19 @@ export function preferredLanguage(acceptLanguage: string | null): Language {
   const first = ranked[0]?.language;
   return isLanguage(first) ? first : "en";
 }
+
+export function bookPath(language: Language, id: string) {
+  return language === "en" ? `/books/${id}` : `/${language}/books/${id}`;
+}
+
+export function bookPaths(id: string): Record<Language, string> {
+  return { en: bookPath("en", id), de: bookPath("de", id) };
+}
+
+export function profilePath(language: Language, id: string) {
+  return language === "en" ? `/u/${id}` : `/${language}/u/${id}`;
+}
+
+export function profilePaths(id: string): Record<Language, string> {
+  return { en: profilePath("en", id), de: profilePath("de", id) };
+}

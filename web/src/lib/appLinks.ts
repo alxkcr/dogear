@@ -1,7 +1,7 @@
-import { verifyEmailPath } from "../i18n/language";
+import { bookPath, profilePath, verifyEmailPath } from "../i18n/language";
 import { appId, appLinkIdentity } from "./config";
 
-const APP_PATHS = [verifyEmailPath("en")];
+const APP_PATHS = [verifyEmailPath("en"), bookPath("en", "*"), profilePath("en", "*")];
 
 export function appleAppSiteAssociation() {
   const { appleTeamId } = appLinkIdentity();

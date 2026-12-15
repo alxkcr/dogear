@@ -42,6 +42,10 @@ Verification emails link to `/verify-email?token=…`. With the app installed, t
 
 The form is only accepted from the site's own origin. In production the reverse proxy must pass the `Host` header and `X-Forwarded-Proto: https`, or the site refuses the form with 403.
 
+## Share links
+
+The app shares books as `/books/{id}` and public profiles as `/u/{userId}`. With the app installed, the association files let these links open the app. Without it, the pages show the book (cover, title, authors, rating, description) or the profile (shelves, books read each year) with Open Graph and Twitter card tags, so messengers preview the cover. "Open in Dogear" uses the app's `dogear://` scheme, because a link to the same site does not open the app from the browser; the store links below it cover readers without the app. German readers are redirected to `/de/…`. Found pages are cacheable for five minutes; unknown books and private or unknown profiles return 404.
+
 ## Check and test
 
 ```sh

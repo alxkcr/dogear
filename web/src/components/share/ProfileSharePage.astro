@@ -1,0 +1,187 @@
+---
+import Base from "../../layouts/Base.astro";
+import { copy } from "../../i18n/copy";
+import { bookPath, profilePath, profilePaths, type Language } from "../../i18n/language";
+import { SHELF_ORDER, authorNames, type Shared, type SharedProfile } from "../../lib/sharePages";
+import OpenInApp from "./OpenInApp.astro";
+import ShareMessage from "./ShareMessage.astro";
+
+interface Props {
+  language: Language;
+  id: string;
+  shared: Shared<SharedProfile>;
+}
+
+const { language, id, shared } = Astro.props;
+const text = copy[language];
+const share = text.share;
+const paths = profilePaths(id);
+const profile = shared.state === "found" ? shared.value : null;
+const name = profile?.displayName ?? "";
+const shelves = SHELF_ORDER.map((status) => ({
+  status,
+  books: (profile?.shelves?.[status] ?? []).flatMap((entry) => (entry.book?.id ? [entry.book] : [])),
+})).filter((shelf) => shelf.books.length > 0);
+const years = [...(profile?.booksReadPerYear ?? [])].sort((a, b) => (b.year ?? 0) - (a.year ?? 0));
+const latest = years[0];
+const reading = (profile?.shelves?.READING ?? []).flatMap((entry) => (entry.book?.title ? [entry.book.title] : []));
+const summary = [
+  reading.length > 0 ? share.readingNow(new Intl.ListFormat(language).format(reading.slice(0, 3))) : null,
+  latest?.year && latest.booksRead ? share.booksReadIn(latest.booksRead, latest.year) : null,
+]
+  .filter(Boolean)
+  .join(" ");
+const message = shared.state === "notFound" ? share.profileNotFound : share.profileUnavailable;
+---
+
+{
+  profile ? (
+    <Base
+      language={language}
+      paths={paths}
+      title={share.profileTitle(name)}
+      description={summary || share.profileDescription(name)}
+      socialImage={`/og/landing-${language}.png`}
+      socialImageAlt={text.socialImageAlt}
+      pageType="profile"
+    >
+      <article class="wrap profile" aria-labelledby="profile-name">
+        <h1 id="profile-name">{name}</h1>
+        {
+          years.length > 0 ? (
+            <section aria-label={share.yearsHeading}>
+              <ul class="years">
+                {years.map((year) => (
+                  <li>{share.yearCount(year.booksRead ?? 0, year.year ?? 0)}</li>
+                ))}
+              </ul>
+            </section>
+          ) : null
+        }
+        <OpenInApp language={language} appPath={profilePath("en", id)} />
+        {shelves.length === 0 ? <p class="empty">{share.emptyShelves}</p> : null}
+        {
+          shelves.map((shelf) => (
+            <section class="shelf" aria-labelledby={`shelf-${shelf.status}`}>
+              <h2 id={`shelf-${shelf.status}`}>{share.shelves[shelf.status]}</h2>
+              <ul class="books">
+                {shelf.books.map((book) => (
+                  <li>
+                    <a href={bookPath(language, book.id ?? "")}>
+                      {book.cover?.medium ? (
+                        <img src={book.cover.medium} alt="" width="160" height="240" loading="lazy" />
+                      ) : (
+                        <span class="placeholder" />
+                      )}
+                      <span class="title">{book.title}</span>
+                      <span class="by">{authorNames(book.authors)}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))
+        }
+      </article>
+    </Base>
+  ) : (
+    <Base
+      language={language}
+      paths={paths}
+      title={message.title}
+      description={message.body}
+      socialImage={`/og/landing-${language}.png`}
+      socialImageAlt={text.socialImageAlt}
+      noindex
+    >
+      <ShareMessage
+        language={language}
+        heading={message.heading}
+        body={message.body}
+        appPath={shared.state === "unavailable" ? profilePath("en", id) : undefined}
+      />
+    </Base>
+  )
+}
+
+<style>
+  .profile {
+    padding-block: var(--space-xl) var(--space-xxxl);
+  }
+
+  h1 {
+    font-family: var(--type-display-font);
+    font-size: var(--type-display-size);
+    line-height: var(--type-display-line-height);
+    font-weight: var(--type-display-weight);
+  }
+
+  .years {
+    margin-top: var(--space-sm);
+    padding: 0;
+    list-style: none;
+    color: var(--color-text-secondary);
+  }
+
+  .empty {
+    margin-top: var(--space-xl);
+    color: var(--color-text-secondary);
+  }
+
+  .shelf {
+    margin-top: var(--space-xxl);
+  }
+
+  h2 {
+    font-family: var(--type-title2-font);
+    font-size: var(--type-title2-size);
+    line-height: var(--type-title2-line-height);
+    font-weight: var(--type-title2-weight);
+  }
+
+  .books {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(var(--size-cover-shelf), 1fr));
+    gap: var(--space-lg) var(--space-md);
+    margin-top: var(--space-md);
+    padding: 0;
+    list-style: none;
+  }
+
+  .books a {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xxs);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .books a:hover .title {
+    text-decoration: underline;
+  }
+
+  .books img,
+  .placeholder {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    border-radius: var(--radius-cover);
+    background: var(--color-cover-placeholder);
+    opacity: var(--cover-opacity);
+  }
+
+  .title {
+    margin-top: var(--space-xxs);
+    font-size: var(--type-callout-size);
+    line-height: var(--type-callout-line-height);
+    font-weight: var(--type-label-weight);
+  }
+
+  .by {
+    color: var(--color-text-secondary);
+    font-size: var(--type-footnote-size);
+    line-height: var(--type-footnote-line-height);
+  }
+</style>
