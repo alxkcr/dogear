@@ -123,7 +123,7 @@ describe("ways to log in", () => {
 
     expect(
       await screen.findByText(
-        "Google is the only way to log in to your account, so it stays linked. Link another way to log in first.",
+        "Google is the only way to log in to your account, so it stays linked. Link another way to log in first, or log out and set a password with “Forgot password?”.",
       ),
     ).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Unlink Google" })).toBeOnTheScreen();

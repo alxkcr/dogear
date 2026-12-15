@@ -153,6 +153,39 @@ describe("Apple sign-in", () => {
     expect(appleAccount.requests[0]?.nonce).toBe(createHash("sha256").update(body.nonce ?? "").digest("hex"));
   });
 
+  it("says so when Dogear can’t redeem Apple’s authorization code", async () => {
+    server.use(
+      http.post(`${API}/auth/oauth/apple`, () =>
+        HttpResponse.json({ type: "https://api.usedogear.com/problems/invalid-authorization-code" }, { status: 401 }),
+      ),
+    );
+    appleAccount.approves({ idToken: "apple-id-token", authorizationCode: "used-code" });
+    await renderAt("/sign-in");
+
+    await fireEvent.press(await screen.findByRole("button", { name: "Continue with Apple" }));
+
+    expect(await screen.findByText("Dogear couldn’t confirm your Apple login. Try again.")).toBeOnTheScreen();
+    expect(peekSecureStore("dogear.session")).toBeNull();
+  });
+
+  it("says so when Apple can’t be reached", async () => {
+    server.use(
+      http.post(`${API}/auth/oauth/apple`, () =>
+        HttpResponse.json({ type: "https://api.usedogear.com/problems/provider-unavailable" }, { status: 503 }),
+      ),
+    );
+    appleAccount.approves({ idToken: "apple-id-token", authorizationCode: "apple-code" });
+    await renderAt("/sign-in");
+
+    await fireEvent.press(await screen.findByRole("button", { name: "Continue with Apple" }));
+
+    expect(
+      await screen.findByText(
+        "Logging in with Apple isn’t available right now. Try again later, or use your email and password.",
+      ),
+    ).toBeOnTheScreen();
+  });
+
   it("offers no Apple button where Sign in with Apple is unavailable", async () => {
     appleAccount.unavailable();
     await renderAt("/sign-in");

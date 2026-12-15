@@ -369,7 +369,7 @@
       "providerUnavailable": "Die Anmeldung mit {{provider}} geht gerade nicht. Versuch es später noch einmal oder nutz E-Mail-Adresse und Passwort.",
       "providerEmailUnverified": "{{provider}} hat die E-Mail-Adresse dieses Kontos nicht bestätigt. Darum öffnet es nicht das Dogear-Konto mit dieser Adresse. Melde dich mit E-Mail-Adresse und Passwort an und verknüpfe {{provider}} dann unter „Anmeldemethoden“.",
       "identityLinkedElsewhere": "Dieses {{provider}}-Konto ist schon mit einem anderen Dogear-Konto verknüpft.",
-      "lastLoginMethod": "{{provider}} ist deine einzige Anmeldemethode, darum bleibt es verknüpft. Verknüpfe zuerst eine andere."
+      "lastLoginMethod": "{{provider}} ist deine einzige Anmeldemethode, darum bleibt es verknüpft. Verknüpfe zuerst eine andere oder melde dich ab und leg über „Passwort vergessen?“ ein Passwort fest."
     },
     "reset": {
       "title": "Passwort zurücksetzen",
