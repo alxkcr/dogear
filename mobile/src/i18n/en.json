@@ -3,7 +3,8 @@
     "retry": "Try again",
     "searchBooks": "Search books",
     "loadingBooks": "Loading books",
-    "loadMoreError": "Couldn’t load more books."
+    "loadMoreError": "Couldn’t load more books.",
+    "openProfile": "Open profile"
   },
   "tabs": {
     "reading": "Reading",
@@ -374,8 +375,22 @@
       "alreadyConfirmed": "It has expired or was already used. {{email}} is already confirmed.",
       "signedOut": "It has expired or was already used. Log in to send a new one from your profile."
     },
-    "error": "Couldn’t confirm your email",
-    "openProfile": "Open profile"
+    "error": "Couldn’t confirm your email"
+  },
+  "resetPassword": {
+    "title": "Choose a new password",
+    "body": "Enter your account’s email and a new password. Dogear then logs you in on this device.",
+    "save": "Save new password",
+    "saved": {
+      "title": "New password saved",
+      "signedIn": "You’re logged in. Other devices need to log in again.",
+      "changed": "Log in with your email and the new password."
+    },
+    "invalid": {
+      "title": "This link doesn’t work",
+      "body": "It has expired or was already used. Ask for a new one.",
+      "action": "Ask for a new link"
+    }
   },
   "shelving": {
     "wantToRead": "Want to read",

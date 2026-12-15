@@ -6,16 +6,18 @@ import {
   preferredLanguage,
   bookPath,
   profilePath,
+  resetPasswordPath,
   verifyEmailPath,
   type Language,
 } from "./i18n/language";
-import { keepLinkPrivate } from "./lib/verifyEmail";
+import { keepLinkPrivate } from "./lib/privateLink";
 
 const ONE_YEAR_IN_SECONDS = 60 * 60 * 24 * 365;
 
 const BY_READER_LANGUAGE: Record<string, (language: Language) => string> = {
   [homePath("en")]: homePath,
   [verifyEmailPath("en")]: verifyEmailPath,
+  [resetPasswordPath("en")]: resetPasswordPath,
 };
 
 const SHARE_ROUTES = [
