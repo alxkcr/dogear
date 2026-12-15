@@ -6,7 +6,7 @@ import { Button } from "../ui/Button";
 import { Notice } from "../ui/Notice";
 import { Sheet } from "../ui/Sheet";
 import { TextField } from "../ui/TextField";
-import { formatPercent } from "./format";
+import { progressParams } from "./format";
 import { useRecordProgress, type Reading } from "./queries";
 
 type Props = {
@@ -57,11 +57,7 @@ export function ProgressSheet({ reading, onClose, onDone }: Props) {
   return (
     <Sheet
       title={title}
-      subtitle={t("reading.progress", {
-        page: reading.currentPage ?? 0,
-        total,
-        percent: formatPercent(reading.percentage, i18n.language),
-      })}
+      subtitle={t("reading.progress", progressParams(reading, i18n.language))}
       closeLabel={t("reading.close")}
       onClose={onClose}
     >

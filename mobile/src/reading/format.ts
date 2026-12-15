@@ -1,4 +1,5 @@
 import type { TFunction } from "i18next";
+import type { Reading } from "./queries";
 
 const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
@@ -35,4 +36,12 @@ export function formatLastRead(lastReadAt: string | undefined, t: TFunction, lan
 
 export function formatPercent(percentage: number | undefined, language: string) {
   return new Intl.NumberFormat(language, { style: "percent" }).format((percentage ?? 0) / 100);
+}
+
+export function progressParams(reading: Pick<Reading, "currentPage" | "totalPages" | "percentage">, language: string) {
+  return {
+    page: reading.currentPage ?? 0,
+    total: reading.totalPages ?? 0,
+    percent: formatPercent(reading.percentage, language),
+  };
 }

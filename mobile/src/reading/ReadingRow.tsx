@@ -4,7 +4,7 @@ import { StyleSheet } from "react-native-unistyles";
 import { formatByline } from "../books/format";
 import { Cover } from "../ui/Cover";
 import { Text } from "../ui/Text";
-import { formatLastRead, formatPercent } from "./format";
+import { formatLastRead, progressParams } from "./format";
 import type { Reading } from "./queries";
 
 type Props = {
@@ -16,7 +16,7 @@ export function ReadingRow({ reading, onPress }: Props) {
   const { t, i18n } = useTranslation();
   const title = reading.title ?? "";
   const byline = formatByline(reading.authors, undefined);
-  const pages = { page: reading.currentPage ?? 0, total: reading.totalPages ?? 0, percent: formatPercent(reading.percentage, i18n.language) };
+  const pages = progressParams(reading, i18n.language);
   const lastRead = formatLastRead(reading.lastReadAt, t, i18n.language);
   const details = [byline, t("reading.progressLabel", pages), lastRead].filter(Boolean).join(", ");
 
