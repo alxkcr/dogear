@@ -42,7 +42,8 @@ class SecurityConfiguration {
                                 "/api/v1/books/isbn/{isbn}", "/api/v1/books/open-library/works/{workId}",
                                 "/api/v1/books/{bookId}/editions", "/api/v1/books/{bookId}/reviews",
                                 "/api/v1/authors/{id}", "/api/v1/authors/{id}/books",
-                                "/api/v1/genres", "/api/v1/genres/{genre}/books").permitAll()
+                                "/api/v1/genres", "/api/v1/genres/{genre}/books",
+                                "/api/v1/profiles/{userId}").permitAll()
                         .requestMatchers("/actuator/health/**", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/error").permitAll()
                         .requestMatchers("/api/v1/admin/**").hasRole(Role.ADMIN.name())
                         .anyRequest().authenticated())
