@@ -78,10 +78,10 @@ export function ProgressSheet({ reading, onClose, onDone }: Props) {
         returnKeyType="done"
         onSubmitEditing={save}
       />
+      {record.isError || finish.isError ? <Notice tone="error" message={t("reading.saveError")} /> : null}
       <Button stretch label={t("reading.savePage")} busy={record.isPending} onPress={save} />
       <Button stretch kind="secondary" label={t("reading.finish")} busy={finish.isPending} onPress={finishBook} />
       <Button stretch kind="plain" label={t("reading.openBook")} onPress={openBook} />
-      {record.isError || finish.isError ? <Notice tone="error" message={t("reading.saveError")} /> : null}
     </Sheet>
   );
 }
