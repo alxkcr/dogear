@@ -234,10 +234,10 @@ describe("ReadingScreen", () => {
         name: /^Fortschritt bei Dune eintragen, Frank Herbert, Seite 120 von 535, 22\s%, Zuletzt gelesen vor 2 Stunden$/,
       }),
     );
-    await fireEvent.changeText(screen.getByLabelText("Bis zu Seite"), "600");
+    await fireEvent.changeText(screen.getByLabelText("Erreichte Seite"), "600");
     await fireEvent.press(screen.getByRole("button", { name: "Seite speichern" }));
     expect(screen.getByText("Gib eine Seite von 0 bis 535 ein.")).toBeOnTheScreen();
-    await fireEvent.changeText(screen.getByLabelText("Bis zu Seite"), "200");
+    await fireEvent.changeText(screen.getByLabelText("Erreichte Seite"), "200");
     await fireEvent.press(screen.getByRole("button", { name: "Seite speichern" }));
 
     expect(await screen.findByText("Seite 200 von „Dune“ gespeichert.")).toBeOnTheScreen();
