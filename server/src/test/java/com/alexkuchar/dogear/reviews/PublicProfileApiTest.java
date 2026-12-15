@@ -179,8 +179,29 @@ class PublicProfileApiTest extends CatalogApiTest {
     }
 
     @Test
-    void publicProfilesRequireAuthentication() {
-        given().when().get("/api/v1/profiles/{userId}", UUID.randomUUID()).then().statusCode(401);
+    void aGuestOpensASharedProfileByTheIdTheOwnerSeesOnTheirOwnProfile() {
+        var owner = verifiedReader();
+        makePublic(owner);
+        var sharedId = given().auth().oauth2(owner).when().get("/api/v1/me")
+                .then().statusCode(200)
+                .extract().<String>path("id");
+
+        given().when().get("/api/v1/profiles/{userId}", sharedId)
+                .then().statusCode(200)
+                .body("displayName", equalTo("Ada"))
+                .body("booksReadPerYear.booksRead", contains(0));
+    }
+
+    @Test
+    void aGuestGetsTheSameNotFoundForPrivateAndUnknownProfiles() {
+        var privateOwner = userAccessToken();
+
+        given().when().get("/api/v1/profiles/{userId}", userId(privateOwner))
+                .then().statusCode(404)
+                .body("type", equalTo("https://api.usedogear.com/problems/profile-not-found"));
+        given().when().get("/api/v1/profiles/{userId}", UUID.randomUUID())
+                .then().statusCode(404)
+                .body("type", equalTo("https://api.usedogear.com/problems/profile-not-found"));
     }
 
     private int currentYear() {

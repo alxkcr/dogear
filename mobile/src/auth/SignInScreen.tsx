@@ -10,7 +10,7 @@ import { Notice } from "../ui/Notice";
 import { Text } from "../ui/Text";
 import { TextField } from "../ui/TextField";
 import { logIn, signUp } from "./account";
-import { emailProblem, fieldText, formText, problemFromError, type Field } from "./problems";
+import { emailProblem, fieldText, formText, newPasswordProblem, problemFromError, type Field } from "./problems";
 import { dropPendingAction, takePendingAction, type SignInReason } from "./useRequireSignIn";
 
 export type SignInMode = "logIn" | "signUp";
@@ -20,8 +20,6 @@ type Props = {
   reason?: SignInReason;
   title?: string;
 };
-
-const MIN_PASSWORD_LENGTH = 12;
 
 export function SignInScreen({ mode: initialMode, reason, title }: Props) {
   const { t } = useTranslation();
@@ -56,8 +54,8 @@ export function SignInScreen({ mode: initialMode, reason, title }: Props) {
     email: emailProblem(email.trim()),
     password: !password
       ? "passwordRequired"
-      : signingUp && [...password].length < MIN_PASSWORD_LENGTH
-        ? "passwordTooShort"
+      : signingUp
+        ? newPasswordProblem(password)
         : undefined,
   };
   const errorFor = (field: Field) =>

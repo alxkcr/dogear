@@ -3,7 +3,8 @@
     "retry": "Noch einmal versuchen",
     "searchBooks": "Bücher suchen",
     "loadingBooks": "Bücher werden geladen",
-    "loadMoreError": "Weitere Bücher konnten nicht geladen werden."
+    "loadMoreError": "Weitere Bücher konnten nicht geladen werden.",
+    "openProfile": "Profil öffnen"
   },
   "tabs": {
     "reading": "Lesen",
@@ -402,8 +403,22 @@
       "alreadyConfirmed": "Er ist abgelaufen oder wurde schon benutzt. {{email}} ist bereits bestätigt.",
       "signedOut": "Er ist abgelaufen oder wurde schon benutzt. Melde dich an, dann kannst du in deinem Profil einen neuen senden."
     },
-    "error": "E-Mail-Adresse konnte nicht bestätigt werden",
-    "openProfile": "Profil öffnen"
+    "error": "E-Mail-Adresse konnte nicht bestätigt werden"
+  },
+  "resetPassword": {
+    "title": "Neues Passwort festlegen",
+    "body": "Gib die E-Mail-Adresse deines Dogear-Kontos und ein neues Passwort ein. Danach bist du auf diesem Gerät angemeldet.",
+    "save": "Neues Passwort speichern",
+    "saved": {
+      "title": "Neues Passwort gespeichert",
+      "signedIn": "Du bist angemeldet. Auf anderen Geräten musst du dich neu anmelden.",
+      "changed": "Melde dich mit deiner E-Mail-Adresse und dem neuen Passwort an."
+    },
+    "invalid": {
+      "title": "Dieser Link funktioniert nicht",
+      "body": "Er ist abgelaufen oder wurde schon benutzt. Fordere einen neuen an.",
+      "action": "Neuen Link anfordern"
+    }
   },
   "shelving": {
     "wantToRead": "Will ich lesen",
@@ -426,5 +441,20 @@
     "error": "Dein Profil konnte nicht geladen werden.",
     "readingGuestTitle": "Halte deine Seiten fest",
     "readingGuestBody": "Melde dich an, um deine aktuellen Bücher zu sehen und die Seite zu speichern, bis zu der du gekommen bist."
+  },
+  "share": {
+    "book": "Buch teilen",
+    "profile": "Profil teilen"
+  },
+  "publicProfile": {
+    "view": "Öffentliches Profil ansehen",
+    "loading": "Profil wird geladen",
+    "notFoundTitle": "Dieses Profil ist nicht öffentlich",
+    "notFoundBody": "Das Regal ist privat, oder der Link ist unvollständig.",
+    "errorTitle": "Profil konnte nicht geladen werden",
+    "errorBody": "Prüf deine Verbindung und versuch es noch einmal.",
+    "yearCount_one": "{{year}}: {{count}} Buch gelesen",
+    "yearCount_other": "{{year}}: {{count}} Bücher gelesen",
+    "empty": "Noch keine Bücher im Regal."
   }
 }

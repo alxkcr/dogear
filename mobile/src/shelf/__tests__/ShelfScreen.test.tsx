@@ -304,7 +304,7 @@ describe("ShelfScreen", () => {
     await openShelf();
     expect(await screen.findByText("Your shelf is empty")).toBeOnTheScreen();
 
-    await act(async () => router.navigate(`/book/${dune.id}`));
+    await act(async () => router.navigate(`/books/${dune.id}`));
     await fireEvent.press(await screen.findByRole("button", { name: "Want to read" }));
     expect(await screen.findByText("On your shelf: Want to read")).toBeOnTheScreen();
     await act(async () => router.back());

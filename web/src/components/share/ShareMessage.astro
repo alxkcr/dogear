@@ -1,0 +1,40 @@
+---
+import OpenInApp from "./OpenInApp.astro";
+import type { Language } from "../../i18n/language";
+
+interface Props {
+  language: Language;
+  heading: string;
+  body: string;
+  appPath?: string | undefined;
+}
+
+const { language, heading, body, appPath } = Astro.props;
+---
+
+<article class="wrap message" aria-labelledby="message-heading">
+  <h1 id="message-heading">{heading}</h1>
+  <p>{body}</p>
+  {appPath ? <OpenInApp language={language} appPath={appPath} /> : null}
+</article>
+
+<style>
+  .message {
+    padding-block: var(--space-xl) var(--space-xxxl);
+  }
+
+  .message > * {
+    max-width: var(--measure-max);
+  }
+
+  h1 {
+    font-family: var(--type-display-font);
+    font-size: var(--type-display-size);
+    line-height: var(--type-display-line-height);
+    font-weight: var(--type-display-weight);
+  }
+
+  p {
+    margin-top: var(--space-sm);
+  }
+</style>

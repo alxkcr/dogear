@@ -9,8 +9,9 @@ import ProfileRoute from "../src/app/(tabs)/profile";
 import ReadingRoute from "../src/app/(tabs)/reading";
 import SearchRoute from "../src/app/(tabs)/search";
 import ShelfRoute from "../src/app/(tabs)/shelf";
+import PublicProfileRoute from "../src/app/u/[id]";
 import AuthorRoute from "../src/app/author/[id]";
-import BookRoute from "../src/app/book/[id]";
+import BookRoute from "../src/app/books/[id]";
 import IndexRoute from "../src/app/index";
 import FavoriteGenresRoute from "../src/app/favorite-genres";
 import ChangePasswordRoute from "../src/app/change-password";
@@ -20,6 +21,7 @@ import ForgotPasswordRoute from "../src/app/forgot-password";
 import GenreRoute from "../src/app/genre/[genre]";
 import LicensesRoute from "../src/app/licenses";
 import ReportReviewRoute from "../src/app/report-review";
+import ResetPasswordRoute from "../src/app/reset-password";
 import ReviewRoute from "../src/app/review/[bookId]";
 import ScanRoute from "../src/app/scan";
 import SignInRoute from "../src/app/sign-in";
@@ -46,7 +48,8 @@ const routes = getMockContext({
   index: IndexRoute,
   reading: ReadingRoute,
   search: SearchRoute,
-  "book/[id]": BookRoute,
+  "books/[id]": BookRoute,
+  "u/[id]": PublicProfileRoute,
   "author/[id]": AuthorRoute,
   "genre/[genre]": GenreRoute,
   scan: ScanRoute,
@@ -63,6 +66,7 @@ const routes = getMockContext({
   "delete-account": DeleteAccountRoute,
   licenses: LicensesRoute,
   "verify-email": VerifyEmailRoute,
+  "reset-password": ResetPasswordRoute,
 });
 
 export function renderAt(initialUrl: string) {

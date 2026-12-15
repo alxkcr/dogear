@@ -42,6 +42,7 @@ class PasswordResetApiTest extends ApiTest {
 
         assertThat(message.from()).isEqualTo("noreply@usedogear.com");
         assertThat(message.subject()).isEqualTo("Reset your Dogear password");
+        assertThat(message.text()).contains("on the device where the Dogear app is installed");
 
         confirm(tokenIn(message), NEW_PASSWORD).then().statusCode(200);
 

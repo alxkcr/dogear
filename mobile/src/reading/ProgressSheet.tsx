@@ -51,7 +51,7 @@ export function ProgressSheet({ reading, onClose, onDone }: Props) {
 
   const openBook = () => {
     onClose();
-    router.push(`/book/${bookId}`);
+    router.push(`/books/${bookId}`);
   };
 
   return (

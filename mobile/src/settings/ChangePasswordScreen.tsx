@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { AccessibilityInfo, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { changePassword } from "../auth/account";
-import { fieldText, formText, problemFromError, type Field } from "../auth/problems";
+import { fieldText, formText, newPasswordProblem, problemFromError, type Field } from "../auth/problems";
 import { Button } from "../ui/Button";
 import { Notice } from "../ui/Notice";
 import { TextField } from "../ui/TextField";
@@ -13,8 +13,6 @@ import { LoadedProfile } from "./LoadedProfile";
 import { SettingsPage } from "./SettingsPage";
 
 type PasswordField = Extract<Field, "currentPassword" | "newPassword">;
-
-const MIN_PASSWORD_LENGTH = 12;
 
 export function ChangePasswordScreen() {
   const { t } = useTranslation();
@@ -40,7 +38,7 @@ function Form({ email }: { email: string }) {
 
   const localErrors: Partial<Record<PasswordField, Parameters<typeof fieldText>[1]>> = {
     currentPassword: currentPassword ? undefined : "currentPasswordRequired",
-    newPassword: [...newPassword].length < MIN_PASSWORD_LENGTH ? "passwordTooShort" : undefined,
+    newPassword: newPasswordProblem(newPassword),
   };
   const errorFor = (field: PasswordField) =>
     fieldText(t, (touched.has(field) && localErrors[field]) || problem?.fields[field]);

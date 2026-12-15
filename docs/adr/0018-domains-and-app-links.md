@@ -21,4 +21,4 @@
 ## Alternatives
 - **API under `usedogear.com/api` behind one host:** works, but couples web and API routing and deployments. Rejected.
 - **Dropping the `/api/v1` prefix on the API host:** cosmetic, and touches every controller, test and doc. Rejected.
-- **Custom URL scheme (`dogear://`):** not verified, can be claimed by any app and does nothing in a browser. Rejected.
+- **Custom URL scheme (`dogear://`):** not verified, can be claimed by any app and does nothing in a browser. Rejected. The share pages still use it for their "Open in Dogear" button only, because a link from `usedogear.com` to itself never opens the app; the shared links themselves stay on `https://usedogear.com`.

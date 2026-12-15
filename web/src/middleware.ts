@@ -4,17 +4,40 @@ import {
   homePath,
   isLanguage,
   preferredLanguage,
+  bookPath,
+  profilePath,
+  resetPasswordPath,
   verifyEmailPath,
   type Language,
 } from "./i18n/language";
-import { keepLinkPrivate } from "./lib/verifyEmail";
+import { keepLinkPrivate } from "./lib/privateLink";
 
 const ONE_YEAR_IN_SECONDS = 60 * 60 * 24 * 365;
 
 const BY_READER_LANGUAGE: Record<string, (language: Language) => string> = {
   [homePath("en")]: homePath,
   [verifyEmailPath("en")]: verifyEmailPath,
+  [resetPasswordPath("en")]: resetPasswordPath,
 };
+
+const SHARE_ROUTES = [
+  { pattern: /^\/books\/([^/]+)\/?$/, path: bookPath },
+  { pattern: /^\/u\/([^/]+)\/?$/, path: profilePath },
+];
+
+function byReaderLanguage(pathname: string): ((language: Language) => string) | undefined {
+  const fixed = BY_READER_LANGUAGE[pathname];
+  if (fixed) {
+    return fixed;
+  }
+  for (const { pattern, path } of SHARE_ROUTES) {
+    const id = pathname.match(pattern)?.[1];
+    if (id) {
+      return (language) => path(language, id);
+    }
+  }
+  return undefined;
+}
 
 export const onRequest = defineMiddleware(async (context, next) => {
   const { url, cookies, request, redirect } = context;
@@ -32,7 +55,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
     return redirect(url.pathname + url.search, 302);
   }
 
-  const localized = BY_READER_LANGUAGE[url.pathname];
+  const localized = byReaderLanguage(url.pathname);
   if (!localized || request.method !== "GET") {
     return next();
   }

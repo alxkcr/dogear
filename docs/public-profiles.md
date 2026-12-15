@@ -4,13 +4,13 @@ Profiles are private by default. A user with a verified email can make theirs pu
 
 ## Endpoint
 
-The endpoint needs an access token, like the rest of the API.
+The endpoint is open to guests, so the website's share pages (`usedogear.com/u/{userId}`) and the app can show a shared profile without signing in.
 
 | Request | Result |
 |---|---|
 | `GET /api/v1/profiles/{userId}` | The user's public profile |
 
-The `userId` is the `sub` claim of the user's access token.
+The `userId` is the `sub` claim of the user's access token, and `id` in `GET /api/v1/me`.
 
 The profile has these fields:
 
@@ -25,7 +25,6 @@ A Book counts as read in the year it was moved to `READ`, in UTC, the zone of th
 
 | Status | Problem `type` | When |
 |---|---|---|
-| `401` | | No access token |
 | `404` | `profile-not-found` | The user doesn't exist or their profile is private. Both cases give the same response. |
 
 Problem types are relative to `https://api.usedogear.com/problems/`.

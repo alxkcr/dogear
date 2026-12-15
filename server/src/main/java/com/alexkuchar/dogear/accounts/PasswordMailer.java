@@ -11,7 +11,7 @@ import org.springframework.web.util.UriComponentsBuilder;
 @EnableConfigurationProperties(AccountMailProperties.class)
 class PasswordMailer {
 
-    static final String RESET_PASSWORD_PATH = "/reset-password";
+    static final String WEBSITE_RESET_PASSWORD_PATH = "/reset-password";
 
     private final UserRepository users;
     private final PasswordReset passwordReset;
@@ -57,7 +57,7 @@ class PasswordMailer {
 
     private SimpleMailMessage resetMessage(String to, String token) {
         var link = UriComponentsBuilder.fromUri(properties.linkBaseUrl())
-                .path(RESET_PASSWORD_PATH)
+                .path(WEBSITE_RESET_PASSWORD_PATH)
                 .queryParam("token", token)
                 .build()
                 .toUriString();
@@ -69,7 +69,7 @@ class PasswordMailer {
                 Hi,
 
                 someone asked to reset the password of your Dogear account. To choose a new password, open this \
-                link within 24 hours:
+                link within 24 hours on the device where the Dogear app is installed:
 
                 %s
 
