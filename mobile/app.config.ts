@@ -7,6 +7,17 @@ const variant = process.env.APP_VARIANT ?? "development";
 const isDevelopment = variant === "development";
 const release = releaseOf(version);
 
+const GOOGLE_CLIENT_SUFFIX = ".apps.googleusercontent.com";
+const googleIosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID;
+const googleSignIn: [string, { iosUrlScheme: string }][] = googleIosClientId?.endsWith(GOOGLE_CLIENT_SUFFIX)
+  ? [
+      [
+        "@react-native-google-signin/google-signin",
+        { iosUrlScheme: `com.googleusercontent.apps.${googleIosClientId.slice(0, -GOOGLE_CLIENT_SUFFIX.length)}` },
+      ],
+    ]
+  : [];
+
 const LINK_HOST = "usedogear.com";
 const APP_LINK_PATHS = ["/verify-email"];
 
@@ -23,6 +34,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     bundleIdentifier: "com.usedogear.app",
     buildNumber: String(release.buildNumber),
     supportsTablet: false,
+    usesAppleSignIn: true,
     config: { usesNonExemptEncryption: false },
     infoPlist: { CFBundleAllowMixedLocalizations: true },
     associatedDomains: [`applinks:${LINK_HOST}`],
@@ -67,6 +79,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     "expo-localization",
     "expo-font",
     ["expo-secure-store", { faceIDPermission: false }],
+    "expo-apple-authentication",
+    ...googleSignIn,
     [
       "expo-splash-screen",
       {
