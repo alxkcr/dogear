@@ -108,6 +108,7 @@ describe("a shared book link without the app", () => {
     const html = main(await (await site.get(`/books/${DUNE_ID}`)).text());
 
     expect(html).toMatch(new RegExp(`<a[^>]*href="dogear://books/${DUNE_ID}"[^>]*>Open in Dogear</a>`));
+    expect(html).toContain("Don’t have Dogear yet? Get the app:");
     expect(html).toContain("App Store");
     expect(html).toContain("Google Play");
   });
@@ -202,10 +203,11 @@ describe("a shared profile link without the app", () => {
 
     expect(meta(html, "og:title")).toBe("Ada’s shelves on Dogear");
     expect(meta(html, "og:description")).toBe("Reading Dune. 12 books read in 2026.");
-    expect(meta(html, "og:image")).toBe("https://usedogear.com/og/landing-en.png");
+    expect(meta(html, "og:image")).toBe("https://covers.test/b1-M.jpg");
+    expect(meta(html, "og:image:alt")).toBe("Cover of Dune");
     expect(meta(html, "og:url")).toBe(`https://usedogear.com/u/${ADA_ID}`);
     expect(meta(html, "og:type")).toBe("profile");
-    expect(meta(html, "twitter:card")).toBe("summary_large_image");
+    expect(meta(html, "twitter:card")).toBe("summary");
     expect(main(html)).toMatch(new RegExp(`<a[^>]*href="dogear://u/${ADA_ID}"[^>]*>Open in Dogear</a>`));
   });
 
@@ -228,5 +230,6 @@ describe("a shared profile link without the app", () => {
     expect(main(html)).toContain("2026: 12 Bücher gelesen");
     expect(main(html)).toMatch(/<h2[^>]*>Lese ich gerade<\/h2>/);
     expect(meta(html, "og:title")).toBe("Adas Regal auf Dogear");
+    expect(meta(html, "og:description")).toBe("Liest gerade Dune. 2026: 12 Bücher gelesen.");
   });
 });

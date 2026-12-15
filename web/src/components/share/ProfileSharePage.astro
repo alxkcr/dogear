@@ -31,6 +31,7 @@ const summary = [
 ]
   .filter(Boolean)
   .join(" ");
+const featured = SHELF_ORDER.flatMap((status) => profile?.shelves?.[status] ?? []).find((entry) => entry.book?.cover?.medium)?.book;
 const message = shared.state === "notFound" ? share.profileNotFound : share.profileUnavailable;
 ---
 
@@ -41,12 +42,15 @@ const message = shared.state === "notFound" ? share.profileNotFound : share.prof
       paths={paths}
       title={share.profileTitle(name)}
       description={summary || share.profileDescription(name)}
-      socialImage={`/og/landing-${language}.png`}
-      socialImageAlt={text.socialImageAlt}
+      socialImage={featured?.cover?.medium ?? `/og/landing-${language}.png`}
+      socialImageAlt={featured ? share.coverAlt(featured.title ?? "") : text.socialImageAlt}
+      socialImageSize={featured ? null : undefined}
+      card={featured ? "summary" : "summary_large_image"}
       pageType="profile"
     >
       <article class="wrap profile" aria-labelledby="profile-name">
         <h1 id="profile-name">{name}</h1>
+        <OpenInApp language={language} appPath={profilePath("en", id)} />
         {
           years.length > 0 ? (
             <section aria-label={share.yearsHeading}>
@@ -58,7 +62,6 @@ const message = shared.state === "notFound" ? share.profileNotFound : share.prof
             </section>
           ) : null
         }
-        <OpenInApp language={language} appPath={profilePath("en", id)} />
         {shelves.length === 0 ? <p class="empty">{share.emptyShelves}</p> : null}
         {
           shelves.map((shelf) => (

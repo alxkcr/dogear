@@ -41,10 +41,10 @@ export function PublicProfileScreen({ id }: { id: string }) {
       </Page>
     );
   }
-  return <ProfilePage id={id} profile={profile.data} />;
+  return <PublicProfileContent id={id} profile={profile.data} />;
 }
 
-function ProfilePage({ id, profile }: { id: string; profile: PublicProfile }) {
+function PublicProfileContent({ id, profile }: { id: string; profile: PublicProfile }) {
   const { t } = useTranslation();
   const years = [...(profile.booksReadPerYear ?? [])].sort((a, b) => (b.year ?? 0) - (a.year ?? 0));
   const shelves = SHELF_ORDER.map((status) => ({

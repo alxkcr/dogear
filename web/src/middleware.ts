@@ -18,7 +18,7 @@ const BY_READER_LANGUAGE: Record<string, (language: Language) => string> = {
   [verifyEmailPath("en")]: verifyEmailPath,
 };
 
-const SHARED = [
+const SHARE_ROUTES = [
   { pattern: /^\/books\/([^/]+)\/?$/, path: bookPath },
   { pattern: /^\/u\/([^/]+)\/?$/, path: profilePath },
 ];
@@ -28,7 +28,7 @@ function byReaderLanguage(pathname: string): ((language: Language) => string) | 
   if (fixed) {
     return fixed;
   }
-  for (const { pattern, path } of SHARED) {
+  for (const { pattern, path } of SHARE_ROUTES) {
     const id = pathname.match(pattern)?.[1];
     if (id) {
       return (language) => path(language, id);

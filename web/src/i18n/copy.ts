@@ -128,7 +128,7 @@ const en: Copy = {
   },
   share: {
     openInApp: "Open in Dogear",
-    noApp: "No Dogear on this phone yet? Get the app:",
+    noApp: "Don’t have Dogear yet? Get the app:",
     coverAlt: (title) => `Cover of ${title}`,
     byline: (title, authors) => (authors ? `${title} by ${authors}` : title),
     rating: (rating, count) => `Rated ${rating} from ${count} ${count === 1 ? "review" : "reviews"}`,
@@ -246,7 +246,7 @@ const de: Copy = {
   },
   share: {
     openInApp: "In Dogear öffnen",
-    noApp: "Noch kein Dogear auf diesem Handy? Hol dir die App:",
+    noApp: "Noch kein Dogear? Hol dir die App:",
     coverAlt: (title) => `Cover von ${title}`,
     byline: (title, authors) => (authors ? `${title} von ${authors}` : title),
     rating: (rating, count) => `Bewertet mit ${rating} aus ${count} ${count === 1 ? "Rezension" : "Rezensionen"}`,
@@ -265,7 +265,7 @@ const de: Copy = {
     profileTitle: (name) => `${name}${/[sßxz]$/i.test(name) ? "’" : "s"} Regal auf Dogear`,
     profileDescription: (name) => `Die Bücher, die ${name} lesen will, gerade liest und gelesen hat.`,
     readingNow: (titles) => `Liest gerade ${titles}.`,
-    booksReadIn: (count, year) => `${count} ${count === 1 ? "Buch" : "Bücher"} gelesen in ${year}.`,
+    booksReadIn: (count, year) => `${year}: ${count} ${count === 1 ? "Buch" : "Bücher"} gelesen.`,
     yearCount: (count, year) => `${year}: ${count} ${count === 1 ? "Buch" : "Bücher"} gelesen`,
     yearsHeading: "Gelesene Bücher pro Jahr",
     shelves: { WANT_TO_READ: "Will ich lesen", READING: "Lese ich gerade", READ: "Gelesen", DID_NOT_FINISH: "Abgebrochen" },

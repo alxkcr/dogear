@@ -69,10 +69,10 @@ docker run --rm -p 4321:4321 -e DOGEAR_API_URL=http://host.docker.internal:8080 
 
 | Path | What |
 |---|---|
-| `src/pages/` | Routes: landing, `impressum` and `privacy` in English, the same under `de/` in German |
-| `src/components/`, `src/layouts/` | Landing page, legal pages, header, footer and the shared page shell |
+| `src/pages/` | Routes: landing, `impressum`, `privacy`, `verify-email` and the share pages `books/[id]` and `u/[id]` in English, the same under `de/` in German |
+| `src/components/`, `src/layouts/` | Landing page, legal pages, verification page, share pages (`share/`), store links, header, footer and the shared page shell |
 | `src/i18n/` | English and German copy, language detection |
-| `src/lib/` | API reads and environment configuration |
+| `src/lib/` | API reads (landing covers, verification, share pages), app-link association files and environment configuration |
 | `src/middleware.ts` | Language redirect and the remembered choice |
 | `public/` | Favicon and Open Graph images |
 | `test/` | Page tests and the fake API harness |
