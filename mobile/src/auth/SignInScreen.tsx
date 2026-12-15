@@ -9,8 +9,11 @@ import { Icon } from "../ui/Icon";
 import { Notice } from "../ui/Notice";
 import { Text } from "../ui/Text";
 import { TextField } from "../ui/TextField";
-import { logIn, signUp } from "./account";
+import { continueWith, logIn, signUp } from "./account";
 import { emailProblem, fieldText, formText, newPasswordProblem, problemFromError, type Field } from "./problems";
+import { ProviderButtons } from "./ProviderButtons";
+import { useProviders } from "./useProviders";
+import type { Provider } from "./providers";
 import { dropPendingAction, takePendingAction, type SignInReason } from "./useRequireSignIn";
 
 export type SignInMode = "logIn" | "signUp";
@@ -32,22 +35,39 @@ export function SignInScreen({ mode: initialMode, reason, title }: Props) {
   const [touched, setTouched] = useState<ReadonlySet<Field>>(new Set());
   const signingUp = mode === "signUp";
 
+  const providers = useProviders();
+
   useEffect(() => dropPendingAction, []);
+
+  const finish = (newReader: boolean) => {
+    const action = takePendingAction();
+    if (newReader) {
+      router.replace({ pathname: "/favorite-genres", params: action ? { after: "return" } : {} });
+    } else {
+      router.back();
+    }
+    action?.();
+  };
 
   const submit = useMutation({
     mutationFn: () =>
       signingUp ? signUp(displayName.trim(), email.trim(), password) : logIn(email.trim(), password),
-    onSuccess: () => {
-      const action = takePendingAction();
-      if (signingUp) {
-        router.replace({ pathname: "/favorite-genres", params: action ? { after: "return" } : {} });
-      } else {
-        router.back();
-      }
-      action?.();
-    },
+    onSuccess: () => finish(signingUp),
   });
   const problem = submit.error ? problemFromError(submit.error) : undefined;
+
+  const viaProvider = useMutation({
+    mutationFn: (provider: Provider) => continueWith(provider),
+    onMutate: () => submit.reset(),
+    onSuccess: (result) => {
+      if (result !== "cancelled") {
+        finish(result === "newReader");
+      }
+    },
+  });
+  const providerError = viaProvider.error
+    ? formText(t, problemFromError(viaProvider.error).form, viaProvider.variables)
+    : undefined;
 
   const localErrors: Partial<Record<Field, Parameters<typeof fieldText>[1]>> = {
     displayName: signingUp && !displayName.trim() ? "nameRequired" : undefined,
@@ -64,6 +84,7 @@ export function SignInScreen({ mode: initialMode, reason, title }: Props) {
   const edit = (setter: (value: string) => void) => (value: string) => {
     setter(value);
     submit.reset();
+    viaProvider.reset();
   };
 
   const onSubmit = () => {
@@ -106,6 +127,19 @@ export function SignInScreen({ mode: initialMode, reason, title }: Props) {
         </Text>
         {reason && title ? <Text tone="secondary">{t(`auth.reason.${reason}`, { title })}</Text> : null}
       </View>
+      {providers.length > 0 ? (
+        <>
+          <ProviderButtons onPress={(provider) => viaProvider.mutate(provider)} busy={viaProvider.isPending} />
+          {providerError ? <Notice tone="error" message={providerError} /> : null}
+          <View style={styles.or}>
+            <View style={styles.rule} />
+            <Text variant="callout" tone="secondary">
+              {t("auth.or")}
+            </Text>
+            <View style={styles.rule} />
+          </View>
+        </>
+      ) : null}
       <View style={styles.fields}>
         {signingUp ? (
           <TextField
@@ -192,6 +226,16 @@ const styles = StyleSheet.create((theme, runtime) => ({
   },
   intro: {
     gap: theme.space.xs,
+  },
+  or: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.space.sm,
+  },
+  rule: {
+    flex: 1,
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: theme.colors.line.divider,
   },
   fields: {
     gap: theme.space.md,

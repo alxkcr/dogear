@@ -2,6 +2,7 @@ import type { components } from "@dogear/api-client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../api";
 import { ProblemError, problemFromResponse } from "./problems";
+import { providerCredential, type Provider } from "./providers";
 import { session } from "./session";
 import { useSessionStatus } from "./SessionProvider";
 
@@ -32,6 +33,23 @@ export async function signUp(displayName: string, email: string, password: strin
     }
     throw error;
   }
+}
+
+export type ProviderSignIn = "cancelled" | "signedIn" | "newReader";
+
+export async function continueWith(provider: Provider): Promise<ProviderSignIn> {
+  const credential = await providerCredential(provider);
+  if (!credential) {
+    return "cancelled";
+  }
+  const tokens = accepted(
+    await (credential.provider === "google"
+      ? api.POST("/api/v1/auth/oauth/google", { body: credential.body })
+      : api.POST("/api/v1/auth/oauth/apple", { body: credential.body })),
+  );
+  await session.signIn(tokens);
+  const profile = await api.GET("/api/v1/me").catch(() => undefined);
+  return profile?.data?.favoriteGenres?.length === 0 ? "newReader" : "signedIn";
 }
 
 export async function requestPasswordReset(email: string) {
@@ -109,4 +127,42 @@ export async function changePassword(email: string, currentPassword: string, new
 export async function deleteAccount() {
   accepted(await api.DELETE("/api/v1/me"));
   await session.forget();
+}
+
+export type Identity = components["schemas"]["IdentityResponse"];
+
+export const IDENTITIES_QUERY_KEY = ["me", "identities"] as const;
+
+export function useIdentities() {
+  const status = useSessionStatus();
+  return useQuery({
+    queryKey: IDENTITIES_QUERY_KEY,
+    enabled: status === "signedIn",
+    queryFn: async ({ signal }) => {
+      const { data, response } = await api.GET("/api/v1/me/identities", { signal });
+      if (!response.ok || !data) {
+        throw new Error(`Request failed with ${response.status}`);
+      }
+      return data;
+    },
+  });
+}
+
+export async function linkIdentity(provider: Provider): Promise<Identity | null> {
+  const credential = await providerCredential(provider);
+  if (!credential) {
+    return null;
+  }
+  return accepted(
+    await (credential.provider === "google"
+      ? api.POST("/api/v1/me/identities/google", { body: credential.body })
+      : api.POST("/api/v1/me/identities/apple", { body: credential.body })),
+  );
+}
+
+export async function unlinkIdentity(id: string) {
+  const result = await api.DELETE("/api/v1/me/identities/{id}", { params: { path: { id } } });
+  if (!result.response.ok) {
+    throw new ProblemError(problemFromResponse(result.response, result.error));
+  }
 }

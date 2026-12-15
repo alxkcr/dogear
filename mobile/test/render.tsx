@@ -25,6 +25,7 @@ import ResetPasswordRoute from "../src/app/reset-password";
 import ReviewRoute from "../src/app/review/[bookId]";
 import ScanRoute from "../src/app/scan";
 import SignInRoute from "../src/app/sign-in";
+import LoginMethodsRoute from "../src/app/login-methods";
 import VerifyEmailRoute from "../src/app/verify-email";
 import { SessionProvider } from "../src/auth/SessionProvider";
 
@@ -62,6 +63,7 @@ const routes = getMockContext({
   discover: DiscoverRoute,
   "favorite-genres": FavoriteGenresRoute,
   "edit-profile": EditProfileRoute,
+  "login-methods": LoginMethodsRoute,
   "change-password": ChangePasswordRoute,
   "delete-account": DeleteAccountRoute,
   licenses: LicensesRoute,

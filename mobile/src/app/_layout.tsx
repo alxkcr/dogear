@@ -33,6 +33,7 @@ const DETAIL_ROUTES = [
   "forgot-password",
   "scan",
   "edit-profile",
+  "login-methods",
   "change-password",
   "delete-account",
   "licenses",

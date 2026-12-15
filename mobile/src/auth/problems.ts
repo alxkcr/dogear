@@ -1,4 +1,5 @@
 import type { TFunction } from "i18next";
+import { ProviderFailure, providerName, type Provider } from "./providers";
 
 export type Field = "email" | "password" | "displayName" | "currentPassword" | "newPassword";
 
@@ -18,8 +19,17 @@ type FieldMessage =
   | "currentPasswordWrong"
   | "invalid";
 
+type ProviderMessage =
+  | "providerFailed"
+  | "providerRejected"
+  | "providerUnavailable"
+  | "providerEmailUnverified"
+  | "identityLinkedElsewhere"
+  | "lastLoginMethod";
+
 type FormMessage =
   | { key: "invalidCredentials" | "existingAccount" | "emailNotVerified" | "tooManyAttemptsLater" | "offline" | "unexpected" }
+  | { key: ProviderMessage }
   | { key: "tooManyAttempts"; minutes: number };
 
 export type Problem = {
@@ -31,6 +41,15 @@ type ProblemBody = { type?: string; errors?: { field?: string; message?: string 
 
 const SECONDS_PER_MINUTE = 60;
 const FIELDS: readonly string[] = ["email", "password", "displayName", "currentPassword", "newPassword"] satisfies Field[];
+
+const PROVIDER_PROBLEMS: Record<string, ProviderMessage | undefined> = {
+  "invalid-id-token": "providerRejected",
+  "invalid-authorization-code": "providerRejected",
+  "provider-unavailable": "providerUnavailable",
+  "unverified-provider-email": "providerEmailUnverified",
+  "identity-already-linked": "identityLinkedElsewhere",
+  "last-login-method": "lastLoginMethod",
+};
 
 const EMAIL = /^[^\s@]+@[^\s@]+$/;
 const MIN_PASSWORD_LENGTH = 12;
@@ -95,6 +114,10 @@ export function problemFromResponse(response: Response, body: unknown): Problem 
   if (type.endsWith("/email-not-verified")) {
     return { fields: {}, form: { key: "emailNotVerified" } };
   }
+  const providerProblem = PROVIDER_PROBLEMS[type.slice(type.lastIndexOf("/") + 1)];
+  if (providerProblem) {
+    return { fields: {}, form: { key: providerProblem } };
+  }
   const fields: Problem["fields"] = {};
   for (const error of errors) {
     if (isField(error.field) && !fields[error.field]) {
@@ -111,6 +134,9 @@ export function problemFromError(error: unknown): Problem {
   if (error instanceof ProblemError) {
     return error.problem;
   }
+  if (error instanceof ProviderFailure) {
+    return { fields: {}, form: { key: "providerFailed" } };
+  }
   return { fields: {}, form: { key: isNetworkFailure(error) ? "offline" : "unexpected" } };
 }
 
@@ -122,11 +148,11 @@ export function fieldText(t: TFunction, message: FieldMessage | undefined) {
   return message ? t(`auth.field.${message}`) : undefined;
 }
 
-export function formText(t: TFunction, message: FormMessage | undefined) {
+export function formText(t: TFunction, message: FormMessage | undefined, provider?: Provider) {
   if (!message) {
     return undefined;
   }
   return message.key === "tooManyAttempts"
     ? t("auth.problem.tooManyAttempts", { count: message.minutes })
-    : t(`auth.problem.${message.key}`);
+    : t(`auth.problem.${message.key}`, { provider: provider ? providerName(provider) : "" });
 }

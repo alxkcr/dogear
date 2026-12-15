@@ -89,7 +89,7 @@ Relied on without confirmation: that Apple expects a 2xx answer and retries othe
 
 | Property | Default | Meaning |
 |---|---|---|
-| `dogear.google.client-ids` | empty | OAuth client IDs of the Android and iOS apps; tokens for any other audience are rejected, so an empty list rejects every token |
+| `dogear.google.client-ids` | empty | OAuth client IDs whose tokens are accepted: the web client ID (the audience of tokens the Android app requests) and the iOS client ID; tokens for any other audience are rejected, so an empty list rejects every token |
 | `dogear.google.jwk-set-uri` | `https://www.googleapis.com/oauth2/v3/certs` | Where Google publishes its signing keys |
 | `dogear.apple.client-id` | `com.usedogear.app` | The iOS app's bundle ID, the audience of its identity tokens |
 | `dogear.apple.team-id` | none | Apple Developer team ID |
@@ -122,6 +122,34 @@ DOGEAR_APPLE_KEY_ID=<key-id>
 ```
 
 Restart the app afterwards; it reads secrets only at startup. To try Apple locally, patch the same key into the local Vault and set both variables for the `app` service.
+
+### Mobile app
+
+The sign-in screen offers *Continue with Apple* on iOS and *Continue with Google* on both platforms, and Profile → Ways to log in links and unlinks them. The app gets an ID token natively and posts it to the API; Apple's authorization code and a nonce go along, so the API can redeem the code and check the token was issued for this request. The Apple button is Apple's own and comes first, as the App Store asks for apps that offer other social logins. Without `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` (and on iOS `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`) the app offers no Google sign-in.
+
+The iOS client ID also writes the URL scheme Google needs into `Info.plist`, so changing it needs a native rebuild. Native sign-in needs a development build on a real device or simulator; the Jest tests replace both native SDKs with fakes in `mobile/test/`.
+
+### Setting up Google
+
+In the [Google Cloud console](https://console.cloud.google.com/auth/overview), in a project for Dogear:
+
+1. **Branding:** app name *Dogear*, a support email, the authorized domain `usedogear.com`, the privacy policy `https://usedogear.com/privacy` and the home page `https://usedogear.com`. Under *Data access* the scopes `openid`, `email` and `profile` are enough. Publish the app (*Audience* → *Publish app*); in testing mode only listed test users can sign in.
+2. **Web client:** create an OAuth client of type *Web application*, with no origins or redirect URIs. Its client ID is the app's `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`; the Android app asks Google for ID tokens with this audience.
+3. **Android clients:** create one OAuth client of type *Android* per signing certificate, each with package `com.usedogear.app` and the certificate's SHA-1: the Play app signing key (Play Console → *Test and release* → *App integrity*), the EAS upload key (`npx eas-cli credentials --platform android`) for internal builds, and the debug keystore for local development builds (`keytool -list -v -keystore ~/.android/debug.keystore -storepass android`). Google sign-in on Android fails with `DEVELOPER_ERROR` for a certificate it does not know. These client IDs are not used anywhere else.
+4. **iOS client:** create an OAuth client of type *iOS* with bundle ID `com.usedogear.app`. Its client ID is the app's `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`.
+
+Then set the app's variables per EAS environment ([mobile README](../mobile/README.md#google-and-apple-sign-in)) and the server's `DOGEAR_GOOGLE_CLIENT_IDS=<web-client-id>,<ios-client-id>`.
+
+For Apple, the app's config sets the *Sign in with Apple* entitlement (`ios.usesAppleSignIn`); EAS enables the matching capability on the App ID when it builds with managed credentials. The server side is in [Setting up Apple](#setting-up-apple).
+
+### Checking on real devices
+
+Native sign-in cannot run in Jest, so a pull request that changes it is checked by hand, against the local stack or a staging API with the client IDs set:
+
+- iOS: *Continue with Apple* creates an account on first use (with name and, if chosen, a relay address), signs in to the same account the second time, and the profile then lists Apple under “Ways to log in”. Cancelling the Apple sheet leaves the sign-in screen unchanged.
+- iOS and Android: *Continue with Google* shows the account picker every time, signs in, and links to an existing account with the same verified email.
+- Ways to log in: link the other provider, unlink it, link it again from the confirmation, and check that unlinking the only way to log in of a password-less account is refused with an explanation.
+- Light and dark mode, English and German, and the largest text size on the sign-in screen and Ways to log in.
 
 ## Tests
 

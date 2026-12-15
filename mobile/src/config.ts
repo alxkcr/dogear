@@ -24,3 +24,8 @@ export function legalUrl(page: "impressum" | "privacy", language: string): strin
 export const sentryDsn = process.env.EXPO_PUBLIC_SENTRY_DSN;
 
 export const isProductionBuild = !__DEV__ && Constants.expoConfig?.extra?.variant === "production";
+
+export const googleClientIds = {
+  web: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID || undefined,
+  ios: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID || undefined,
+};

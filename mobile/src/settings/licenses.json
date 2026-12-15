@@ -8,6 +8,10 @@
     "license": "MIT AND OFL-1.1"
   },
   {
+    "name": "@react-native-google-signin/google-signin",
+    "license": "MIT"
+  },
+  {
     "name": "@sentry/react-native",
     "license": "MIT"
   },
@@ -20,6 +24,10 @@
     "license": "MIT"
   },
   {
+    "name": "expo-apple-authentication",
+    "license": "MIT"
+  },
+  {
     "name": "expo-build-properties",
     "license": "MIT"
   },
@@ -29,6 +37,10 @@
   },
   {
     "name": "expo-constants",
+    "license": "MIT"
+  },
+  {
+    "name": "expo-crypto",
     "license": "MIT"
   },
   {

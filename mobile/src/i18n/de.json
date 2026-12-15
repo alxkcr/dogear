@@ -142,7 +142,23 @@
     "deletedTitle": "Konto gelöscht",
     "deletedBody": "Dein Regal, dein Leseverlauf und deine Rezensionen sind entfernt. Bücher suchen und stöbern kannst du auch ohne Konto.",
     "licensesBody": "Dogear baut auf diesen Open-Source-Paketen auf. Öffne eins, um seine Lizenz bei npm zu lesen.",
-    "licenseOf": "{{name}}, {{license}}"
+    "licenseOf": "{{name}}, {{license}}",
+    "loginMethods": "Anmeldemethoden",
+    "loginMethodsBody": "Mit einem verknüpften Google- oder Apple-Konto meldest du dich ohne E-Mail-Adresse und Passwort an.",
+    "loginMethodsError": "Deine Anmeldemethoden konnten nicht geladen werden.",
+    "loginMethodsLoading": "Anmeldemethoden werden geladen",
+    "noLoginMethods": "Google und Apple lassen sich auf diesem Gerät nicht verknüpfen.",
+    "linkedSince": "Verknüpft am {{date}}",
+    "notLinked": "Nicht verknüpft",
+    "link": "Verknüpfen",
+    "unlink": "Trennen",
+    "linkProvider": "{{provider}} verknüpfen",
+    "unlinkProvider": "{{provider}} trennen",
+    "providerLinked": "{{provider}} ist verknüpft. Du kannst dich jetzt damit anmelden.",
+    "providerUnlinked": "{{provider}} ist nicht mehr verknüpft.",
+    "linkAgain": "Wieder verknüpfen",
+    "linking": "{{provider}} wird verknüpft",
+    "unlinking": "{{provider}} wird getrennt"
   },
   "search": {
     "label": "Bücher suchen",
@@ -376,7 +392,13 @@
       "tooManyAttemptsLater": "Zu viele Versuche. Warte ein paar Minuten und versuch es dann noch einmal.",
       "emailNotVerified": "Bestätige zuerst deine E-Mail-Adresse. Den Link findest du in der E-Mail von Dogear.",
       "offline": "Dogear ist nicht erreichbar. Prüf deine Verbindung und versuch es noch einmal.",
-      "unexpected": "Bei Dogear ist etwas schiefgelaufen. Versuch es gleich noch einmal."
+      "unexpected": "Bei Dogear ist etwas schiefgelaufen. Versuch es gleich noch einmal.",
+      "providerFailed": "Die Anmeldung mit {{provider}} hat nicht geklappt. Versuch es noch einmal oder nutz E-Mail-Adresse und Passwort.",
+      "providerRejected": "Dogear konnte deine Anmeldung mit {{provider}} nicht bestätigen. Versuch es noch einmal.",
+      "providerUnavailable": "Die Anmeldung mit {{provider}} geht gerade nicht. Versuch es später noch einmal oder nutz E-Mail-Adresse und Passwort.",
+      "providerEmailUnverified": "{{provider}} hat die E-Mail-Adresse dieses Kontos nicht bestätigt. Darum öffnet es nicht das Dogear-Konto mit dieser Adresse. Melde dich mit E-Mail-Adresse und Passwort an und verknüpfe {{provider}} dann unter „Anmeldemethoden“.",
+      "identityLinkedElsewhere": "Dieses {{provider}}-Konto ist schon mit einem anderen Dogear-Konto verknüpft.",
+      "lastLoginMethod": "{{provider}} ist deine einzige Anmeldemethode, darum bleibt es verknüpft. Verknüpfe zuerst eine andere oder melde dich ab und leg über „Passwort vergessen?“ ein Passwort fest."
     },
     "reset": {
       "title": "Passwort zurücksetzen",
@@ -384,7 +406,10 @@
       "send": "Link senden",
       "sent": "Schau in dein Postfach. Gehört {{email}} zu einem Konto, ist ein Link zum Zurücksetzen unterwegs. Er gilt 24 Stunden.",
       "backToLogIn": "Zurück zur Anmeldung"
-    }
+    },
+    "continueWithGoogle": "Weiter mit Google",
+    "or": "oder",
+    "loggingIn": "Anmeldung läuft"
   },
   "verifyBanner": {
     "body": "Bestätige deine E-Mail-Adresse, damit du Rezensionen schreiben und dein Konto später wiederherstellen kannst.",
