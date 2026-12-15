@@ -3364,7 +3364,6 @@
             "description": "OK"
           }
         },
-        "security": [ ],
         "tags": [
           "public-profile-controller"
         ]
