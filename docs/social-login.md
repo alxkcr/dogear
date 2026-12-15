@@ -123,6 +123,12 @@ DOGEAR_APPLE_KEY_ID=<key-id>
 
 Restart the app afterwards; it reads secrets only at startup. To try Apple locally, patch the same key into the local Vault and set both variables for the `app` service.
 
+### Mobile app
+
+The sign-in screen offers *Continue with Apple* on iOS and *Continue with Google* on both platforms, and Profile → Ways to log in links and unlinks them. The app gets an ID token natively and posts it to the API; Apple's authorization code and a nonce go along, so the API can redeem the code and check the token was issued for this request. The Apple button is Apple's own and comes first, as the App Store asks for apps that offer other social logins. Without `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` (and on iOS `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`) the app offers no Google sign-in.
+
+The iOS client ID also writes the URL scheme Google needs into `Info.plist`, so changing it needs a native rebuild. Native sign-in needs a development build on a real device or simulator; the Jest tests replace both native SDKs with fakes in `mobile/test/`.
+
 ### Setting up Google
 
 In the [Google Cloud console](https://console.cloud.google.com/auth/overview), in a project for Dogear:
@@ -140,10 +146,10 @@ For Apple, the app's config sets the *Sign in with Apple* entitlement (`ios.uses
 
 Native sign-in cannot run in Jest, so a pull request that changes it is checked by hand, against the local stack or a staging API with the client IDs set:
 
-- iOS: *Continue with Apple* creates an account on first use (with name and, if chosen, a relay address), signs in to the same account the second time, and the profile then lists Apple under Sign-in methods. Cancelling the Apple sheet leaves the sign-in screen unchanged.
+- iOS: *Continue with Apple* creates an account on first use (with name and, if chosen, a relay address), signs in to the same account the second time, and the profile then lists Apple under “Ways to log in”. Cancelling the Apple sheet leaves the sign-in screen unchanged.
 - iOS and Android: *Continue with Google* shows the account picker every time, signs in, and links to an existing account with the same verified email.
-- Sign-in methods: link the other provider, unlink it again, and check that unlinking the only way to log in of a password-less account is refused with an explanation.
-- Light and dark mode, English and German, and the largest text size on the sign-in screen and Sign-in methods.
+- Ways to log in: link the other provider, unlink it, link it again from the confirmation, and check that unlinking the only way to log in of a password-less account is refused with an explanation.
+- Light and dark mode, English and German, and the largest text size on the sign-in screen and Ways to log in.
 
 ## Tests
 
