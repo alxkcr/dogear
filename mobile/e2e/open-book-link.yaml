@@ -5,6 +5,9 @@ env:
 ---
 - launchApp:
     clearState: true
+- extendedWaitUntil:
+    visible: "Find a book"
+    timeout: 15000
 - runScript:
     file: scripts/book-id.js
     env:
