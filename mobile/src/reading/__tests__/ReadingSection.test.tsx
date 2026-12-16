@@ -51,6 +51,9 @@ function serveReading(initial: Reading[]) {
     moves: [] as unknown[],
   };
   server.use(
+    http.get(`${API}/me/recommendations`, () =>
+      HttpResponse.json({ content: [], page: { size: 20, number: 0, totalElements: 0, totalPages: 0 } }),
+    ),
     http.get(`${API}/me/reading`, ({ request }) => {
       if (request.headers.get("Authorization") !== "Bearer access-1") {
         return HttpResponse.json({}, { status: 401 });
@@ -92,11 +95,11 @@ function serveReading(initial: Reading[]) {
 
 async function openReading() {
   await setItemAsync("dogear.session", JSON.stringify(tokens));
-  await renderAt("/reading");
+  await renderAt("/home");
 }
 
-describe("ReadingScreen", () => {
-  it("lists the books being read with page, percentage and last read time, latest first", async () => {
+describe("the reading section on Home", () => {
+  it("lists the books being read as cards with page and percentage, latest first", async () => {
     serveReading([dune, momo]);
     await openReading();
 
@@ -105,8 +108,9 @@ describe("ReadingScreen", () => {
       "Update progress of Dune, Frank Herbert, page 120 of 535, 22%, Last read 2 hours ago",
       "Update progress of Momo, Michael Ende, page 0 of 304, 0%, Last read 3 days ago",
     ]);
+    expect(within(rows[0]!).getByText("Dune")).toBeOnTheScreen();
     expect(within(rows[0]!).getByText("Page 120 of 535 · 22%")).toBeOnTheScreen();
-    expect(within(rows[0]!).getByText("Last read 2 hours ago")).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Reading now" })).toBeOnTheScreen();
   });
 
   it("saves the page reached in two taps and moves the book to the top", async () => {
@@ -174,26 +178,13 @@ describe("ReadingScreen", () => {
     expect(await screen.findByText("Saved page 130 of “Dune”.")).toBeOnTheScreen();
   });
 
-  it("leads to Search and Discover when nothing is being read", async () => {
+  it("says that started books show up here when nothing is being read", async () => {
     serveReading([]);
-    server.use(
-      http.get(`${API}/me/recommendations`, () =>
-        HttpResponse.json({ content: [], page: { size: 20, number: 0, totalElements: 0, totalPages: 0 } }),
-      ),
-    );
     await openReading();
 
     expect(await screen.findByText("Nothing on the go")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("button", { name: "See recommendations" }));
-    expect(await screen.findByRole("header", { name: "Discover" })).toBeOnTheScreen();
-  });
-
-  it("offers search from the empty state", async () => {
-    serveReading([]);
-    await openReading();
-
-    await fireEvent.press(await screen.findByRole("button", { name: "Search books" }));
-    expect(await screen.findByText("Find a book")).toBeOnTheScreen();
+    expect(screen.getByText("Books you start show up here with the page you reached.")).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Recommended for you" })).toBeOnTheScreen();
   });
 
   it("shows an error with a retry that recovers", async () => {
@@ -203,19 +194,24 @@ describe("ReadingScreen", () => {
 
     expect(await screen.findByText("Couldn’t load the books you’re reading")).toBeOnTheScreen();
     state.down = false;
-    await fireEvent.press(screen.getByRole("button", { name: "Try again" }));
+    await fireEvent.press(screen.getAllByRole("button", { name: "Try again" })[0]!);
 
     expect(await screen.findByRole("button", { name: /^Update progress of Dune/ })).toBeOnTheScreen();
   });
 
-  it("invites a guest to log in", async () => {
-    await renderAt("/reading");
+  it("is left out for a guest", async () => {
+    server.use(
+      http.get(`${API}/genres/:genre/books`, () =>
+        HttpResponse.json({ content: [], page: { size: 20, number: 0, totalElements: 0, totalPages: 0 } }),
+      ),
+    );
+    await renderAt("/home");
 
-    expect(await screen.findByText("Track your pages")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Log in" })).toBeOnTheScreen();
+    expect(await screen.findByRole("header", { name: "Top-rated books" })).toBeOnTheScreen();
+    expect(screen.queryByRole("header", { name: "Reading now" })).not.toBeOnTheScreen();
   });
 
-  it("opens on Reading for a signed-in reader", async () => {
+  it("opens on Home with the books being read for a signed-in reader", async () => {
     serveReading([dune]);
     await setItemAsync("dogear.session", JSON.stringify(tokens));
     await session.restore();

@@ -25,9 +25,10 @@ function page(titles: string[], number = 0, totalPages = 1) {
 
 async function signedIn() {
   await setItemAsync("dogear.session", JSON.stringify(tokens));
+  server.use(http.get(`${API}/me/reading`, () => HttpResponse.json([])));
 }
 
-describe("Discover for a signed-in reader", () => {
+describe("Home for a signed-in reader", () => {
   beforeEach(signedIn);
 
   it("lists recommendations with their ratings", async () => {
@@ -38,12 +39,12 @@ describe("Discover for a signed-in reader", () => {
           : HttpResponse.json({}, { status: 401 }),
       ),
     );
-    await renderAt("/discover");
+    await renderAt("/home");
 
     expect(
       await screen.findByRole("link", { name: "The Dispossessed, Ursula K. Le Guin, Rated 4.5 from 12 reviews" }),
     ).toBeOnTheScreen();
-    expect(screen.getByRole("header", { name: "Discover" })).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Home" })).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Log in" })).not.toBeOnTheScreen();
   });
 
@@ -54,7 +55,7 @@ describe("Discover for a signed-in reader", () => {
         return HttpResponse.json(page([number === 0 ? "The Dispossessed" : "Tehanu"], number, 2));
       }),
     );
-    await renderAt("/discover");
+    await renderAt("/home");
     await screen.findByRole("link", { name: /^The Dispossessed/ });
 
     await fireEvent(screen.getByTestId("book-list"), "onEndReached");
@@ -71,7 +72,7 @@ describe("Discover for a signed-in reader", () => {
         return HttpResponse.json(page([genre === "HORROR" ? "Finding My Elegy" : "The Dispossessed"]));
       }),
     );
-    await renderAt("/discover");
+    await renderAt("/home");
     await screen.findByRole("link", { name: /^The Dispossessed/ });
 
     await fireEvent.press(screen.getByRole("button", { name: "Genre" }));
@@ -93,7 +94,7 @@ describe("Discover for a signed-in reader", () => {
         HttpResponse.json(page(new URL(request.url).searchParams.has("genre") ? [] : ["The Dispossessed"])),
       ),
     );
-    await renderAt("/discover");
+    await renderAt("/home");
     await screen.findByRole("link", { name: /^The Dispossessed/ });
     await fireEvent.press(screen.getByRole("button", { name: "Genre" }));
     await fireEvent.press(await screen.findByRole("radio", { name: "Thriller" }));
@@ -106,7 +107,7 @@ describe("Discover for a signed-in reader", () => {
 
   it("says when there are no recommendations yet and offers search", async () => {
     server.use(http.get(RECOMMENDATIONS, () => HttpResponse.json(page([]))));
-    await renderAt("/discover");
+    await renderAt("/home");
 
     expect(await screen.findByText("No recommendations yet")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Search books" })).toBeOnTheScreen();
@@ -119,7 +120,7 @@ describe("Discover for a signed-in reader", () => {
         fail ? new HttpResponse(null, { status: 503 }) : HttpResponse.json(page(["Tehanu"])),
       ),
     );
-    await renderAt("/discover");
+    await renderAt("/home");
     expect(await screen.findByText("Couldn’t load recommendations")).toBeOnTheScreen();
 
     fail = false;
@@ -133,15 +134,15 @@ describe("Discover for a signed-in reader", () => {
       await i18n.changeLanguage("de");
     });
     server.use(http.get(RECOMMENDATIONS, () => HttpResponse.json(page([]))));
-    await renderAt("/discover");
+    await renderAt("/home");
 
-    expect(screen.getByRole("header", { name: "Entdecken" })).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Start" })).toBeOnTheScreen();
     expect(await screen.findByText("Noch keine Empfehlungen")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Bücher suchen" })).toBeOnTheScreen();
   });
 });
 
-describe("Discover for a guest", () => {
+describe("Home for a guest", () => {
   it("shows the books of a genre, lets the guest change it, and invites them to log in", async () => {
     const asked: string[] = [];
     server.use(
@@ -150,7 +151,7 @@ describe("Discover for a guest", () => {
         return HttpResponse.json(page([params.genre === "FANTASY" ? "A Wizard of Earthsea" : "The Lathe of Heaven"]));
       }),
     );
-    await renderAt("/discover");
+    await renderAt("/home");
 
     expect(await screen.findByRole("link", { name: /^A Wizard of Earthsea/ })).toBeOnTheScreen();
     expect(screen.getByText("Log in to get recommendations based on the books you read and rate.")).toBeOnTheScreen();
@@ -172,7 +173,7 @@ describe("Discover for a guest", () => {
       await i18n.changeLanguage("de");
     });
     server.use(http.get(GENRE_BOOKS, () => HttpResponse.json(page(["Erdsee"]))));
-    await renderAt("/discover");
+    await renderAt("/home");
 
     expect(await screen.findByRole("link", { name: /^Erdsee/ })).toBeOnTheScreen();
     expect(

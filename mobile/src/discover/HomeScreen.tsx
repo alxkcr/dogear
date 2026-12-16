@@ -7,6 +7,7 @@ import { useSessionStatus } from "../auth/SessionProvider";
 import { BookList } from "../books/BookList";
 import type { RowBook } from "../books/BookRow";
 import { useGenreBooks, type Genre, type PagedList } from "../books/queries";
+import { ReadingSection } from "../reading/ReadingSection";
 import { FilterChip } from "../search/FilterChip";
 import { GENRES } from "../search/filters";
 import { Button } from "../ui/Button";
@@ -15,7 +16,7 @@ import { StateMessage } from "../ui/StateMessage";
 import { Text } from "../ui/Text";
 import { useRecommendations } from "./queries";
 
-export function DiscoverScreen() {
+export function HomeScreen() {
   const status = useSessionStatus();
   return status === "signedOut" ? <GenreBooks /> : <Recommendations signedIn={status === "signedIn"} />;
 }
@@ -27,8 +28,10 @@ function Recommendations({ signedIn }: { signedIn: boolean }) {
   const books = useRecommendations(genre, signedIn);
 
   return (
-    <Discover
+    <Home
       books={books}
+      reading={signedIn ? <ReadingSection /> : undefined}
+      listTitle={t("home.recommendedTitle")}
       filter={<GenreFilter genre={genre} onChange={setGenre} anyLabel={t("search.anyGenre")} />}
       empty={
         genre ? (
@@ -57,8 +60,9 @@ function GenreBooks() {
   const books = useGenreBooks(genre);
 
   return (
-    <Discover
+    <Home
       books={books}
+      listTitle={t("home.topRatedTitle")}
       invite={
         <Notice
           message={t("discover.guestInvite")}
@@ -97,15 +101,17 @@ function GenreFilter({ genre, onChange, anyLabel }: FilterProps) {
   );
 }
 
-type DiscoverProps = {
+type HomeProps = {
   books: PagedList<RowBook>;
+  listTitle: string;
   filter: ReactNode;
   invite?: ReactNode;
+  reading?: ReactNode;
   empty: ReactElement;
   errorText: string;
 };
 
-function Discover({ books, filter, invite, empty, errorText }: DiscoverProps) {
+function Home({ books, listTitle, filter, invite, reading, empty, errorText }: HomeProps) {
   const { t } = useTranslation();
   return (
     <View style={styles.screen}>
@@ -114,14 +120,21 @@ function Discover({ books, filter, invite, empty, errorText }: DiscoverProps) {
         header={
           <View style={styles.header}>
             <Text variant="display" accessibilityRole="header">
-              {t("tabs.discover")}
+              {t("tabs.home")}
             </Text>
             {invite}
-            <View style={styles.filters}>{filter}</View>
+            {reading}
+            <View style={styles.listHeading}>
+              <Text variant="title2" accessibilityRole="header">
+                {listTitle}
+              </Text>
+              <View style={styles.filters}>{filter}</View>
+            </View>
           </View>
         }
         empty={empty}
         errorText={errorText}
+        layout="grid"
       />
     </View>
   );
@@ -134,8 +147,11 @@ const styles = StyleSheet.create((theme, runtime) => ({
     backgroundColor: theme.colors.background.canvas,
   },
   header: {
-    gap: theme.space.md,
-    paddingBottom: theme.space.xs,
+    gap: theme.space.lg,
+    paddingBottom: theme.space.md,
+  },
+  listHeading: {
+    gap: theme.space.sm,
   },
   filters: {
     flexDirection: "row",

@@ -7,20 +7,20 @@
     "openProfile": "Open profile"
   },
   "tabs": {
-    "reading": "Reading",
+    "home": "Home",
     "search": "Search",
     "shelf": "Shelf",
-    "discover": "Discover",
     "profile": "Profile"
+  },
+  "home": {
+    "readingTitle": "Reading now",
+    "recommendedTitle": "Recommended for you",
+    "topRatedTitle": "Top-rated books"
   },
   "reading": {
     "emptyTitle": "Nothing on the go",
     "emptyBody": "Books you start show up here with the page you reached.",
-    "searchBooks": "Search books",
-    "seeRecommendations": "See recommendations",
-    "loading": "Loading the books you’re reading",
     "errorTitle": "Couldn’t load the books you’re reading",
-    "errorBody": "Check your connection and try again.",
     "progress": "Page {{page}} of {{total}} · {{percent}}",
     "progressLabel": "page {{page}} of {{total}}, {{percent}}",
     "row": "Update progress of {{title}}, {{details}}",
@@ -105,7 +105,7 @@
   },
   "onboarding": {
     "title": "Pick your favorite genres",
-    "body": "Discover starts with the top-rated books in these genres.",
+    "body": "Home starts with the top-rated books in these genres.",
     "save": "Save genres",
     "skip": "Skip for now",
     "pickOne": "Pick at least one genre, or skip for now.",
@@ -129,7 +129,7 @@
     "deleteAccount": "Delete account",
     "backToProfile": "Back to profile",
     "favoriteGenres": "Favorite genres",
-    "favoriteGenresHint": "Suggestions on Discover start from these genres.",
+    "favoriteGenresHint": "Suggestions on Home start from these genres.",
     "saveProfile": "Save profile",
     "profileSaved": "Profile saved.",
     "currentPassword": "Current password",
@@ -463,9 +463,7 @@
     "shelfGuestBody": "Log in to collect the books you want to read, are reading and have finished.",
     "logOut": "Log out",
     "loading": "Loading your profile",
-    "error": "Couldn’t load your profile.",
-    "readingGuestTitle": "Track your pages",
-    "readingGuestBody": "Log in to see the books you’re reading and save the page you reached."
+    "error": "Couldn’t load your profile."
   },
   "share": {
     "book": "Share book",

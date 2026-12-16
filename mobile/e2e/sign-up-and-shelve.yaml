@@ -4,6 +4,7 @@ name: A guest signs up from a book page, skips the favorite genres, lands back o
 - launchApp:
     clearState: true
 - evalScript: ${output.email = 'reader-' + Date.now() + '@example.com'}
+- tapOn: "Search"
 - tapOn: "Search books"
 - inputText: "dune"
 - extendedWaitUntil:

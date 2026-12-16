@@ -6,7 +6,7 @@ env:
 - launchApp:
     clearState: true
 - extendedWaitUntil:
-    visible: "Find a book"
+    visible: "Top-rated books"
     timeout: 15000
 - runScript:
     file: scripts/book-id.js

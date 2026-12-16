@@ -6,12 +6,11 @@ import { Screen } from "../ui/Screen";
 import { StateMessage } from "../ui/StateMessage";
 
 type Props = {
-  tab: "reading" | "shelf" | "profile";
+  tab: "shelf" | "profile";
   footer?: ReactNode;
 };
 
 const GUEST_COPY = {
-  reading: "readingGuest",
   shelf: "shelfGuest",
   profile: "guest",
 } as const;

@@ -26,7 +26,7 @@ Plain, warm and specific, like a well-run bookshop: it talks about books, shelve
 
 | Situation | Write |
 | --- | --- |
-| Empty Reading tab | "Nothing on the go. Find a book to start." + "Search books" |
+| Empty reading section on Home | "Nothing on the go. Books you start show up here with the page you reached." |
 | Search with no match | "No books match “dun”. Check the spelling or try the author's name." |
 | Review saved | "Review saved." |
 | Delete account confirm | "Delete your account? Your shelves, reading history and reviews are removed for good." + "Delete account" |

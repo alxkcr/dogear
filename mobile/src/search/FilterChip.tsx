@@ -40,9 +40,11 @@ export function FilterChip<T extends string>({ label, anyLabel, options, value, 
         onPress={() => setOpen(true)}
         style={styles.chip}
       >
-        {selected ? <Icon name="check" size="small" color={theme.colors.text.primary} /> : null}
-        <Text variant="callout">{selected?.label ?? label}</Text>
-        <Icon name="down" size="small" color={theme.colors.text.primary} />
+        {selected ? <Icon name="check" size="small" color={theme.colors.onFill.accent} /> : null}
+        <Text variant="callout" style={styles.chipLabel}>
+          {selected?.label ?? label}
+        </Text>
+        <Icon name="down" size="small" color={selected ? theme.colors.onFill.accent : theme.colors.text.primary} />
       </Pressable>
       <Modal
         visible={open}
@@ -97,19 +99,27 @@ const styles = StyleSheet.create((theme) => ({
     alignItems: "center",
     gap: theme.space.xxs,
     minHeight: theme.size.control,
-    paddingHorizontal: theme.space.sm,
-    borderRadius: theme.radius.chip,
+    paddingHorizontal: theme.space.md,
+    borderRadius: theme.radius.pill,
+    borderWidth: 1,
     variants: {
       selected: {
         true: {
-          backgroundColor: theme.colors.background.selected,
+          backgroundColor: theme.colors.fill.accent,
           borderColor: theme.colors.fill.accent,
-          borderWidth: 2,
         },
         false: {
+          backgroundColor: theme.colors.background.surface,
           borderColor: theme.colors.line.control,
-          borderWidth: 1,
         },
+      },
+    },
+  },
+  chipLabel: {
+    variants: {
+      selected: {
+        true: { color: theme.colors.onFill.accent },
+        false: { color: theme.colors.text.primary },
       },
     },
   },

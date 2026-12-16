@@ -1,6 +1,7 @@
 export { fontFaces, themes, type FontFace, type Theme } from "./themes.ts";
 export {
   color,
+  coverCloth,
   coverOpacity,
   elevation,
   font,

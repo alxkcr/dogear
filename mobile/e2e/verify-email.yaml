@@ -8,6 +8,7 @@ env:
 - evalScript: ${output.email = 'verifier-' + Date.now() + '@example.com'}
 - evalScript: ${output.linkToken = null}
 - evalScript: ${output.tokenAttempts = 0}
+- tapOn: "Search"
 - tapOn: "Search books"
 - inputText: "dune"
 - extendedWaitUntil:

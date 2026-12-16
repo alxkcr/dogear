@@ -3,10 +3,9 @@ import Svg, { Circle, Path } from "react-native-svg";
 import { useUnistyles } from "react-native-unistyles";
 
 const paths = {
-  reading: ["M12 6.5c-1.8-1.3-4.3-2-7.5-2v13c3.2 0 5.7.7 7.5 2 1.8-1.3 4.3-2 7.5-2v-13c-3.2 0-5.7.7-7.5 2zM12 6.5v13"],
+  home: ["M4.5 10.5 12 4l7.5 6.5v9h-5V14h-5v5.5h-5z"],
   search: ["M15.5 15.5 20 20"],
   shelf: ["M4.5 4.5h3.5v15H4.5zM10 4.5h3.5v15H10zM15.3 5.4l3.2-.9 3 14.6-3.2.9zM10 8h3.5M4.5 16h3.5"],
-  discover: ["m15.2 8.8-1.9 4.5-4.5 1.9 1.9-4.5z"],
   profile: ["M5 19.5c1.2-3.2 3.8-4.8 7-4.8s5.8 1.6 7 4.8"],
   star: ["m12 3.8 2.5 5.2 5.6.7-4.1 3.9 1 5.6-5-2.7-5 2.7 1-5.6-4.1-3.9 5.6-.7z"],
   check: ["m5 12.5 4.5 4.5L19 7.5"],
@@ -27,7 +26,6 @@ const paths = {
 
 const circles: Partial<Record<IconName, { cx: number; cy: number; r: number }>> = {
   search: { cx: 10.5, cy: 10.5, r: 6.5 },
-  discover: { cx: 12, cy: 12, r: 8.5 },
   profile: { cx: 12, cy: 8.5, r: 3.5 },
   alert: { cx: 12, cy: 12, r: 8.5 },
   globe: { cx: 12, cy: 12, r: 8.5 },

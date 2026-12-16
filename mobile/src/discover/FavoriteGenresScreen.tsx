@@ -33,12 +33,12 @@ export function FavoriteGenresScreen({ returnAfterSaving }: { returnAfterSaving:
       queryClient.setQueryData(PROFILE_QUERY_KEY, profile);
       queryClient.invalidateQueries({ queryKey: ["me", "recommendations"] });
       if (!router.canGoBack()) {
-        router.replace("/discover");
+        router.replace("/home");
         return;
       }
       router.back();
       if (!returnAfterSaving) {
-        router.navigate("/discover");
+        router.navigate("/home");
       }
     },
   });

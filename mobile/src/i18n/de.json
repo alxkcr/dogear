@@ -7,20 +7,20 @@
     "openProfile": "Profil öffnen"
   },
   "tabs": {
-    "reading": "Lesen",
+    "home": "Start",
     "search": "Suche",
     "shelf": "Regal",
-    "discover": "Entdecken",
     "profile": "Profil"
+  },
+  "home": {
+    "readingTitle": "Das liest du gerade",
+    "recommendedTitle": "Empfehlungen für dich",
+    "topRatedTitle": "Bestbewertete Bücher"
   },
   "reading": {
     "emptyTitle": "Gerade liest du nichts",
     "emptyBody": "Bücher, die du anfängst, stehen hier mit der Seite, bis zu der du gekommen bist.",
-    "searchBooks": "Bücher suchen",
-    "seeRecommendations": "Empfehlungen ansehen",
-    "loading": "Deine aktuellen Bücher werden geladen",
     "errorTitle": "Deine aktuellen Bücher konnten nicht geladen werden",
-    "errorBody": "Prüf deine Verbindung und versuch es noch einmal.",
     "progress": "Seite {{page}} von {{total}} · {{percent}}",
     "progressLabel": "Seite {{page}} von {{total}}, {{percent}}",
     "row": "Fortschritt bei {{title}} eintragen, {{details}}",
@@ -105,7 +105,7 @@
   },
   "onboarding": {
     "title": "Wähl deine Lieblingsgenres",
-    "body": "Unter „Entdecken“ siehst du zuerst die bestbewerteten Bücher aus diesen Genres.",
+    "body": "Unter „Start“ siehst du zuerst die bestbewerteten Bücher aus diesen Genres.",
     "save": "Genres speichern",
     "skip": "Vorerst überspringen",
     "pickOne": "Wähl mindestens ein Genre aus oder überspring den Schritt vorerst.",
@@ -129,7 +129,7 @@
     "deleteAccount": "Konto löschen",
     "backToProfile": "Zurück zum Profil",
     "favoriteGenres": "Lieblingsgenres",
-    "favoriteGenresHint": "Die Vorschläge unter „Entdecken“ gehen von diesen Genres aus.",
+    "favoriteGenresHint": "Die Vorschläge unter „Start“ gehen von diesen Genres aus.",
     "saveProfile": "Profil speichern",
     "profileSaved": "Profil gespeichert.",
     "currentPassword": "Aktuelles Passwort",
@@ -463,9 +463,7 @@
     "shelfGuestBody": "Melde dich an, um die Bücher zu sammeln, die du lesen willst, gerade liest und ausgelesen hast.",
     "logOut": "Abmelden",
     "loading": "Dein Profil wird geladen",
-    "error": "Dein Profil konnte nicht geladen werden.",
-    "readingGuestTitle": "Halte deine Seiten fest",
-    "readingGuestBody": "Melde dich an, um deine aktuellen Bücher zu sehen und die Seite zu speichern, bis zu der du gekommen bist."
+    "error": "Dein Profil konnte nicht geladen werden."
   },
   "share": {
     "book": "Buch teilen",
