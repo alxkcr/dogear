@@ -1,6 +1,7 @@
 package com.alexkuchar.dogear.search;
 
 import co.elastic.clients.elasticsearch._types.ElasticsearchException;
+import com.alexkuchar.dogear.catalog.BookCovers;
 import com.alexkuchar.dogear.catalog.CatalogBooks;
 import com.alexkuchar.dogear.catalog.Genre;
 import com.alexkuchar.dogear.catalog.OpenLibrarySearch;
@@ -20,21 +21,25 @@ class BookSearch {
     private final BookIndex bookIndex;
     private final CatalogBooks catalogBooks;
     private final OpenLibrarySearch openLibrary;
+    private final BookCovers bookCovers;
 
-    BookSearch(BookIndex bookIndex, CatalogBooks catalogBooks, OpenLibrarySearch openLibrary) {
+    BookSearch(BookIndex bookIndex, CatalogBooks catalogBooks, OpenLibrarySearch openLibrary,
+            BookCovers bookCovers) {
         this.bookIndex = bookIndex;
         this.catalogBooks = catalogBooks;
         this.openLibrary = openLibrary;
+        this.bookCovers = bookCovers;
     }
 
     Results search(String text, Genre genre, String language, int page, int size) {
         try {
             var found = bookIndex.search(text, genre, language, page, size);
-            return new Results(found.documents().stream().map(SearchResult::of).toList(), found.total());
+            return new Results(withCovers(found.documents().stream().map(SearchResult::of).toList()), found.total());
         } catch (IOException | ElasticsearchException exception) {
             log.warn("Elasticsearch search failed, answering from Postgres: {}", exception.getMessage());
             var found = catalogBooks.matching(text, genre, language, page, size);
-            return new Results(found.books().stream().map(BookDocument::of).map(SearchResult::of).toList(),
+            return new Results(
+                    withCovers(found.books().stream().map(BookDocument::of).map(SearchResult::of).toList()),
                     found.total());
         }
     }
@@ -44,6 +49,11 @@ class BookSearch {
             return List.of();
         }
         return openLibrary.search(text, language, OPEN_LIBRARY_RESULTS).stream().map(SearchResult::of).toList();
+    }
+
+    private List<SearchResult> withCovers(List<SearchResult> results) {
+        var covers = bookCovers.byBookId(results.stream().map(SearchResult::id).toList());
+        return results.stream().map(result -> result.withCover(covers.get(result.id()))).toList();
     }
 
     private boolean hasRelevantLocalHits(String text, String language) {

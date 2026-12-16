@@ -5,6 +5,7 @@ import com.alexkuchar.dogear.catalog.CatalogApiTest;
 import io.restassured.path.json.JsonPath;
 import java.time.Duration;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -20,6 +21,7 @@ import static com.github.tomakehurst.wiremock.client.WireMock.get;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import static io.restassured.RestAssured.given;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.nullValue;
 
@@ -74,6 +76,30 @@ class CoversApiTest extends CatalogApiTest {
             assertThat(download(largeUrl)).isEqualTo(CoversApiServer.image(candidate.coverId(), "L"));
         }
         assertThat(CoversApiServer.userAgents()).containsExactly("dogear/1.0 (dogear@usedogear.com)");
+    }
+
+    @Test
+    void searchResultsLinkToStoredCovers() {
+        var candidate = candidates(1).getFirst();
+        CoversApiServer.serveCover(candidate.coverId());
+        runCoverJob(1);
+        var title = given()
+                .auth().oauth2(userAccessToken())
+                .when().get("/api/v1/books/{id}", candidate.bookId())
+                .then().statusCode(200)
+                .extract().jsonPath().getString("title");
+
+        var medium = await().atMost(Duration.ofSeconds(60)).pollInterval(Duration.ofMillis(500)).until(
+                () -> given()
+                        .queryParam("q", title)
+                        .queryParam("size", 100)
+                        .when().get("/api/v1/books/search")
+                        .then().statusCode(200)
+                        .extract().jsonPath()
+                        .getString("content.find { it.id == '%s' }.cover.medium".formatted(candidate.bookId())),
+                Objects::nonNull);
+
+        assertThat(medium).isEqualTo(publicBaseUrl + "/" + candidate.coverId() + "-M.jpg");
     }
 
     @Test

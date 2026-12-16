@@ -1196,6 +1196,9 @@
             "format": "double",
             "type": "number"
           },
+          "cover": {
+            "$ref": "#/components/schemas/Cover"
+          },
           "firstPublishYear": {
             "format": "int32",
             "type": "integer"

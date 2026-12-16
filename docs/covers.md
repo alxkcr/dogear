@@ -4,7 +4,7 @@ Books carry medium and large cover images, stored in an S3-compatible bucket and
 
 ## In Book responses
 
-`GET /api/v1/books/{id}`, the ISBN lookup and the genre and author lists include a `cover` object:
+`GET /api/v1/books/{id}`, the ISBN lookup, the genre and author lists and the catalog search results include a `cover` object:
 
 ```json
 "cover": {
