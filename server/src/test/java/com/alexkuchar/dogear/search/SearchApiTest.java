@@ -53,7 +53,7 @@ class SearchApiTest extends ApiTest {
         Map<String, Object> first = searchIndexed(Map.of("q", "Dune")).getMap("content[0]");
         assertThat(first).containsOnlyKeys(
                 "id", "openLibraryKey", "title", "authors", "firstPublishYear", "genres", "languages", "averageRating",
-                "reviewCount", "source");
+                "reviewCount", "cover", "source");
         assertThat(first.get("title")).isEqualTo("Dune");
         assertThat(first.get("source")).isEqualTo("dogear");
     }

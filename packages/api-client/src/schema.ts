@@ -1104,6 +1104,7 @@ export interface components {
             authors?: components["schemas"]["Author"][];
             /** Format: double */
             averageRating?: number;
+            cover?: components["schemas"]["Cover"];
             /** Format: int32 */
             firstPublishYear?: number;
             genres?: ("FANTASY" | "SCIENCE_FICTION" | "MYSTERY" | "THRILLER" | "HORROR" | "ROMANCE" | "HISTORICAL_FICTION" | "ADVENTURE" | "HUMOR" | "CLASSICS" | "POETRY" | "DRAMA" | "COMICS" | "YOUNG_ADULT" | "CHILDREN" | "BIOGRAPHY" | "HISTORY" | "SCIENCE" | "PSYCHOLOGY" | "PHILOSOPHY" | "RELIGION" | "SELF_HELP" | "BUSINESS" | "POLITICS" | "TRAVEL" | "COOKING")[];
