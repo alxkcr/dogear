@@ -4,9 +4,8 @@ import { ExpoRoot, Stack } from "expo-router";
 import { getMockContext } from "expo-router/testing-library";
 import { useState, type ReactNode } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import DiscoverRoute from "../src/app/(tabs)/discover";
+import HomeRoute from "../src/app/(tabs)/home";
 import ProfileRoute from "../src/app/(tabs)/profile";
-import ReadingRoute from "../src/app/(tabs)/reading";
 import SearchRoute from "../src/app/(tabs)/search";
 import ShelfRoute from "../src/app/(tabs)/shelf";
 import PublicProfileRoute from "../src/app/u/[id]";
@@ -47,7 +46,6 @@ function Providers({ children }: { children?: ReactNode }) {
 const routes = getMockContext({
   _layout: () => <Stack screenOptions={{ headerShown: false }} />,
   index: IndexRoute,
-  reading: ReadingRoute,
   search: SearchRoute,
   "books/[id]": BookRoute,
   "u/[id]": PublicProfileRoute,
@@ -60,7 +58,7 @@ const routes = getMockContext({
   shelf: ShelfRoute,
   "sign-in": SignInRoute,
   "forgot-password": ForgotPasswordRoute,
-  discover: DiscoverRoute,
+  home: HomeRoute,
   "favorite-genres": FavoriteGenresRoute,
   "edit-profile": EditProfileRoute,
   "login-methods": LoginMethodsRoute,

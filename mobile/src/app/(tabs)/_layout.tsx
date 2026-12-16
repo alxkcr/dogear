@@ -5,9 +5,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { Icon, type IconName } from "../../ui/Icon";
 
-const TABS = ["reading", "search", "shelf", "discover", "profile"] as const satisfies readonly IconName[];
+const TABS = ["home", "search", "shelf", "profile"] as const satisfies readonly IconName[];
 
-export const unstable_settings = { anchor: "search" };
+export const unstable_settings = { anchor: "home" };
 
 export default function TabsLayout() {
   const { t } = useTranslation();

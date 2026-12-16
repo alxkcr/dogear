@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, FlatList, View } from "react-native";
+import { ActivityIndicator, FlatList, useWindowDimensions, View } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { Button } from "../ui/Button";
 import { ListSkeleton } from "../ui/ListSkeleton";
@@ -13,14 +13,20 @@ type Props = {
   header: ReactElement;
   empty: ReactElement;
   errorText: string;
+  layout?: "rows" | "grid";
 };
 
-export function BookList({ books, header, empty, errorText }: Props) {
+const LARGE_TEXT = 1.3;
+
+export function BookList({ books, header, empty, errorText, layout = "rows" }: Props) {
   const { t } = useTranslation();
   const { theme } = useUnistyles();
+  const { width, fontScale } = useWindowDimensions();
+  const columns = layout === "grid" ? (fontScale > LARGE_TEXT ? 2 : 3) : 1;
+  const tileWidth = (width - theme.space.md * (columns + 1)) / columns;
 
   const placeholder = books.isPending ? (
-    <ListSkeleton label={t("common.loadingBooks")} />
+    <ListSkeleton label={t("common.loadingBooks")} layout={layout} />
   ) : books.isError ? (
     <View style={styles.inline} accessibilityRole="alert">
       <Text tone="secondary">{errorText}</Text>
@@ -33,11 +39,22 @@ export function BookList({ books, header, empty, errorText }: Props) {
   return (
     <FlatList
       testID="book-list"
+      key={columns}
+      numColumns={columns}
+      columnWrapperStyle={columns > 1 ? styles.shelf : undefined}
       style={styles.list}
       contentContainerStyle={styles.content}
       data={books.items}
       keyExtractor={(book, index) => book.id ?? String(index)}
-      renderItem={({ item }) => <BookRow book={item} />}
+      renderItem={({ item }) =>
+        columns > 1 ? (
+          <View style={{ width: tileWidth }}>
+            <BookRow book={item} layout="tile" />
+          </View>
+        ) : (
+          <BookRow book={item} />
+        )
+      }
       ListHeaderComponent={header}
       ListEmptyComponent={placeholder}
       onEndReachedThreshold={0.5}
@@ -67,6 +84,10 @@ const styles = StyleSheet.create((theme, runtime) => ({
     paddingHorizontal: theme.space.md,
     paddingTop: theme.space.md,
     paddingBottom: runtime.insets.bottom + theme.space.xl,
+  },
+  shelf: {
+    gap: theme.space.md,
+    paddingBottom: theme.space.lg,
   },
   inline: {
     gap: theme.space.sm,

@@ -1,5 +1,5 @@
-import { DiscoverScreen } from "../../discover/DiscoverScreen";
+import { HomeScreen } from "../../discover/HomeScreen";
 
-export default function DiscoverTab() {
-  return <DiscoverScreen />;
+export default function HomeTab() {
+  return <HomeScreen />;
 }

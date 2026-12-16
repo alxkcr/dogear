@@ -13,7 +13,7 @@ Every screen and every list has a designed loading, empty, error and content sta
 
 ## Navigation
 
-- Five tabs: Reading, Search, Shelf, Discover, Profile. Each has an icon and a one-word label; the tab bar holds destinations only (r31).
+- Four tabs: Home, Search, Shelf, Profile. Home leads with the books being read, as a row of cards, above the recommendations. Each tab has an icon and a one-word label; the tab bar holds destinations only (r31).
 - Tabs stay visible for guests. A guest's Shelf explains what signing in adds and offers sign-in, instead of disappearing (r31, §4).
 - The launch screen has no text and no marketing; the app reopens on the last tab (r42).
 - First run asks only for what the app needs to work (favorite genres) and teaches the rest in context; no onboarding carousel (r41).

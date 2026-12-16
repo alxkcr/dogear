@@ -62,9 +62,11 @@ function BookPage({ book }: { book: BookDetails }) {
   return (
     <ScrollPage>
       <View style={styles.header}>
-        <Cover title={title} size="detail" uri={book.cover?.large ?? book.cover?.medium} />
+        <View style={styles.stage}>
+          <Cover title={title} size="detail" uri={book.cover?.large ?? book.cover?.medium} />
+        </View>
         <View style={styles.headline}>
-          <Text variant="title1" accessibilityRole="header">
+          <Text variant="display" accessibilityRole="header">
             {title}
           </Text>
           {book.authors?.length ? (
@@ -249,6 +251,13 @@ function BookSkeleton({ importing }: { importing: boolean }) {
 const styles = StyleSheet.create((theme) => ({
   header: {
     gap: theme.space.md,
+  },
+  stage: {
+    alignItems: "center",
+    marginHorizontal: -theme.space.md,
+    marginTop: -theme.space.md,
+    paddingVertical: theme.space.xl,
+    backgroundColor: theme.colors.background.sunken,
   },
   headline: {
     gap: theme.space.xxs,

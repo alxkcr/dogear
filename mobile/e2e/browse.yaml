@@ -3,6 +3,7 @@ name: A guest opens a book from search, then its author
 ---
 - launchApp:
     clearState: true
+- tapOn: "Search"
 - tapOn: "Search books"
 - inputText: "dune"
 - extendedWaitUntil:

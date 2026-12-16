@@ -35,7 +35,7 @@ One line per rule; the reference file named in each heading holds the detail. (r
 ## Interaction and accessibility ([interaction.md](interaction.md))
 
 - [ ] **H** Targets 44 pt / 48 dp / 24 CSS px (44 for primary web controls) (r30)
-- [ ] Five labeled tabs, visible for guests (r31)
+- [ ] Four labeled tabs, visible for guests (r31)
 - [ ] **H** Loading, empty, error and content states all designed (r32)
 - [ ] Loading indicator matches the wait; "no results" only after loading (r33, r35)
 - [ ] Empty states name what belongs there and offer the action (r34)

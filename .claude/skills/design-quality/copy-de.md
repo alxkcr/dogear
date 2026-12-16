@@ -18,7 +18,7 @@ Everything in [copy.md](copy.md) applies to German too. These rules add what Ger
 
 | Situation | Write |
 | --- | --- |
-| Empty Reading tab | „Gerade liest du nichts. Such dir ein Buch aus.“ + „Bücher suchen“ |
+| Empty reading section on Home | „Gerade liest du nichts. Bücher, die du anfängst, stehen hier mit der Seite, bis zu der du gekommen bist.“ |
 | Search with no match | „Keine Bücher zu ‚dun‘ gefunden. Prüf die Schreibweise oder such nach dem Autor.“ |
 | Review saved | „Rezension gespeichert.“ |
 | Delete account confirm | „Konto löschen? Deine Regale, dein Leseverlauf und deine Rezensionen werden endgültig entfernt.“ + „Konto löschen“ |

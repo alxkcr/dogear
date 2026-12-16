@@ -4,6 +4,7 @@ name: A new reader shelves a book and starts a reading session from the Shelf ta
 - launchApp:
     clearState: true
 - evalScript: ${output.email = 'shelf-' + Date.now() + '@example.com'}
+- tapOn: "Search"
 - tapOn: "Search books"
 - inputText: "dune"
 - extendedWaitUntil:

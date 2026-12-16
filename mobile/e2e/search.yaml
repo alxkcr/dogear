@@ -3,6 +3,7 @@ name: A guest searches for a book
 ---
 - launchApp:
     clearState: true
+- tapOn: "Search"
 - assertVisible: "Find a book"
 - tapOn: "Search books"
 - inputText: "dune"

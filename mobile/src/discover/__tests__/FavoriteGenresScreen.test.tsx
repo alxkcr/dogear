@@ -39,7 +39,7 @@ async function signedIn() {
 }
 
 describe("favorite genres after sign-up", () => {
-  it("asks a new reader for favorite genres, saves them and opens Discover with recommendations", async () => {
+  it("asks a new reader for favorite genres, saves them and opens Home with recommendations", async () => {
     const saved = serveAccount();
     server.use(
       http.get(`${API}/me/recommendations`, () =>
@@ -62,7 +62,7 @@ describe("favorite genres after sign-up", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Save genres" }));
 
     expect(await screen.findByRole("link", { name: "Verses of Lumen, Ione Tamsk" })).toBeOnTheScreen();
-    expect(screen.getByRole("header", { name: "Discover" })).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Home" })).toBeOnTheScreen();
     expect(saved).toEqual([{ favoriteGenres: ["FANTASY", "POETRY"] }]);
   });
 
@@ -109,7 +109,7 @@ describe("favorite genres after sign-up", () => {
 
     expect(await screen.findByText("On your shelf: Want to read")).toBeOnTheScreen();
     expect(screen.getByRole("header", { name: "Dune" })).toBeOnTheScreen();
-    expect(screen.queryByRole("header", { name: "Discover" })).not.toBeOnTheScreen();
+    expect(screen.queryByRole("header", { name: "Home" })).not.toBeOnTheScreen();
     expect(saved).toEqual([{ favoriteGenres: ["SCIENCE_FICTION"] }]);
   });
 
@@ -160,7 +160,7 @@ describe("favorite genres after sign-up", () => {
     fail = false;
     await fireEvent.press(screen.getByRole("button", { name: "Save genres" }));
 
-    expect(await screen.findByRole("header", { name: "Discover" })).toBeOnTheScreen();
+    expect(await screen.findByRole("header", { name: "Home" })).toBeOnTheScreen();
     expect(saved).toEqual([{ favoriteGenres: ["TRAVEL"] }]);
   });
 

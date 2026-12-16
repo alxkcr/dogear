@@ -3,6 +3,7 @@ name: A reader with a confirmed email logs in from a book they have read and pos
 ---
 - launchApp:
     clearState: true
+- tapOn: "Search"
 - tapOn: "Search books"
 - inputText: "dune"
 - extendedWaitUntil:

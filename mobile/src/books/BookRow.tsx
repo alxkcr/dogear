@@ -19,7 +19,7 @@ export type RowBook = {
   cover?: { medium?: string };
 };
 
-export function BookRow({ book }: { book: RowBook }) {
+export function BookRow({ book, layout = "row" }: { book: RowBook; layout?: "row" | "tile" }) {
   const { t, i18n } = useTranslation();
   const { theme } = useUnistyles();
   const title = book.title ?? "";
@@ -36,6 +36,37 @@ export function BookRow({ book }: { book: RowBook }) {
     .filter(Boolean)
     .join(", ");
   const href = bookHref(book);
+
+  if (layout === "tile") {
+    const tile = (
+      <>
+        <Cover title={title} size="fill" uri={book.cover?.medium} />
+        <View style={styles.caption}>
+          <Text variant="title4" numberOfLines={2}>
+            {title}
+          </Text>
+          {book.authors?.[0]?.name ? (
+            <Text variant="footnote" tone="secondary" numberOfLines={1}>
+              {book.authors[0].name}
+            </Text>
+          ) : null}
+        </View>
+      </>
+    );
+    return href ? (
+      <LinkPressable
+        href={href}
+        accessibilityLabel={label}
+        style={({ pressed }) => [styles.tile, pressed && styles.tilePressed]}
+      >
+        {tile}
+      </LinkPressable>
+    ) : (
+      <View accessible accessibilityLabel={label} style={styles.tile}>
+        {tile}
+      </View>
+    );
+  }
 
   const content = (
     <>
@@ -88,11 +119,18 @@ const styles = StyleSheet.create((theme) => ({
     alignItems: "center",
     gap: theme.space.md,
     paddingVertical: theme.space.sm,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: theme.colors.line.divider,
   },
   pressed: {
     backgroundColor: theme.colors.background.sunken,
+  },
+  tile: {
+    gap: theme.space.xs,
+  },
+  tilePressed: {
+    backgroundColor: theme.colors.background.sunken,
+  },
+  caption: {
+    gap: theme.space.xxs,
   },
   body: {
     flex: 1,

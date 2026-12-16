@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Pressable, View } from "react-native";
+import { Pressable, ScrollView } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { Icon } from "../ui/Icon";
 import { Text } from "../ui/Text";
@@ -14,7 +14,14 @@ type Props = {
 export function StatusTabs({ selected, counts, onSelect }: Props) {
   const { t } = useTranslation();
   return (
-    <View accessibilityRole="tablist" accessibilityLabel={t("shelf.statuses")} style={styles.tabs}>
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      accessibilityRole="tablist"
+      accessibilityLabel={t("shelf.statuses")}
+      style={styles.scroll}
+      contentContainerStyle={styles.tabs}
+    >
       {SHELF_STATUSES.map((status) => (
         <StatusTab
           key={status}
@@ -24,7 +31,7 @@ export function StatusTabs({ selected, counts, onSelect }: Props) {
           onPress={() => onSelect(status)}
         />
       ))}
-    </View>
+    </ScrollView>
   );
 }
 
@@ -42,9 +49,11 @@ function StatusTab({ label, count, selected, onPress }: TabProps) {
       onPress={onPress}
       style={({ pressed }) => [styles.tab, pressed && styles.pressed]}
     >
-      {selected ? <Icon name="check" size="small" color={theme.colors.text.primary} /> : null}
-      <Text variant="callout">{label}</Text>
-      <Text variant="callout" tone="secondary">
+      {selected ? <Icon name="check" size="small" color={theme.colors.onFill.accent} /> : null}
+      <Text variant="callout" style={styles.label}>
+        {label}
+      </Text>
+      <Text variant="callout" style={styles.count}>
         {count}
       </Text>
     </Pressable>
@@ -55,9 +64,10 @@ const styles = StyleSheet.create((theme) => ({
   pressed: {
     backgroundColor: theme.colors.background.sunken,
   },
+  scroll: {
+    flexGrow: 0,
+  },
   tabs: {
-    flexDirection: "row",
-    flexWrap: "wrap",
     gap: theme.space.xs,
   },
   tab: {
@@ -65,19 +75,35 @@ const styles = StyleSheet.create((theme) => ({
     alignItems: "center",
     gap: theme.space.xs,
     minHeight: theme.size.control,
-    paddingHorizontal: theme.space.sm,
-    borderRadius: theme.radius.chip,
+    paddingHorizontal: theme.space.md,
+    borderRadius: theme.radius.pill,
+    borderWidth: 1,
     variants: {
       selected: {
         true: {
-          backgroundColor: theme.colors.background.selected,
+          backgroundColor: theme.colors.fill.accent,
           borderColor: theme.colors.fill.accent,
-          borderWidth: 2,
         },
         false: {
+          backgroundColor: theme.colors.background.surface,
           borderColor: theme.colors.line.control,
-          borderWidth: 1,
         },
+      },
+    },
+  },
+  label: {
+    variants: {
+      selected: {
+        true: { color: theme.colors.onFill.accent },
+        false: { color: theme.colors.text.primary },
+      },
+    },
+  },
+  count: {
+    variants: {
+      selected: {
+        true: { color: theme.colors.onFill.accent },
+        false: { color: theme.colors.text.secondary },
       },
     },
   },

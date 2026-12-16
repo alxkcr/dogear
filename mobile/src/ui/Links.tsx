@@ -80,10 +80,11 @@ const styles = StyleSheet.create((theme) => ({
   chip: {
     minHeight: theme.size.control,
     justifyContent: "center",
-    paddingHorizontal: theme.space.sm,
-    borderRadius: theme.radius.chip,
+    paddingHorizontal: theme.space.md,
+    borderRadius: theme.radius.pill,
     borderWidth: 1,
     borderColor: theme.colors.line.control,
+    backgroundColor: theme.colors.background.surface,
   },
   chipPressed: {
     backgroundColor: theme.colors.background.sunken,

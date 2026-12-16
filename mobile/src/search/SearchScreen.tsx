@@ -169,7 +169,7 @@ const styles = StyleSheet.create((theme) => ({
     paddingLeft: theme.space.md,
     borderWidth: 1,
     borderColor: theme.colors.line.control,
-    borderRadius: theme.radius.control,
+    borderRadius: theme.radius.pill,
     backgroundColor: theme.colors.background.surface,
   },
   input: {
