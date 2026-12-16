@@ -24,6 +24,10 @@
   --type-title3-size: 1.1875rem;
   --type-title3-line-height: 1.5rem;
   --type-title3-weight: 600;
+  --type-title4-font: var(--font-serif);
+  --type-title4-size: 1rem;
+  --type-title4-line-height: 1.25rem;
+  --type-title4-weight: 600;
   --type-body-font: var(--font-sans);
   --type-body-size: 1.0625rem;
   --type-body-line-height: 1.5rem;
@@ -64,7 +68,7 @@
   --size-control: 48px;
   --size-progress: 4px;
   --size-cover-thumb: 48px;
-  --size-cover-row: 64px;
+  --size-cover-row: 72px;
   --size-cover-shelf: 104px;
   --size-cover-detail: 160px;
   --measure-min: 45ch;

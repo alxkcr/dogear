@@ -1,5 +1,6 @@
 import {
   color,
+  coverCloth,
   coverOpacity,
   elevation,
   font,
@@ -43,6 +44,7 @@ const boxShadow = (shadow: Shadow | null): BoxShadow[] =>
 function theme(mode: Mode) {
   return {
     colors: color[mode],
+    coverCloth: coverCloth[mode],
     coverOpacity: coverOpacity[mode],
     shadow: { raised: boxShadow(elevation[mode].raised), overlay: boxShadow(elevation[mode].overlay) },
     type: nativeType,

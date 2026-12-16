@@ -47,6 +47,11 @@ export const color: Record<Mode, ColorScheme> = {
 
 export const coverOpacity: Record<Mode, number> = { light: 1, dark: 0.88 };
 
+export const coverCloth: Record<Mode, readonly string[]> = {
+  light: ["#6B2E2A", "#2F4A3C", "#2B3F57", "#5A4334", "#4D3550", "#6A5220", "#2E4E52"],
+  dark: ["#5A2A27", "#29402F", "#263649", "#4A3A2E", "#43304A", "#5A471F", "#29444A"],
+};
+
 export const font = {
   serif: { family: "Newsreader", fallback: 'Georgia, "Times New Roman", serif' },
   sans: { family: "Atkinson Hyperlegible Next", fallback: "system-ui, sans-serif" },
@@ -65,6 +70,7 @@ export const type = {
   title1: { font: "serif", size: 28, lineHeight: 34, weight: 500 },
   title2: { font: "serif", size: 22, lineHeight: 28, weight: 600 },
   title3: { font: "serif", size: 19, lineHeight: 24, weight: 600 },
+  title4: { font: "serif", size: 16, lineHeight: 20, weight: 600 },
   body: { font: "sans", size: 17, lineHeight: 24, weight: 400 },
   label: { font: "sans", size: 17, lineHeight: 22, weight: 600 },
   callout: { font: "sans", size: 15, lineHeight: 20, weight: 400 },
@@ -103,7 +109,7 @@ export const size = {
   progress: 4,
   cover: {
     thumb: { width: 48, height: 72 },
-    row: { width: 64, height: 96 },
+    row: { width: 72, height: 108 },
     shelf: { width: 104, height: 156 },
     detail: { width: 160, height: 240 },
   },

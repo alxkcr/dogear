@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { contrastRatio } from "./contrast.ts";
-import { color, motion, radius, space, type } from "./tokens.ts";
+import { color, coverCloth, motion, radius, space, type } from "./tokens.ts";
 
 const TEXT = 4.5;
 const NON_TEXT = 3;
@@ -23,6 +23,10 @@ describe.each(["light", "dark"] as const)("%s colors", (mode) => {
     expect(contrastRatio(scheme.cover.title, scheme.cover.placeholder)).toBeGreaterThanOrEqual(TEXT);
   });
 
+  it.each(coverCloth[mode])("the title on the cover cloth %s reaches 4.5:1", (cloth) => {
+    expect(contrastRatio(scheme.cover.title, cloth)).toBeGreaterThanOrEqual(TEXT);
+  });
+
   it.each([...Object.entries(scheme.fill), ["control line", scheme.line.control], ["focus line", scheme.line.focus]])(
     "%s reaches 3:1 against every background",
     (_, foreground) => {
@@ -40,6 +44,13 @@ describe("dark colors", () => {
       .flatMap((group) => Object.entries(group))
       .filter(([, value]) => lightValues.has(value));
     expect(reused).toEqual([]);
+  });
+});
+
+describe("cover cloths", () => {
+  it("offer the same number of colors in both modes and never reuse a light value in dark", () => {
+    expect(coverCloth.dark).toHaveLength(coverCloth.light.length);
+    expect(coverCloth.dark.filter((value) => coverCloth.light.includes(value))).toEqual([]);
   });
 });
 
